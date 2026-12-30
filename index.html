@@ -1385,6 +1385,24 @@
         }
       }
 
+      playRocketLock() {
+        this.tone(920, 0.06, "square", 0.06, 1240);
+        this.tone(1240, 0.07, "square", 0.055, 1480, 0.07);
+      }
+
+      playRocketLaunch() {
+        this.noise(0.28, 0.14, 980);
+        this.tone(190, 0.24, "sawtooth", 0.10, 62);
+        this.tone(420, 0.14, "triangle", 0.06, 140, 0.04);
+      }
+
+      playHybridScreech() {
+        // Unsettling blended human-gargle & xeno-shriek warble!
+        this.tone(680, 0.18, "sawtooth", 0.085, 220);
+        this.tone(310, 0.24, "square", 0.075, 590, 0.06);
+        this.noise(0.22, 0.10, 1450, 0.04);
+      }
+
       playHit() {
         this.tone(360, 0.048, "square", 0.06, 180);
         this.noise(0.04, 0.045, 1300);
@@ -2336,6 +2354,144 @@
         ], { G:"#4e7323", L:"#b8ff3b", p:"#75265c" }))
       };
 
+      // --- STAGE 5+ ENEMY: JETPACK ROCKET LAUNCHER TROOPER (twin thrusters + shoulder missile pod!) ---
+      const makeRocketTrooper = (frame) => {
+        const { c, g } = createSpriteCanvas(34, 34);
+        const fl = frame ? 4 : 2;
+        // Twin dorsal jetpack thruster pods + roaring orange/yellow flame jets
+        g.fillStyle = "#263042";
+        g.fillRect(4, 10, 6, 12); g.fillRect(22, 10, 6, 12);
+        g.fillStyle = "#5b6d8c";
+        g.fillRect(5, 11, 4, 8); g.fillRect(23, 11, 4, 8);
+        g.fillStyle = "#ff5a1f";
+        g.fillRect(5, 22, 4, 5 + fl); g.fillRect(23, 22, 4, 5 + fl);
+        g.fillStyle = "#ffe84d";
+        g.fillRect(6, 22, 2, 3 + fl); g.fillRect(24, 22, 2, 3 + fl);
+
+        // Armored legs & thrusted boots
+        g.fillStyle = "#1c2230";
+        g.fillRect(10, 21, 5, 10); g.fillRect(17, 21, 5, 10);
+        g.fillStyle = "#d96a1c";
+        g.fillRect(11, 22, 3, 5); g.fillRect(18, 22, 3, 5);
+
+        // Heavy hazard-orange & gunmetal torso armor
+        g.fillStyle = "#1e2536";
+        g.fillRect(9, 10, 14, 12);
+        g.fillStyle = "#e87822";
+        g.fillRect(10, 11, 12, 8);
+        g.fillStyle = "#ffc145";
+        g.fillRect(11, 12, 10, 2);
+        g.fillStyle = "#101522";
+        g.fillRect(13, 15, 6, 3);
+        g.fillStyle = "#ff2e4d";
+        g.fillRect(15, 16, 2, 1);
+
+        // Helmeted head with glowing red target-finder monocle
+        g.fillStyle = "#222938";
+        g.fillRect(11, 3, 10, 8);
+        g.fillStyle = "#f08224";
+        g.fillRect(12, 4, 8, 3);
+        g.fillStyle = "#0b0f1a";
+        g.fillRect(12, 7, 8, 3);
+        g.fillStyle = "#ff2442";
+        g.fillRect(13, 7, 3, 2);
+        g.fillStyle = "#ffe84d";
+        g.fillRect(17, 7, 3, 2);
+
+        // OVERSIZED SHOULDER-MOUNTED ROCKET LAUNCHER TUBE (right shoulder, aimed right at player!)
+        g.fillStyle = "#19202e";
+        g.fillRect(21, 3, 12, 9);
+        g.fillStyle = "#485873";
+        g.fillRect(22, 4, 10, 7);
+        g.fillStyle = "#ffe84d";
+        g.fillRect(24, 4, 2, 7);
+        g.fillStyle = "#0a0d16";
+        g.fillRect(28, 5, 4, 5);
+        // Crimson rocket warhead nose peeking out of launcher bore + laser sight diode!
+        g.fillStyle = frame ? "#ff2e4d" : "#ff6b26";
+        g.fillRect(29, 6, 3, 3);
+        g.fillStyle = "#ffffff";
+        g.fillRect(30, 7, 1, 1);
+        g.fillStyle = "#ff1c3b";
+        g.fillRect(29, 10, 2, 2);
+        return addOutline(c);
+      };
+      SPRITES.rocketTrooper = [makeRocketTrooper(0), makeRocketTrooper(1)];
+
+      // --- STAGE 10+ ENEMY: GROSS ALIEN/HUMAN HYBRID (6% spawn rate — burst marine armor + xeno flesh/tentacles!) ---
+      const makeAlienHybrid = (frame) => {
+        const { c, g } = createSpriteCanvas(36, 36);
+        const w = frame ? 2 : -2;
+        // Writhing alien tentacles bursting out of the torn right back/shoulder!
+        g.fillStyle = "#5c1a4d";
+        g.fillRect(25, 6 + w, 7, 3); g.fillRect(30, 9 + w, 5, 3);
+        g.fillRect(26, 15 - w, 8, 3); g.fillRect(24, 24 + w, 6, 6);
+        g.fillStyle = "#8cb832";
+        g.fillRect(26, 7 + w, 5, 2); g.fillRect(27, 16 - w, 5, 2);
+
+        // Human armored left leg + mutated flesh-bone right leg
+        g.fillStyle = "#2b1620";
+        g.fillRect(9, 23, 6, 10);
+        g.fillStyle = "#942236";
+        g.fillRect(10, 24, 4, 6);
+        g.fillStyle = "#4d6b26";
+        g.fillRect(19, 22, 6, 11);
+        g.fillStyle = "#7a245a";
+        g.fillRect(20, 24, 4, 6);
+
+        // Half-human armored chest (left) violently split open into exposed ribs & alien chest-maw (right)!
+        g.fillStyle = "#361420";
+        g.fillRect(7, 11, 11, 13);
+        g.fillStyle = "#a82438";
+        g.fillRect(8, 12, 9, 9);
+        // Burst alien tumor & ribcage cavity
+        g.fillStyle = "#547326";
+        g.fillRect(16, 9, 12, 16);
+        g.fillStyle = "#7d2159";
+        g.fillRect(15, 13, 11, 10);
+        // Exposed pale bloody human ribs & glowing green acid bile
+        g.fillStyle = "#f2ebd9";
+        g.fillRect(15, 14, 5, 2); g.fillRect(15, 17, 6, 2); g.fillRect(15, 20, 5, 2);
+        g.fillStyle = "#e8102c";
+        g.fillRect(14, 15, 3, 7);
+        g.fillStyle = "#b8ff38";
+        g.fillRect(21, 18, 3, frame ? 6 : 4);
+
+        // Left human armored arm holding jagged plasma stub + right mutated bone-claw arm
+        g.fillStyle = "#242c3d";
+        g.fillRect(2, 13, 6, 10);
+        g.fillStyle = "#ff3b5c";
+        g.fillRect(3, 21, 4, 3);
+        g.fillStyle = "#6c8f2b";
+        g.fillRect(26, 18, 5, 8);
+        g.fillStyle = "#f2ebd9";
+        g.fillRect(27, 25, 2, 5); g.fillRect(30, 24, 2, 5);
+
+        // HALF-SHATTERED HUMAN HELMET (left) FUSED WITH BULGING XENO SKULL & MULTI-EYES (right)!
+        g.fillStyle = "#261019";
+        g.fillRect(10, 3, 9, 9);
+        g.fillStyle = "#c92b44";
+        g.fillRect(11, 4, 7, 3);
+        // Terrified human half-face with wide bloodshot eye
+        g.fillStyle = "#d99e86";
+        g.fillRect(11, 7, 6, 5);
+        g.fillStyle = "#ffffff"; g.fillRect(12, 8, 3, 2);
+        g.fillStyle = "#0b0d16"; g.fillRect(13, 8, 1, 2);
+        // Mutated alien half-head erupting right
+        g.fillStyle = "#5c8028";
+        g.fillRect(17, 2, 10, 11);
+        g.fillStyle = "#852866";
+        g.fillRect(18, 4, 8, 8);
+        // Twin glowing yellow insectoid alien eyes + bloody dripping fang jaw
+        g.fillStyle = "#ff2647"; g.fillRect(19, 4, 4, 4); g.fillRect(23, 7, 3, 3);
+        g.fillStyle = "#fff266"; g.fillRect(20, 5, 2, 2); g.fillRect(24, 8, 1, 1);
+        g.fillStyle = "#290412"; g.fillRect(15, 10, 9, 4);
+        g.fillStyle = "#f2ebd9"; g.fillRect(16, 10, 2, 2); g.fillRect(20, 10, 2, 2);
+        g.fillStyle = "#b8ff38"; g.fillRect(18, 13, 2, frame ? 4 : 2);
+        return addOutline(c);
+      };
+      SPRITES.hybrid = [makeAlienHybrid(0), makeAlienHybrid(1)];
+
       // --- RARE ONE-HANDED ENEMY WEAPON DROP SPRITES ---
       const makeWeaponPickup = (accent, body, tag) => {
         const { c, g } = createSpriteCanvas(22, 16);
@@ -2704,6 +2860,7 @@
     let enemyBolts = [];
     let particles = [];
     let floatTexts = [];
+    let visorMessages = [];
     let stars = [];
     let cloudRings = [];
 
@@ -3179,6 +3336,9 @@
       enemyBolts = [];
       particles = [];
       floatTexts = [];
+      visorMessages = [];
+      pushVisorMsg(getSelectedHero().name + " VISOR ONLINE", "#5efaff");
+      pushVisorMsg("DROP TARGET: " + BIOMES[0].name, "#9ec8ff");
 
       audio.unlock();
       if (skipCutscene) {
@@ -3443,6 +3603,17 @@
       floatTexts.push({ text, x: sx, y: sy, color, life: 1.05, maxLife: 1.05 });
     }
 
+    function pushVisorMsg(text, color = "#7ce8ff") {
+      if (!text) return;
+      const top = visorMessages[visorMessages.length - 1];
+      if (top && top.text === text && top.life > 2.6) {
+        top.life = 4.4;
+        return;
+      }
+      visorMessages.push({ text: String(text).toUpperCase(), color, life: 4.4, maxLife: 4.4 });
+      if (visorMessages.length > 3) visorMessages.shift();
+    }
+
     function awardLonsdaleite(baseAmount, sx = CX, sy = CY - 24, showLabel = true, applyMult = true) {
       const mult = applyMult ? (getEquippedArmor().lsdMult || 1.0) : 1.0;
       const amt = Math.max(1, Math.round(baseAmount * mult));
@@ -3559,8 +3730,11 @@
     }
 
     function maybeDropRareEnemyWeapon(enemy) {
-      // Increased rarity: ~4.5% trooper/glider, ~9% heavy, ~28% rare alien!
-      const chance = enemy.kind === "enemy_alien" ? 0.28 : (enemy.kind === "enemy_heavy" ? 0.09 : 0.045);
+      // Increased rarity: ~4.5% trooper/glider, ~9% heavy, ~11% rocket trooper, ~22% hybrid, ~28% rare alien!
+      const chance = enemy.kind === "enemy_alien" ? 0.28 :
+                     enemy.kind === "enemy_hybrid" ? 0.22 :
+                     enemy.kind === "enemy_rocket" ? 0.11 :
+                     enemy.kind === "enemy_heavy" ? 0.09 : 0.045;
       if (Math.random() > chance) return;
 
       const wr = Math.random();
@@ -3616,6 +3790,11 @@
         exec.helmetMid = "#3b4766";
         exec.helmetLt = "#ff9d2e";
         exec.visorCol = "#ffe84d";
+      } else if (exec.enemyKind === "enemy_rocket") {
+        exec.helmetDk = "#1b1f2b";
+        exec.helmetMid = "#b54b14";
+        exec.helmetLt = "#ff982e";
+        exec.visorCol = "#ff2442";
       } else if (exec.enemyKind === "enemy_heavy") {
         exec.helmetDk = "#141016";
         exec.helmetMid = "#3b232e";
@@ -3927,13 +4106,36 @@
         return;
       }
 
+      // STAGE 10+ GROSS ALIEN/HUMAN HYBRID DEATH (horrific mixed crimson blood, human guts/bones & neon xeno-slime!)
+      if (o.kind === "enemy_hybrid") {
+        audio.playGoreSplat(true);
+        audio.playBoneCrack();
+        audio.playHybridScreech();
+        spawnExplosion(o.x, o.y, Math.max(18, o.z), ["#e8102c", "#b8ff38", "#7d2159", "#f2ebd9"], 28, 66);
+        spawnBloodAndGutsGibs(o.x, o.y, Math.max(18, o.z), 8, 1.35);
+        spawnAlienSlimeGibs(o.x, o.y, Math.max(18, o.z), 8, 1.35);
+        addVisorBloodSplatter(cause === "shield_crush" ? 4 : 3, sx - 18, false);
+        addVisorBloodSplatter(cause === "shield_crush" ? 4 : 3, sx + 18, true);
+        pushVisorMsg("BIO-HYBRID ELIMINATED!", "#b8ff38");
+        triggerShake(8.0, 0.32);
+        if (cause === "shield_crush") hitstopTimer = 0.05;
+        return;
+      }
+
+      // STAGE 5+ JETPACK ROCKET TROOPER: explosive jetpack fuel flash + full gruesome trooper deaths & executions!
+      if (o.kind === "enemy_rocket") {
+        spawnExplosion(o.x, o.y, Math.max(18, o.z), ["#ffffff", "#ffe84d", "#ff6b26", "#e8102c"], 18, 56);
+        audio.playExplode(false);
+        pushVisorMsg("ROCKET TROOPER NEUTRALIZED", "#ffae42");
+      }
+
       // 5% INTERACTIVE 3-SECOND SLOW-MOTION TROOPER EXECUTION CLOSE-UP!
       if (gameState === STATE.PLAYING && Math.random() < 0.05) {
         startTrooperExecution(o);
         return;
       }
 
-      const prefix = o.kind === "enemy_glider" ? "glider" : (o.kind === "enemy_heavy" ? "heavy" : "trooper");
+      const prefix = o.kind === "enemy_glider" ? "glider" : ((o.kind === "enemy_heavy" || o.kind === "enemy_rocket") ? "heavy" : "trooper");
 
       if (cause === "shield_crush") {
         audio.playShieldSmash(false);
@@ -4126,6 +4328,7 @@
       if (roll < alienChance) {
         audio.playAlienShriek();
         addFloatText("XENO ANOMALY!", CX, 54, "#a8ff33");
+        pushVisorMsg("ALERT: VOID XENO DETECTED!", "#a8ff33");
         obstacles.push({
           kind: "enemy_alien",
           x: Math.max(-96, Math.min(96, player.x * 0.45 + (Math.random() - 0.5) * 86)),
@@ -4150,11 +4353,42 @@
         return;
       }
 
+      // STAGE 10+ (zoneIdx >= 9): GROSS ALIEN/HUMAN HYBRID — EXACT 6% SPAWN RATE!
+      const hybridChance = zoneIdx >= 9 ? 0.06 : 0;
+      if (hybridChance > 0 && roll < alienChance + hybridChance) {
+        audio.playHybridScreech();
+        addFloatText("BIO-HYBRID!!", CX, 54, "#c8ff38");
+        pushVisorMsg("ALERT: BIO-HYBRID INBOUND", "#c8ff38");
+        obstacles.push({
+          kind: "enemy_hybrid",
+          x: Math.max(-96, Math.min(96, player.x * 0.5 + (Math.random() - 0.5) * 82)),
+          y: Math.max(-54, Math.min(54, player.y * 0.5 + (Math.random() - 0.5) * 46)),
+          z: FAR_Z,
+          vx: (Math.random() - 0.5) * 22,
+          vy: (Math.random() - 0.5) * 16,
+          hitRx: 16,
+          hitRy: 16,
+          hp: 4,
+          maxHp: 4,
+          frames: SPRITES.hybrid,
+          shootable: true,
+          destructible: true,
+          isEnemy: true,
+          isAlien: true,
+          isHybrid: true,
+          fireTimer: Math.max(0.62, 1.08 - zoneIdx * 0.025),
+          hitFlash: 0,
+          grazed: false,
+          points: 720
+        });
+        return;
+      }
+
       // Enemy wave share compounds +6% per level; asteroid wave share compounds +1% per level!
       const enemyChance = Math.min(0.64, 0.30 * enemyLevelScale);
       const asteroidChance = Math.min(0.24, 0.19 * asteroidLevelScale);
       const nonEnemyRoll = 1.0 - enemyChance;
-      const planetCutoff = Math.max(alienChance + 0.08, nonEnemyRoll - asteroidChance);
+      const planetCutoff = Math.max(alienChance + hybridChance + 0.06, nonEnemyRoll - asteroidChance);
 
       if (roll < planetCutoff) {
         // Pieces of planets (easier solo chunks early, pairs later)
@@ -4205,12 +4439,40 @@
         }
       } else {
         // Human enemy troopers: lighter & mostly solo in Stage 1, scaling +6% per stage into fierce squads!
+        // Stage 5+ (zoneIdx >= 4) unlocks the Jetpack Rocket Launcher Trooper!
         const enemyRoll = Math.random();
-        const heavyCutoff = Math.max(0.72, 0.92 - zoneIdx * 0.014);
-        const gliderCutoff = Math.max(0.48, 0.68 - zoneIdx * 0.012);
+        const rocketCutoff = zoneIdx >= 4 ? 0.78 : 1.01;
+        const heavyCutoff = zoneIdx >= 4 ? 0.62 : Math.max(0.72, 0.92 - zoneIdx * 0.014);
+        const gliderCutoff = zoneIdx >= 4 ? 0.44 : Math.max(0.48, 0.68 - zoneIdx * 0.012);
         const baseFireDelay = Math.max(0.62, 1.24 - zoneIdx * 0.042);
 
-        if (enemyRoll < gliderCutoff) {
+        if (enemyRoll >= rocketCutoff) {
+          // STAGE 5+ JETPACK ROCKET LAUNCHER TROOPER: hovers, aims laser lock-on, and fires tracking rockets!
+          pushVisorMsg("HOSTILE: ROCKET TROOPER!", "#ff982e");
+          obstacles.push({
+            kind: "enemy_rocket",
+            x: Math.max(-98, Math.min(98, player.x * 0.45 + (Math.random() - 0.5) * 96)),
+            y: Math.max(-52, Math.min(52, player.y * 0.45 + (Math.random() - 0.5) * 44)),
+            z: FAR_Z,
+            vx: (Math.random() - 0.5) * 20,
+            vy: (Math.random() - 0.5) * 14,
+            hitRx: 15,
+            hitRy: 15,
+            hp: 3,
+            maxHp: 3,
+            frames: SPRITES.rocketTrooper,
+            shootable: true,
+            destructible: true,
+            isEnemy: true,
+            isRocket: true,
+            aiming: false,
+            aimTime: 0,
+            fireTimer: 0.78,
+            hitFlash: 0,
+            grazed: false,
+            points: 520
+          });
+        } else if (enemyRoll < gliderCutoff) {
           const pairChance = Math.min(0.80, 0.16 * enemyLevelScale);
           const pair = Math.random() < pairChance ? 2 : 1;
           const baseX = (Math.random() - 0.5) * 160;
@@ -5050,6 +5312,12 @@
               zoneBannerTimer = 3.2;
               zoneBannerText = "STAGE " + (zoneIdx + 1) + " // " + BIOMES[zoneIdx].name;
               zoneBannerSub = BIOMES[zoneIdx].sub;
+              pushVisorMsg(
+                zoneIdx === 4 ? "STAGE 5: ROCKET TROOPERS" :
+                zoneIdx === 9 ? "STAGE 10: BIO-HYBRIDS!" :
+                "STAGE " + (zoneIdx + 1) + ": " + BIOMES[zoneIdx].name,
+                zoneIdx === 4 ? "#ff982e" : (zoneIdx === 9 ? "#c8ff38" : BIOMES[zoneIdx].horizonGlow)
+              );
               audio.playZoneShift();
               if (gameState === STATE.PLANET_BREACH) {
                 gameState = STATE.PLAYING;
@@ -5120,6 +5388,12 @@
             zoneBannerTimer = 3.2;
             zoneBannerText = "STAGE " + (zoneIdx + 1) + " // " + BIOMES[zoneIdx].name;
             zoneBannerSub = BIOMES[zoneIdx].sub;
+            pushVisorMsg(
+              zoneIdx === 4 ? "STAGE 5: ROCKET TROOPERS" :
+              zoneIdx === 9 ? "STAGE 10: BIO-HYBRIDS!" :
+              "STAGE " + (zoneIdx + 1) + ": " + BIOMES[zoneIdx].name,
+              zoneIdx === 4 ? "#ff982e" : (zoneIdx === 9 ? "#c8ff38" : BIOMES[zoneIdx].horizonGlow)
+            );
             audio.playZoneShift();
             if (gameState === STATE.PLANET_BREACH) {
               gameState = STATE.PLAYING;
@@ -5168,6 +5442,7 @@
         player.shieldUp = false;
         player.shieldBreakLock = SHIELD_RECHARGE_DUR;
         audio.playShieldRecharge(SHIELD_RECHARGE_DUR);
+        pushVisorMsg("SHIELD RECHARGING 3.0S", "#75d8ff");
         syncTouchShieldUI();
       };
 
@@ -5186,6 +5461,7 @@
         if (player.shieldBreakLock <= 0) {
           player.shieldEnergy = 100;
           player.shieldCrack = 0;
+          pushVisorMsg("AEGIS SHIELD ONLINE 100%", "#42fff0");
           syncTouchShieldUI();
         } else if (Math.ceil(player.shieldBreakLock) !== prevSec) {
           syncTouchShieldUI();
@@ -5394,7 +5670,8 @@
       // Update obstacles, pickups & enemies
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const o = obstacles[i];
-        o.z -= previewSpeed * (o.kind === "weapon_drop" ? 0.65 : 1.0) * dt;
+        const zMult = o.kind === "weapon_drop" ? 0.65 : (o.isRocket ? 0.72 : 1.0);
+        o.z -= previewSpeed * zMult * dt;
         o.x += o.vx * dt;
         o.y += o.vy * dt;
         if (o.hitFlash > 0) o.hitFlash -= dt;
@@ -5407,19 +5684,71 @@
           });
         }
 
-        if (o.isEnemy && o.z > 62 && o.z < 225) {
-          o.fireTimer -= dt;
-          if (o.fireTimer <= 0) {
-            o.fireTimer = Math.max(0.95, 1.85 - zoneIdx * 0.06) + Math.random() * 0.55;
-            const travel = (o.z - HIT_Z) / (previewSpeed * 1.35);
-            enemyBolts.push({
-              x: o.x, y: o.y, z: o.z - 6,
-              vx: (player.x - o.x) / Math.max(0.35, travel) * 0.85,
-              vy: (player.y - o.y) / Math.max(0.35, travel) * 0.85,
-              vz: -previewSpeed * 1.35,
-              acid: !!o.isAlien
-            });
-            audio.tone(o.isAlien ? 310 : 420, 0.07, "sawtooth", 0.04, o.isAlien ? 150 : 210);
+        if (o.isEnemy && o.z > 55 && o.z < (o.isRocket ? 265 : 225)) {
+          if (o.isRocket) {
+            // Jetpack Rocket Trooper hovers/tracks player laterally, takes laser aim, then launches a tracking rocket!
+            o.vx += (Math.max(-55, Math.min(55, (player.x - o.x) * 0.65)) - o.vx) * Math.min(1, dt * 2.4);
+            o.vy += (Math.max(-35, Math.min(35, (player.y - o.y) * 0.55)) - o.vy) * Math.min(1, dt * 2.4);
+            o.fireTimer -= dt;
+            if (o.fireTimer <= 0.72 && !o.aiming) {
+              o.aiming = true;
+              o.aimTime = 0;
+              audio.playRocketLock();
+              pushVisorMsg("WARN: ROCKET LOCK-ON!", "#ff5c2b");
+            }
+            if (o.aiming) {
+              o.aimTime = (o.aimTime || 0) + dt;
+            }
+            if (o.fireTimer <= 0) {
+              o.aiming = false;
+              o.aimTime = 0;
+              o.fireTimer = Math.max(1.25, 1.85 - zoneIdx * 0.03) + Math.random() * 0.35;
+              const travel = (o.z - HIT_Z) / (previewSpeed * 1.48);
+              enemyBolts.push({
+                x: o.x + 8, y: o.y - 5, z: o.z - 8,
+                vx: (player.x - o.x) / Math.max(0.32, travel) * 0.92,
+                vy: (player.y - o.y) / Math.max(0.32, travel) * 0.92,
+                vz: -previewSpeed * 1.48,
+                rocket: true
+              });
+              audio.playRocketLaunch();
+              spawnExplosion(o.x + 8, o.y - 5, o.z - 6, ["#ffffff", "#ffe84d", "#ff6b26"], 10, 32);
+              pushVisorMsg("ALERT: INCOMING ROCKET!", "#ff2e4d");
+            }
+          } else {
+            if (o.isHybrid) {
+              // Erratic biomechanical sway for Stage 10+ Alien/Human Hybrid
+              o.vx += Math.sin(elapsed * 6 + o.z * 0.09) * 35 * dt;
+              o.vy += Math.cos(elapsed * 5 + o.z * 0.07) * 26 * dt;
+            }
+            o.fireTimer -= dt;
+            if (o.fireTimer <= 0) {
+              o.fireTimer = Math.max(0.95, 1.85 - zoneIdx * 0.06) + Math.random() * 0.55;
+              const travel = (o.z - HIT_Z) / (previewSpeed * 1.35);
+              if (o.isHybrid) {
+                // Dual bio-plasma acid bolts!
+                for (const sOff of [-10, 10]) {
+                  enemyBolts.push({
+                    x: o.x + sOff * 0.4, y: o.y, z: o.z - 6,
+                    vx: (player.x + sOff - o.x) / Math.max(0.35, travel) * 0.88,
+                    vy: (player.y - o.y) / Math.max(0.35, travel) * 0.88,
+                    vz: -previewSpeed * 1.38,
+                    acid: true,
+                    hybrid: true
+                  });
+                }
+                audio.tone(280, 0.09, "sawtooth", 0.05, 520);
+              } else {
+                enemyBolts.push({
+                  x: o.x, y: o.y, z: o.z - 6,
+                  vx: (player.x - o.x) / Math.max(0.35, travel) * 0.85,
+                  vy: (player.y - o.y) / Math.max(0.35, travel) * 0.85,
+                  vz: -previewSpeed * 1.35,
+                  acid: !!o.isAlien
+                });
+                audio.tone(o.isAlien ? 310 : 420, 0.07, "sawtooth", 0.04, o.isAlien ? 150 : 210);
+              }
+            }
           }
         }
 
@@ -5440,11 +5769,13 @@
                 rareWeaponsFound++;
                 audio.playRareWeaponPickup();
                 addFloatText("RARE DROP: " + wDef.name + "!", CX, CY - 34, wDef.color);
+                pushVisorMsg("EQUIPPED: " + wDef.name, wDef.color);
                 triggerFlash(wDef.color, 0.22);
               } else if (o.kind === "repair") {
                 audio.playPickup();
                 player.hp = Math.min(player.maxHp, player.hp + 1);
                 addFloatText("ARMOR +1", CX, CY - 34, "#47ff94");
+                pushVisorMsg("ARMOR REPAIRED: " + player.hp + "/" + player.maxHp, "#47ff94");
                 triggerFlash("#36ff8c", 0.18);
               } else {
                 audio.playPickup();
@@ -5454,6 +5785,7 @@
                 player.shieldBreakLock = 0;
                 audio.stopShieldRecharge();
                 addFloatText("OVERDRIVE!", CX, CY - 34, "#ffe84d");
+                pushVisorMsg("OVERDRIVE ACTIVE // SHIELD 100%", "#ffe84d");
                 triggerFlash("#3bf7ff", 0.2);
               }
               obstacles.splice(i, 1);
@@ -5521,30 +5853,57 @@
         if (o.z <= 3) obstacles.splice(i, 1);
       }
 
-      // Enemy plasma orbs
+      // Enemy plasma orbs & tracking rockets
       for (let i = enemyBolts.length - 1; i >= 0; i--) {
         const eb = enemyBolts[i];
+        if (eb.rocket) {
+          // Gentle homing correction while rocket is mid-flight + bright smoke/flame exhaust trail!
+          if (eb.z > 58) {
+            eb.vx += Math.max(-75, Math.min(75, (player.x - eb.x) * 1.4)) * dt;
+            eb.vy += Math.max(-55, Math.min(55, (player.y - eb.y) * 1.4)) * dt;
+          }
+          if (Math.random() < dt * 48) {
+            particles.push({
+              x: eb.x + (Math.random() - 0.5) * 4, y: eb.y + (Math.random() - 0.5) * 4, z: eb.z + 5,
+              vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, vz: 26,
+              color: Math.random() < 0.45 ? "#ffe84d" : (Math.random() < 0.7 ? "#ff5c2b" : "#9ba8bf"),
+              size: 3, life: 0.28, maxLife: 0.28
+            });
+          }
+        }
         eb.x += eb.vx * dt;
         eb.y += eb.vy * dt;
         eb.z += eb.vz * dt;
 
         const shieldActive = player.shieldBreakLock <= 0 && player.shieldDeploy > 0.55 && player.shieldEnergy > 0;
-        if (shieldActive && eb.z <= HIT_Z + 12 && Math.hypot(eb.x - player.x, eb.y - player.y) < 34) {
-          player.shieldImpact = 0.85;
-          player.shieldEnergy = Math.max(0, player.shieldEnergy - 7);
+        if (shieldActive && eb.z <= HIT_Z + 12 && Math.hypot(eb.x - player.x, eb.y - player.y) < (eb.rocket ? 38 : 34)) {
+          player.shieldImpact = eb.rocket ? 1.0 : 0.85;
+          player.shieldEnergy = Math.max(0, player.shieldEnergy - (eb.rocket ? 14 : 7));
           // Blocking an incoming enemy projectile physically cracks the ballistic glass!
-          player.shieldCrack = Math.min(1, player.shieldCrack + 0.24);
+          player.shieldCrack = Math.min(1, player.shieldCrack + (eb.rocket ? 0.34 : 0.24));
           if (player.shieldEnergy <= 0) triggerShieldDepleted();
           shieldBlocks++;
-          audio.playShieldBlock();
-          spawnExplosion(eb.x, eb.y, HIT_Z + 12, ["#ffffff", "#42f8ff", "#ff4fc4"], 14, 48);
-          bumpCombo(90, CX, CY - 24, "BLOCKED!", "#42fff0");
+          if (eb.rocket) {
+            audio.playShieldSmash(false);
+            triggerShake(6.5, 0.22);
+            spawnExplosion(eb.x, eb.y, HIT_Z + 12, ["#ffffff", "#ffe84d", "#ff5c2b", "#42f8ff"], 22, 62);
+            bumpCombo(180, CX, CY - 24, "ROCKET BLOCKED!", "#ffe84d");
+            pushVisorMsg("AEGIS: ROCKET DEFLECTED!", "#42fff0");
+          } else {
+            audio.playShieldBlock();
+            spawnExplosion(eb.x, eb.y, HIT_Z + 12, ["#ffffff", "#42f8ff", "#ff4fc4"], 14, 48);
+            bumpCombo(90, CX, CY - 24, "BLOCKED!", "#42fff0");
+          }
           enemyBolts.splice(i, 1);
           continue;
         }
 
         if (eb.z <= HIT_Z) {
-          if (Math.hypot(eb.x - player.x, eb.y - player.y) < 13) {
+          if (Math.hypot(eb.x - player.x, eb.y - player.y) < (eb.rocket ? 17 : 13)) {
+            if (eb.rocket) {
+              spawnExplosion(eb.x, eb.y, 18, ["#ffffff", "#ffe84d", "#ff4526"], 24, 65);
+              pushVisorMsg("HULL HIT: ROCKET BLAST!", "#ff2e4d");
+            }
             damagePlayer(eb.acid ? "alien" : "enemy_blast");
             enemyBolts.splice(i, 1);
             continue;
@@ -5778,6 +6137,10 @@
         floatTexts[i].y -= 24 * dt;
         floatTexts[i].life -= dt;
         if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+      }
+      for (let i = visorMessages.length - 1; i >= 0; i--) {
+        visorMessages[i].life -= dt;
+        if (visorMessages[i].life <= 0) visorMessages.splice(i, 1);
       }
     }
 
@@ -8598,13 +8961,33 @@
         }
 
         if (item.type === "ebolt") {
-          const r = Math.max(2, Math.round((o.acid ? 6.2 : 5.2) * sc));
           const pulse = ((Math.floor(elapsed * 20)) & 1);
+          if (o.rocket) {
+            // Incoming enemy rocket missile with glowing crimson warhead, steel fins & blazing exhaust!
+            const r = Math.max(4, Math.round(7.4 * sc));
+            ctx.fillStyle = "rgba(255, 110, 38, 0.34)";
+            ctx.beginPath(); ctx.arc(sx, sy, Math.round(r * 1.55), 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#090814";
+            ctx.fillRect(sx - r - 1, sy - r - 1, r * 2 + 2, r * 2 + 2);
+            // Steel tail stabilizer fins
+            ctx.fillStyle = "#6c7e9c";
+            ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
+            // Bright orange/crimson warhead ring
+            const mid = Math.max(2, Math.round(r * 0.72));
+            ctx.fillStyle = pulse ? "#ff2442" : "#ff6b26";
+            ctx.fillRect(sx - mid, sy - mid, mid * 2, mid * 2);
+            // Blazing yellow-white nose/core glint
+            const core = Math.max(1, Math.round(r * 0.36));
+            ctx.fillStyle = pulse ? "#ffffff" : "#ffe84d";
+            ctx.fillRect(sx - core, sy - core, core * 2, core * 2);
+            continue;
+          }
+          const r = Math.max(2, Math.round((o.acid ? 6.2 : 5.2) * sc));
           ctx.fillStyle = "#090814";
           ctx.fillRect(sx - r - 1, sy - r - 1, r * 2 + 2, r * 2 + 2);
-          ctx.fillStyle = o.acid ? (pulse ? "#a8ff33" : "#4da61c") : (pulse ? "#ff2994" : "#ff6b2b");
+          ctx.fillStyle = o.hybrid ? (pulse ? "#c8ff38" : "#c72c86") : (o.acid ? (pulse ? "#a8ff33" : "#4da61c") : (pulse ? "#ff2994" : "#ff6b2b"));
           ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
-          ctx.fillStyle = o.acid ? "#eeff99" : "#fff899";
+          ctx.fillStyle = o.hybrid ? "#f5ff99" : (o.acid ? "#eeff99" : "#fff899");
           const inner = Math.max(1, r >> 1);
           ctx.fillRect(sx - inner, sy - inner, inner * 2, inner * 2);
           continue;
@@ -8628,6 +9011,31 @@
         }
 
         ctx.drawImage(spr, dx, dy, dw, dh);
+
+        // Jetpack Rocket Trooper live laser aim telegraph before firing!
+        if (o.isRocket && o.aiming) {
+          const lx = Math.round(dx + dw * 0.86);
+          const ly = Math.round(dy + dh * 0.24);
+          const pulse = ((Math.floor(elapsed * 22)) & 1);
+          ctx.save();
+          ctx.strokeStyle = pulse ? "rgba(255, 42, 74, 0.85)" : "rgba(255, 190, 56, 0.70)";
+          ctx.lineWidth = pulse ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(CX + (lx - CX) * 0.22, CY + (ly - CY) * 0.22);
+          ctx.stroke();
+          // Pulsing laser emitter glare + lock-on diamond
+          ctx.fillStyle = pulse ? "#ffffff" : "#ff2442";
+          ctx.beginPath(); ctx.arc(lx, ly, Math.max(2.5, 4.5 * sc), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pulse ? "#ffe84d" : "#ff2e4d";
+          ctx.lineWidth = 1.4;
+          const lr = Math.max(7, Math.round(dw * 0.48));
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - lr); ctx.lineTo(sx + lr, sy); ctx.lineTo(sx, sy + lr); ctx.lineTo(sx - lr, sy); ctx.closePath();
+          ctx.stroke();
+          if (o.z < 210) drawText("LOCK!", sx, dy - 14, pulse ? "#ffe84d" : "#ff3352", 1, "center");
+          ctx.restore();
+        }
 
         if (o.hitFlash > 0) {
           ctx.fillStyle = o.isEnemy ? "rgba(255, 50, 75, 0.72)" : "rgba(255, 255, 255, 0.72)";
@@ -8850,8 +9258,6 @@
         }
       }
 
-      drawVisorBloodSplatters();
-
       for (const s of shellCasings) {
         ctx.fillStyle = s.col;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), 4, 2);
@@ -8860,14 +9266,67 @@
       drawFuturisticFPSGun(swayX, swayY);
       drawFuturisticBallisticShield(swayX, swayY);
 
-      // Sleek single-row top tactical visor bezel for 480x270 widescreen landscape
-      ctx.fillStyle = "#0a0f24";
+      // =====================================================================
+      // FULL-SCREEN SLIGHTLY-BLUE HOLOGRAPHIC HELMET VISOR OVERLAY
+      // Covers the entire 480x270 viewport with subtle curved blue glass tint,
+      // corner helmet bezels, dynamic pitch/roll arcs & unified visor HUD!
+      // =====================================================================
+      ctx.save();
+      // 1. Subtle slightly-blue visor glass tint across the entire screen
+      ctx.fillStyle = "rgba(34, 142, 255, 0.10)";
+      ctx.fillRect(0, 0, W, H);
+      const vGrad = ctx.createRadialGradient(CX, CY, H * 0.26, CX, CY, W * 0.62);
+      vGrad.addColorStop(0, "rgba(28, 130, 255, 0.00)");
+      vGrad.addColorStop(0.72, "rgba(18, 96, 215, 0.12)");
+      vGrad.addColorStop(1, "rgba(6, 46, 128, 0.34)");
+      ctx.fillStyle = vGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Subtle curved visor glass specular sheen along top-left & top-right optics
+      fillPoly([[0, 22], [118, 22], [68, 54], [0, 54]], "rgba(145, 224, 255, 0.045)");
+      fillPoly([[W - 118, 22], [W, 22], [W, 54], [W - 68, 54]], "rgba(145, 224, 255, 0.045)");
+
+      // 3. Sleek dark-blue inner helmet visor rim & corner housing brackets
+      fillPoly([[0, 22], [14, 22], [6, 40], [0, 44]], "rgba(6, 18, 44, 0.78)");
+      fillPoly([[W, 22], [W - 14, 22], [W - 6, 40], [W, 44]], "rgba(6, 18, 44, 0.78)");
+      fillPoly([[0, H], [0, H - 22], [8, H - 10], [24, H]], "rgba(6, 18, 44, 0.72)");
+      fillPoly([[W, H], [W, H - 22], [W - 8, H - 10], [W - 24, H]], "rgba(6, 18, 44, 0.72)");
+
+      // Curved luminous blue holographic inner visor perimeter lines
+      ctx.strokeStyle = "rgba(66, 216, 255, 0.38)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(4, 52); ctx.lineTo(4, H - 26); ctx.lineTo(22, H - 4);
+      ctx.moveTo(W - 4, 52); ctx.lineTo(W - 4, H - 26); ctx.lineTo(W - 22, H - 4);
+      ctx.stroke();
+
+      // 4. Dynamic holographic pitch/attitude ticks on left & right visor glass edges
+      if (gameState === STATE.PLAYING) {
+        const pitchOff = Math.round(player.pitch * 8);
+        ctx.strokeStyle = "rgba(88, 218, 255, 0.32)";
+        ctx.lineWidth = 1;
+        for (let k = -2; k <= 2; k++) {
+          const ty = CY + k * 16 + pitchOff;
+          const len = k === 0 ? 9 : 5;
+          ctx.beginPath();
+          ctx.moveTo(9, ty); ctx.lineTo(9 + len, ty);
+          ctx.moveTo(W - 9, ty); ctx.lineTo(W - 9 - len, ty);
+          ctx.stroke();
+        }
+      }
+
+      // 5. Semi-transparent deep-blue top visor telemetry strip
+      ctx.fillStyle = "rgba(6, 18, 46, 0.76)";
       ctx.fillRect(0, 0, W, 22);
-      ctx.fillStyle = "#2b4580";
-      ctx.fillRect(0, 22, W, 2);
-      ctx.fillStyle = "#45e6ff";
-      ctx.fillRect(10, 22, 68, 2);
-      ctx.fillRect(W - 78, 22, 68, 2);
+      ctx.fillStyle = "rgba(44, 152, 255, 0.58)";
+      ctx.fillRect(0, 22, W, 1.5);
+      ctx.fillStyle = "#5ef2ff";
+      ctx.fillRect(8, 22, 74, 2);
+      ctx.fillRect(W - 82, 22, 74, 2);
+      ctx.restore();
+
+      // Visor gore splatters stick right onto the outer visor glass surface!
+      drawVisorBloodSplatters();
 
       if (gameState === STATE.PLAYING) {
         const ax = Math.round(player.aimX);
@@ -8876,22 +9335,26 @@
         const rCol = player.shieldUp ? "#42fff0" : (player.overdriveTimer > 0 ? "#ffe84d" : wCol);
         const mods = getWeaponMods(player.weaponId);
         const spread = Math.round(player.recoilR * 3.5);
-        // Check live enemy target lock under crosshair for reactive Sight optics!
+        // Check live enemy target lock under crosshair for reactive Sight optics & visor lock indicator!
         let targetLocked = false;
-        if (mods.sight !== "none") {
-          for (let j = 0; j < obstacles.length; j++) {
-            const o = obstacles[j];
-            if (!o.shootable || o.isPickup) continue;
-            const sc = FOCAL / Math.max(o.z, 8);
-            const ox = CX + (o.x - player.x) * sc;
-            const oy = CY + (o.y - player.y) * sc;
-            if (Math.hypot(ox - ax, oy - ay) < Math.max(22, o.hitRx * sc)) {
-              targetLocked = true;
-              break;
-            }
+        for (let j = 0; j < obstacles.length; j++) {
+          const o = obstacles[j];
+          if (!o.shootable || o.isPickup) continue;
+          const sc = FOCAL / Math.max(o.z, 8);
+          const ox = CX + (o.x - player.x) * sc;
+          const oy = CY + (o.y - player.y) * sc;
+          if (Math.hypot(ox - ax, oy - ay) < Math.max(22, o.hitRx * sc)) {
+            targetLocked = true;
+            break;
           }
         }
         drawSightReticle(ctx, ax, ay, mods.sight, rCol, spread, 1.0, targetLocked);
+        // Subtle blue holographic visor aim telemetry brackets around reticle when tracking a hostile
+        if (targetLocked) {
+          ctx.strokeStyle = "rgba(94, 242, 255, 0.72)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ax - 19, ay - 15, 38, 30);
+        }
       }
 
       if (player.iFrames > 0 && ((Math.floor(elapsed * 20)) & 1)) {
@@ -8902,13 +9365,14 @@
     }
 
     function drawHUD(biome) {
-      // Single-row compact widescreen top HUD (y = 7)
-      drawText("ARMOR", 6, 7, "#92b4e8", 1, "left");
+      // --- 1. TOP VISOR TELEMETRY BAR (HEALTH, DISTANCE TO NEXT PLANET/WARSHIP, STAGE, SCORE) ---
+      // Health: Original top-left ARMOR square pips projected onto the blue visor!
+      drawText("ARMOR", 6, 7, "#9ed8ff", 1, "left");
       const pipStep = player.maxHp > 6 ? 9 : 11;
       const pipW = player.maxHp > 6 ? 7 : 9;
       for (let i = 0; i < player.maxHp; i++) {
         const px = 40 + i * pipStep;
-        ctx.fillStyle = "#1c284a";
+        ctx.fillStyle = "rgba(18, 42, 86, 0.85)";
         ctx.fillRect(px, 7, pipW, 8);
         if (i < player.hp) {
           ctx.fillStyle = player.hp <= 1 ? "#ff2e4d" : (player.hp === 2 ? "#ffaa24" : "#36ff8c");
@@ -8918,36 +9382,105 @@
         }
       }
 
-      const altStr = Math.max(0, Math.round(altitude)) + "M";
-      drawText((endlessMode ? "S" + sector : "OMEGA") + " // " + altStr, 200, 7, biome.horizonGlow, 1, "center");
+      // Distance to Next Planet / Warship + Approach Progress Bar (Top-Center Visor)
+      const seg = START_ALTITUDE / BIOMES.length;
+      const nextThresh = Math.max(0, START_ALTITUDE - (zoneIdx + 1) * seg);
+      const distToNext = Math.max(0, Math.round(altitude - nextThresh));
+      const stageProg = Math.max(0, Math.min(1, 1 - distToNext / seg));
+      const nextIsShip = ((zoneIdx + 1) % 2 === 1) && zoneIdx < BIOMES.length - 1;
+      const nextLabel = zoneIdx >= BIOMES.length - 1 ? "LANDING" : (nextIsShip ? "WARSHIP" : "PLANET");
+      drawText(nextLabel + " " + distToNext + "M", 206, 4, distToNext < 400 ? "#ffe84d" : "#7ceeff", 1, "center");
+      // Slim blue-cyan approach progress bar right beneath distance readout
+      ctx.fillStyle = "rgba(14, 42, 90, 0.85)";
+      ctx.fillRect(150, 15, 112, 3);
+      ctx.fillStyle = distToNext < 400 ? "#ffe84d" : "#42e8ff";
+      ctx.fillRect(150, 15, Math.round(112 * stageProg), 3);
+
+      // Stage / Combo & Score
       if (combo > 1) {
-        drawText("X" + combo + " COMBO", 322, 7, "#ffe84d", 1, "center");
+        drawText("X" + combo + " COMBO", 336, 7, "#ffe84d", 1, "center");
       } else {
-        drawText("STAGE " + (zoneIdx + 1) + "/" + BIOMES.length, 322, 7, "#8fb2e6", 1, "center");
+        drawText("STAGE " + (zoneIdx + 1) + "/" + BIOMES.length, 336, 7, "#9ed4ff", 1, "center");
       }
       drawText(String(score).padStart(7, "0"), W - 7, 7, "#ffffff", 1, "right");
 
-      // Sleek Lonsdaleite Currency Pill (top-right below visor bezel)
+      // --- 2. UPPER-LEFT VISOR SUB-PANEL: SHIELD LEVEL & TOTAL ALTITUDE ---
+      const shPct = Math.round(player.shieldEnergy);
+      const shRecharging = player.shieldBreakLock > 0;
+      ctx.fillStyle = "rgba(6, 22, 54, 0.70)";
+      ctx.fillRect(7, 26, 108, 25);
+      ctx.fillStyle = shRecharging ? "#75d8ff" : (shPct < 25 ? "#ff4558" : "#42e8ff");
+      ctx.fillRect(7, 26, 108, 1);
+      ctx.fillStyle = "rgba(56, 158, 255, 0.45)";
+      ctx.fillRect(7, 50, 108, 1);
+      // Shield Level text + slim inline holographic charge meter (shield glass still cracks only on impacts!)
+      const shLabel = shRecharging ? ("SHD REC " + Math.ceil(player.shieldBreakLock) + "S") : ("SHD " + shPct + "%");
+      drawText(shLabel, 11, 29, shRecharging ? "#75d8ff" : (shPct < 25 ? "#ff6b80" : "#5efaff"), 1, "left");
+      ctx.fillStyle = "rgba(14, 38, 82, 0.90)";
+      ctx.fillRect(68, 30, 43, 5);
+      ctx.fillStyle = shRecharging ? "#75d8ff" : (shPct < 25 ? "#ff4558" : (player.shieldUp ? "#ffe84d" : "#42fff0"));
+      ctx.fillRect(68, 30, Math.round(43 * (player.shieldEnergy / 100)), 5);
+      // Total descent altitude beneath shield level
+      drawText("ALT " + Math.max(0, Math.round(altitude)) + "M", 11, 40, "#9bc8ff", 1, "left");
+
+      // --- 3. UPPER-RIGHT VISOR SUB-PANEL: LONSDALEITE CURRENCY & PILOT TAG ---
       const lsdText = "^" + saveData.lonsdaleite + " LSD";
-      const pillW = Math.max(60, lsdText.length * 6 + 10);
-      ctx.fillStyle = "rgba(8, 16, 36, 0.82)";
-      ctx.fillRect(W - pillW - 6, 27, pillW, 13);
+      const heroName = getSelectedHero().name;
+      const pillW = Math.max(76, Math.max(lsdText.length, heroName.length) * 6 + 10);
+      ctx.fillStyle = "rgba(6, 22, 54, 0.72)";
+      ctx.fillRect(W - pillW - 7, 26, pillW, 24);
       ctx.fillStyle = "#5efaff";
-      ctx.fillRect(W - pillW - 6, 27, pillW, 1);
-      ctx.fillStyle = "#b87cff";
-      ctx.fillRect(W - pillW - 6, 39, pillW, 1);
-      drawText(lsdText, W - 10, 30, "#8cf8ff", 1, "right");
+      ctx.fillRect(W - pillW - 7, 26, pillW, 1);
+      ctx.fillStyle = "rgba(184, 124, 255, 0.75)";
+      ctx.fillRect(W - pillW - 7, 49, pillW, 1);
+      drawText(lsdText, W - 11, 29, "#8cf8ff", 1, "right");
+      drawText(heroName, W - 11, 40, "#7ab8ff", 1, "right");
 
-      // Shield integrity is now shown directly via physical cracking & self-repair on the ballistic shield window!
+      // --- 4. BOTTOM-CENTER VISOR LIVE MESSAGING / TACTICAL COMMS FEED ---
+      if (gameState === STATE.PLAYING) {
+        const cxBox = 104;
+        const cwBox = 194;
+        const cyBox = H - 28;
+        ctx.fillStyle = "rgba(6, 20, 50, 0.68)";
+        ctx.fillRect(cxBox, cyBox, cwBox, 22);
+        ctx.fillStyle = "#3ecbff";
+        ctx.fillRect(cxBox, cyBox, cwBox, 1);
+        ctx.fillStyle = "rgba(62, 203, 255, 0.35)";
+        ctx.fillRect(cxBox, cyBox + 21, cwBox, 1);
+        // Blinking blue/cyan live telemetry LED
+        ctx.fillStyle = ((Math.floor(elapsed * 4)) & 1) ? "#42fff0" : "#1f6fb8";
+        ctx.fillRect(cxBox + 4, cyBox + 5, 3, 3);
 
-      // Bottom-Right Biome & Equipped Weapon Pill (hidden during subterranean core tunneling)
+        if (visorMessages.length > 0) {
+          const latest = visorMessages[visorMessages.length - 1];
+          const prev = visorMessages.length > 1 ? visorMessages[visorMessages.length - 2] : null;
+          const trimMsg = (s) => s.length > 30 ? s.slice(0, 29) + "." : s;
+          drawText(trimMsg(latest.text), cxBox + 10, cyBox + 3, latest.color, 1, "left");
+          if (prev) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0.35, Math.min(0.75, prev.life / 2.2));
+            drawText(trimMsg(prev.text), cxBox + 10, cyBox + 12, "#7ab8e8", 1, "left");
+            ctx.restore();
+          } else {
+            drawText("VECTOR: " + biome.name.slice(0, 20), cxBox + 10, cyBox + 12, "#6fa8e0", 1, "left");
+          }
+        } else {
+          const liveStatus = player.shieldUp ? "AEGIS SHIELD ACTIVE" :
+                             (shRecharging ? ("SHIELD RECHARGE " + Math.ceil(player.shieldBreakLock) + "S") :
+                             (player.overdriveTimer > 0 ? "OVERDRIVE ENGAGED" : "COMMS: VECTOR NOMINAL"));
+          drawText(liveStatus, cxBox + 10, cyBox + 3, player.shieldUp ? "#42fff0" : (player.overdriveTimer > 0 ? "#ffe84d" : "#8cd8ff"), 1, "left");
+          drawText("NEXT " + nextLabel + ": " + distToNext + "M", cxBox + 10, cyBox + 12, "#6fa8e0", 1, "left");
+        }
+      }
+
+      // --- 5. BOTTOM-RIGHT BIOME & EQUIPPED WEAPON PILL (hidden during subterranean core tunneling) ---
       if (gameState !== STATE.PLANET_BREACH || breach.isShip || breach.phase !== "tunnel") {
         const wDef = WEAPONS[player.weaponId] || WEAPONS.pulse;
         const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
         const wLabel = wDef.name + " [" + ammoStr + "]";
-        const wPillW = Math.min(182, Math.max(132, wLabel.length * 6 + 12));
+        const wPillW = Math.min(174, Math.max(132, wLabel.length * 6 + 12));
         drawText(biome.name, W - 8, H - 32, biome.horizonGlow, 1, "right");
-        ctx.fillStyle = "rgba(8, 12, 28, 0.84)";
+        ctx.fillStyle = "rgba(6, 20, 50, 0.76)";
         ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 16);
         ctx.fillStyle = wDef.color;
         ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 1);
@@ -8966,11 +9499,11 @@
 
       if (zoneBannerTimer > 0 && gameState === STATE.PLAYING) {
         const yOff = 44;
-        ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
-        ctx.fillRect(CX - 140, yOff - 4, 280, 26);
-        ctx.fillStyle = biome.horizonGlow;
-        ctx.fillRect(CX - 140, yOff - 4, 280, 1);
-        ctx.fillRect(CX - 140, yOff + 21, 280, 1);
+        ctx.fillStyle = "rgba(6, 22, 54, 0.80)";
+        ctx.fillRect(CX - 114, yOff - 4, 228, 26);
+        ctx.fillStyle = "#42e8ff";
+        ctx.fillRect(CX - 114, yOff - 4, 228, 1);
+        ctx.fillRect(CX - 114, yOff + 21, 228, 1);
         drawText(zoneBannerText, CX, yOff, "#ffffff", 1, "center");
         drawText(zoneBannerSub, CX, yOff + 10, biome.horizonGlow, 1, "center");
       }
