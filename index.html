@@ -1037,6 +1037,28 @@
         this.noise(0.55, 0.06, 700, 0.15);
       }
 
+      playExecutionStart() {
+        this.tone(190, 0.48, "sawtooth", 0.11, 38);
+        this.tone(95, 0.55, "triangle", 0.12, 32, 0.03);
+        this.noise(0.14, 0.14, 2400);
+      }
+
+      playExecutionTap(taps = 1) {
+        const pitch = Math.min(820, 260 + taps * 95);
+        this.noise(0.12, 0.15, 1900);
+        this.tone(pitch, 0.12, "sawtooth", 0.095, pitch * 0.42);
+        this.noise(0.16, 0.11, 340, 0.02);
+      }
+
+      playExecutionImplode() {
+        // Vacuum suck-in sweep -> colossal skull/helmet gore implosion!
+        this.tone(90, 0.14, "sine", 0.09, 480);
+        this.tone(110, 0.52, "sawtooth", 0.16, 26, 0.12);
+        this.noise(0.48, 0.20, 260, 0.12);
+        this.noise(0.32, 0.16, 1600, 0.14);
+        this.tone(360, 0.18, "square", 0.09, 62, 0.14);
+      }
+
       playHit() {
         this.tone(360, 0.048, "square", 0.06, 180);
         this.noise(0.04, 0.045, 1300);
@@ -2092,7 +2114,28 @@
       DYING: 4,
       GAMEOVER: 5,
       VICTORY: 6,
-      PLANET_BREACH: 7
+      PLANET_BREACH: 7,
+      EXECUTION: 8
+    };
+
+    const EXEC_DUR = 2.0;
+    const exec = {
+      timer: 0,
+      taps: 0,
+      charge: 0,
+      imploded: false,
+      implodeTime: 0,
+      punchFlash: 0,
+      helmetDk: "#231218",
+      helmetMid: "#7d1c2b",
+      helmetLt: "#d9344b",
+      visorCol: "#3cf2ff",
+      skinCol: "#e3ae93",
+      enemyKind: "enemy_trooper",
+      shards: [],
+      goreChunks: [],
+      bloodJets: [],
+      bonusAwarded: 0
     };
 
     const BREACH_SMASH_DUR = 2.45;
@@ -2213,10 +2256,14 @@
     function syncTouchShieldUI() {
       const showDuringPlay = !storeOpen && gameState === STATE.PLAYING;
       const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && !breach.smashed;
-      touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach);
-      touchShieldBtn.classList.toggle("breach-pulse", showBreach);
-      touchShieldBtn.classList.toggle("active", !showBreach && (player.shieldUp || input.touchShieldDown));
-      if (showBreach) {
+      const showExec = !storeOpen && gameState === STATE.EXECUTION && !exec.imploded;
+      touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach || showExec);
+      touchShieldBtn.classList.toggle("breach-pulse", showBreach || showExec);
+      touchShieldBtn.classList.toggle("active", !showBreach && !showExec && (player.shieldUp || input.touchShieldDown));
+      if (showExec) {
+        touchShieldLbl.textContent = "CRUSH!";
+        touchShieldSub.textContent = "TAP / SPACE FAST";
+      } else if (showBreach) {
         touchShieldLbl.textContent = "SMASH PLANET!";
         touchShieldSub.textContent = "TAP OR PRESS SHIFT";
       } else {
@@ -2507,11 +2554,15 @@
       return pt;
     }
 
-    // Dedicated multi-touch Enlarged Shield / Planet-Smash button
+    // Dedicated multi-touch Enlarged Shield / Planet-Smash / Execution-Crush button
     touchShieldBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       e.preventDefault();
       audio.unlock();
+      if (gameState === STATE.EXECUTION) {
+        tapExecutionStrike();
+        return;
+      }
       input.shieldPointerId = e.pointerId;
       input.touchShieldDown = true;
       try { touchShieldBtn.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2539,6 +2590,10 @@
       if (e.target === touchShieldBtn || touchShieldBtn.contains(e.target)) return;
       audio.unlock();
       const pt = updateMouseFromEvent(e);
+      if (gameState === STATE.EXECUTION) {
+        tapExecutionStrike();
+        return;
+      }
       if (e.button === 2) {
         input.rightDown = true;
         return;
@@ -2623,6 +2678,13 @@
         e.preventDefault();
       }
       input.keys[code] = true;
+
+      if (gameState === STATE.EXECUTION) {
+        if (!e.repeat && (code === "Space" || code === "Enter" || code === "ShiftLeft" || code === "ShiftRight" || code === "KeyE")) {
+          tapExecutionStrike();
+        }
+        return;
+      }
 
       if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(code)) {
         input.controlMode = "keyboard";
@@ -2838,6 +2900,159 @@
       });
     }
 
+    function startTrooperExecution(o) {
+      gameState = STATE.EXECUTION;
+      exec.timer = 0;
+      exec.taps = 0;
+      exec.charge = 0;
+      exec.imploded = false;
+      exec.implodeTime = 0;
+      exec.punchFlash = 0.25;
+      exec.enemyKind = o.kind || "enemy_trooper";
+      exec.bonusAwarded = 0;
+
+      // Match close-up helmet palette to the exact enemy trooper variant!
+      if (o.kind === "enemy_glider") {
+        exec.helmetDk = "#181d2b";
+        exec.helmetMid = "#3b4766";
+        exec.helmetLt = "#ff9d2e";
+        exec.visorCol = "#ffe84d";
+      } else if (o.kind === "enemy_heavy") {
+        exec.helmetDk = "#141016";
+        exec.helmetMid = "#3b232e";
+        exec.helmetLt = "#ff3b5c";
+        exec.visorCol = "#ff2e4d";
+      } else {
+        exec.helmetDk = "#231018";
+        exec.helmetMid = "#7d1c2b";
+        exec.helmetLt = "#d9344b";
+        exec.visorCol = "#3cf2ff";
+      }
+
+      exec.shards = [];
+      exec.goreChunks = [];
+      exec.bloodJets = [];
+      // Initial slow-motion visor glass shards bursting outward as helmet cracks open!
+      for (let i = 0; i < 18; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 28 + Math.random() * 88;
+        exec.shards.push({
+          x: CX + (Math.random() - 0.5) * 44,
+          y: CY - 16 + (Math.random() - 0.5) * 28,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          w: 4 + Math.random() * 9,
+          h: 3 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 6,
+          col: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? exec.visorCol : exec.helmetLt)
+        });
+      }
+
+      player.iFrames = Math.max(player.iFrames, 1.0);
+      audio.playExecutionStart();
+      triggerShake(8, 0.35);
+      triggerFlash("#ff1e3c", 0.22);
+      syncTouchShieldUI();
+    }
+
+    function tapExecutionStrike() {
+      if (gameState !== STATE.EXECUTION || exec.imploded) return;
+      exec.taps++;
+      exec.charge = Math.min(1.0, exec.charge + 0.28);
+      exec.punchFlash = 0.16;
+      exec.bonusAwarded += 250;
+      score += 250;
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+      }
+      audio.playExecutionTap(exec.taps);
+      triggerShake(6.5, 0.14);
+      triggerFlash("#ff3352", 0.10);
+
+      // Burst extra slow-mo helmet shards & arterial blood sprays with every interactive strike!
+      for (let i = 0; i < 7; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 35 + Math.random() * 95;
+        exec.shards.push({
+          x: CX + (Math.random() - 0.5) * 54,
+          y: CY - 12 + (Math.random() - 0.5) * 44,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          w: 4 + Math.random() * 8,
+          h: 3 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 8,
+          col: i % 2 === 0 ? exec.helmetLt : "#e8102c"
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 120;
+        exec.bloodJets.push({
+          x: CX + (Math.random() - 0.5) * 32,
+          y: CY - 10 + (Math.random() - 0.5) * 34,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          sz: 3 + Math.random() * 5,
+          col: i % 3 === 0 ? "#ff6b86" : (i % 2 === 0 ? "#e8102c" : "#7d0415")
+        });
+      }
+
+      if (exec.charge >= 1.0 && exec.timer >= 0.45) {
+        detonateExecutionImplosion();
+      }
+    }
+
+    function detonateExecutionImplosion() {
+      if (exec.imploded) return;
+      exec.imploded = true;
+      exec.implodeTime = 0;
+      const totalBonus = 1000 + exec.bonusAwarded;
+      score += 1000;
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+      }
+      audio.playExecutionImplode();
+      triggerShake(16, 0.55);
+      triggerFlash("#ff1a35", 0.38);
+      addVisorBloodSplatter(8, CX, false);
+      addFloatText("EXECUTION +" + totalBonus + "!", CX, 102, "#ffe84d");
+      syncTouchShieldUI();
+
+      // Massive slow-motion radial implosion-eruption of skull, jaw, eyeballs, brain chunks & broken helmet plates!
+      const kinds = ["brain", "skull", "blood", "helmet", "eyeball", "tooth", "blood", "brain"];
+      for (let i = 0; i < 54; i++) {
+        const ang = (i / 54) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+        const spd = 48 + Math.random() * 190;
+        exec.goreChunks.push({
+          kind: kinds[i % kinds.length],
+          x: CX + (Math.random() - 0.5) * 20,
+          y: CY - 12 + (Math.random() - 0.5) * 20,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          sz: 4 + Math.random() * 10,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 9,
+          col: i % 4 === 0 ? "#ff7a94" : (i % 3 === 0 ? "#f2ebd9" : (i % 2 === 0 ? "#e8102c" : exec.helmetLt))
+        });
+      }
+      for (let i = 0; i < 42; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 210;
+        exec.bloodJets.push({
+          x: CX + (Math.random() - 0.5) * 24,
+          y: CY - 12 + (Math.random() - 0.5) * 24,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          sz: 3 + Math.random() * 7,
+          col: i % 3 === 0 ? "#ff2e4c" : (i % 2 === 0 ? "#a8061c" : "#610210")
+        });
+      }
+    }
+
     function triggerEnemyDeath(o, cause = "plasma") {
       const sc = FOCAL / Math.max(o.z, 8);
       const sx = CX + (o.x - player.x) * sc;
@@ -2867,6 +3082,12 @@
         }
         triggerShake(7.0, 0.3);
         if (cause === "shield_crush") hitstopTimer = 0.05;
+        return;
+      }
+
+      // 5% INTERACTIVE 2-SECOND SLOW-MOTION TROOPER EXECUTION CLOSE-UP!
+      if (gameState === STATE.PLAYING && Math.random() < 0.05) {
+        startTrooperExecution(o);
         return;
       }
 
@@ -3182,8 +3403,8 @@
       const swayY = Math.round(-player.pitch * 6);
       const rec = Math.round(player.recoilR * 10);
       const kickY = Math.round(player.recoilR * 5);
-      const gx = W - 56 + swayX + (rec >> 1);
-      const gy = H - 82 + swayY + kickY;
+      const gx = W - 68 + swayX + (rec >> 1);
+      const gy = H - 96 + swayY + kickY;
       const tip = player.weaponId === "railpistol" ? { x: -34, y: -24 } :
                   player.weaponId === "deagle"     ? { x: -32, y: -23 } :
                   player.weaponId === "magnum"     ? { x: -31, y: -22 } :
@@ -3471,6 +3692,7 @@
 
       const biome = BIOMES[zoneIdx];
       const previewSpeed = (gameState === STATE.TITLE) ? 72 :
+        (gameState === STATE.EXECUTION) ? 16 :
         (gameState === STATE.CUTSCENE) ? (cutsceneTime > 6.4 ? 210 : (cutsceneTime > 5.05 ? 140 : 28)) :
         (gameState === STATE.PLANET_BREACH) ? (breach.smashed ? 260 : 145) :
         (gameState === STATE.DYING) ? 160 :
@@ -3494,6 +3716,65 @@
           cr.z = FAR_Z;
           cr.rot = Math.random() * Math.PI * 2;
         }
+      }
+
+      if (gameState === STATE.EXECUTION) {
+        exec.timer += dt;
+        if (exec.punchFlash > 0) exec.punchFlash = Math.max(0, exec.punchFlash - dt);
+
+        // Slow-motion particle simulation (~0.32x motion speed for dramatic bullet-time gore!)
+        const slowDt = dt * 0.38;
+        for (const sh of exec.shards) {
+          sh.x += sh.vx * slowDt;
+          sh.y += sh.vy * slowDt;
+          sh.rot += sh.vrot * slowDt;
+        }
+        for (const gc of exec.goreChunks) {
+          gc.x += gc.vx * slowDt;
+          gc.y += gc.vy * slowDt;
+          gc.vy += 46 * slowDt;
+          gc.rot += gc.vrot * slowDt;
+        }
+        for (const bj of exec.bloodJets) {
+          bj.x += bj.vx * slowDt;
+          bj.y += bj.vy * slowDt;
+          bj.vy += 58 * slowDt;
+        }
+
+        // Continuous slow-mo crimson arterial droplets bursting from cracked helmet before implosion!
+        if (!exec.imploded) {
+          exec.charge = Math.min(1.0, exec.charge + dt * 0.55);
+          if (Math.random() < dt * 28) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 30 + Math.random() * 82;
+            exec.bloodJets.push({
+              x: CX + (Math.random() - 0.5) * 38,
+              y: CY - 12 + (Math.random() - 0.5) * 32,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              sz: 2 + Math.random() * 4,
+              col: Math.random() < 0.65 ? "#e8102c" : "#800516"
+            });
+          }
+          // Auto-trigger cataclysmic implosion at t = 1.38s (or earlier via interactive player taps!)
+          if (exec.timer >= 1.38) {
+            detonateExecutionImplosion();
+          }
+        } else {
+          exec.implodeTime += dt;
+        }
+
+        // Update visor blood drips slowly during execution
+        for (let i = visorSplatters.length - 1; i >= 0; i--) {
+          visorSplatters[i].dripY += 5 * dt;
+        }
+
+        if (exec.timer >= EXEC_DUR) {
+          gameState = STATE.PLAYING;
+          player.iFrames = Math.max(player.iFrames, 0.8);
+          syncTouchShieldUI();
+        }
+        return;
       }
 
       if (gameState === STATE.CUTSCENE) {
@@ -5317,18 +5598,39 @@
       ctx.translate(muzzle.gx, muzzle.gy);
       ctx.scale(muzzle.scale, muzzle.scale);
 
-      // --- ONE-HANDED ARMORED TACTICAL GLOVE & FOREARM GRIPPING PISTOL GRIP ---
-      fillPoly([[46, 42], [82, 34], [112, 126], [52, 126]], armor.dk);
-      fillPoly([[50, 44], [78, 38], [100, 126], [56, 126]], armor.mid);
-      fillPoly([[56, 46], [76, 42], [82, 70], [60, 72]], armor.lt);
+      // --- VISIBLE FEMININE RIGHT FOREARM, ARMORED WRIST GAUNTLET & GLOVED HAND ---
+      const skinBase = "#f0ba9e";
+      const skinHi   = "#ffdac4";
+      const skinSh   = "#c4846a";
+
+      // Exposed sculpted feminine right forearm sweeping cleanly into lower-right corner!
+      fillPoly([[46, 52], [72, 42], [116, 134], [70, 140]], "#0b0e18");
+      fillPoly([[48, 54], [70, 45], [110, 134], [74, 138]], skinBase);
+      fillPoly([[52, 56], [64, 50], [96, 130], [78, 134]], skinHi);
+      fillPoly([[64, 48], [71, 45], [110, 132], [100, 134]], skinSh);
+      // Sleek cybernetic forearm strap & outer vambrace guard plate
+      fillPoly([[58, 72], [78, 64], [90, 90], [70, 98]], armor.dk);
+      fillPoly([[60, 74], [76, 67], [86, 88], [71, 94]], armor.mid);
+      fillPoly([[62, 75], [72, 71], [78, 84], [69, 88]], armor.lt);
       ctx.fillStyle = armor.glow;
-      ctx.fillRect(62, 72, 14, 2);
+      ctx.fillRect(67, 86, 11, 2.5);
+      // Lower armored elbow cuff near bottom-right corner
+      fillPoly([[72, 98], [98, 88], [118, 136], [84, 142]], armor.dk);
+      fillPoly([[76, 100], [95, 92], [112, 134], [87, 138]], armor.mid);
+
+      // Sleek contoured armored wrist bracer connecting forearm to gloved hand
+      fillPoly([[38, 40], [64, 34], [72, 54], [46, 62]], armor.dk);
+      fillPoly([[41, 42], [61, 37], [68, 52], [48, 58]], armor.mid);
+      fillPoly([[45, 43], [59, 40], [63, 49], [49, 53]], armor.lt);
+      ctx.fillStyle = armor.glow;
+      ctx.fillRect(49, 53, 12, 2);
+
       // Gloved fingers wrapped cleanly around one-handed pistol grip
-      fillPoly([[34, 38], [52, 36], [54, 54], [36, 54]], "#121620");
+      fillPoly([[30, 36], [48, 34], [52, 54], [34, 54]], "#121620");
       ctx.fillStyle = "#3f4b5e";
-      ctx.fillRect(37, 40, 12, 2);
-      ctx.fillRect(37, 45, 12, 2);
-      ctx.fillRect(37, 50, 10, 2);
+      ctx.fillRect(33, 38, 12, 2);
+      ctx.fillRect(33, 43, 12, 2);
+      ctx.fillRect(34, 48, 10, 2);
 
       // --- REALISTIC DARK ONE-HANDED FUTURISTIC SIDEARMS & HAND-CANNONS ---
       if (w.id === "railpistol") {
@@ -5347,18 +5649,14 @@
       } else if (w.id === "deagle") {
         // S-12 PLASMA DEAGLE (Heavy matte-titanium one-handed desert-eagle hand-cannon ending at -32,-23)
         fillPoly([[-34, -26], [-18, -32], [58, 16], [48, 44], [16, 36], [-34, -10]], "#07090e");
-        // Chunky angular Desert Eagle triangular slide & ported muzzle brake
         fillPoly([[-32, -24], [-18, -30], [44, 8], [34, 22], [-32, -12]], "#222736");
         fillPoly([[-30, -24], [-18, -28], [38, 6], [30, 12]], "#4b556e");
-        // Muzzle compensator vents
         ctx.fillStyle = "#080a0f";
         ctx.fillRect(-28, -22, 3, 2); ctx.fillRect(-22, -18, 3, 2); ctx.fillRect(-16, -14, 3, 2);
-        // Glowing violet-cyan plasma core channel along slide
         ctx.fillStyle = "#d978ff";
         for (let k = 0; k < 4; k++) ctx.fillRect(-12 + k * 9, -11 + k * 5, 5, 2);
         ctx.fillStyle = "#8cf8ff";
         for (let k = 0; k < 4; k++) ctx.fillRect(-11 + k * 9, -11 + k * 5, 2, 1);
-        // Heavy lower frame & rear iron/reflex block
         fillPoly([[10, -2], [54, 18], [46, 42], [10, 24]], "#151924");
         fillPoly([[14, 2], [48, 18], [44, 26], [12, 10]], "#2f364a");
         fillPoly([[14, -11], [28, -4], [26, 2], [12, -5]], "#0d111a");
@@ -5366,18 +5664,15 @@
       } else if (w.id === "magnum") {
         // R-44 SMART REVOLVER (Dark gunmetal one-handed .50-cal futuristic revolver ending at -31,-22)
         fillPoly([[-33, -25], [-20, -30], [54, 16], [46, 44], [14, 34], [-33, -12]], "#07090e");
-        // Sleek ribbed under-lug revolver barrel
         fillPoly([[-31, -23], [-20, -28], [16, -6], [6, 2]], "#28303e");
         fillPoly([[-29, -23], [-21, -26], [13, -6], [7, -2]], "#58667d");
         ctx.fillStyle = "#090c12";
         for (let k = 0; k < 3; k++) ctx.fillRect(-22 + k * 8, -19 + k * 4, 4, 2);
-        // Fluted dark steel revolving cylinder
         fillPoly([[4, -8], [26, 4], [22, 22], [0, 10]], "#161b24");
         fillPoly([[7, -5], [23, 4], [20, 14], [4, 5]], "#3b4559");
         ctx.fillStyle = "#ffae33";
         ctx.fillRect(10, 2, 8, 2);
         ctx.fillRect(8, 7, 8, 2);
-        // Top bridge, hammer & grip frame
         fillPoly([[20, 4], [52, 18], [44, 42], [18, 28]], "#1c222e");
         ctx.fillStyle = "#ffae33"; ctx.fillRect(30, 16, 10, 3);
       } else if (w.id === "breacher") {
@@ -5389,7 +5684,6 @@
         for (let k = 0; k < 3; k++) ctx.fillRect(-13 + k * 7, -15 + k * 4, 3, 2);
         fillPoly([[10, 2], [52, 18], [44, 42], [8, 28]], "#171c26");
         fillPoly([[14, 6], [46, 18], [42, 27], [12, 15]], "#2c3545");
-        // Compact side-saddle shells
         for (let k = 0; k < 2; k++) {
           ctx.fillStyle = "#c42430"; ctx.fillRect(22 + k * 8, 15 + k * 3, 4, 7);
           ctx.fillStyle = "#d4a43b"; ctx.fillRect(22 + k * 8, 15 + k * 3, 4, 2);
@@ -5398,34 +5692,26 @@
       } else if (w.id === "smg") {
         // K-9 MICRO SMG (Compact one-handed dark machine pistol with extended mag ending at -28,-20)
         fillPoly([[-30, -23], [-16, -28], [56, 16], [48, 44], [16, 36], [-30, -9]], "#07090e");
-        // Short threaded barrel + compact suppressor shroud
         fillPoly([[-28, -21], [-19, -25], [8, -9], [-1, -2]], "#1f2633");
         fillPoly([[-26, -21], [-20, -24], [6, -9], [1, -6]], "#455266");
-        // Boxy compact micro-SMG upper receiver
         fillPoly([[2, -12], [52, 16], [44, 40], [-2, 12]], "#171d29");
         fillPoly([[6, -10], [46, 14], [42, 22], [2, -2]], "#323d52");
         ctx.fillStyle = "#3bff9c";
         for (let k = 0; k < 4; k++) ctx.fillRect(2 + k * 7, -4 + k * 4, 4, 2);
-        // Micro red-dot sight & green charge bar
         fillPoly([[16, -14], [28, -8], [26, -2], [14, -8]], "#0d111a");
         ctx.fillStyle = "#3bff9c"; ctx.fillRect(20, -9, 2, 2);
         ctx.fillStyle = "#3bff9c"; ctx.fillRect(24, 20, 14, 3);
       } else {
         // STARTING GUN: VX-9 PULSE PISTOL (Sleek dark realistic one-handed tactical sidearm ending at -26,-21)
         fillPoly([[-28, -24], [-15, -29], [56, 16], [48, 44], [16, 36], [-28, -10]], "#07090e");
-        // Dark beveled pistol slide
         fillPoly([[-26, -22], [-15, -27], [46, 10], [38, 24], [-26, -11]], "#202736");
         fillPoly([[-24, -22], [-15, -25], [40, 8], [34, 14]], "#4b5970");
-        // Slide serrations
         ctx.fillStyle = "#090c12";
         for (let k = 0; k < 4; k++) ctx.fillRect(16 + k * 5, 1 + k * 3, 2, 6);
-        // Under-barrel tactical laser module
         fillPoly([[-18, -9], [-10, -13], [6, -3], [-2, 2]], "#12161f");
         ctx.fillStyle = "#ff2e4c"; ctx.fillRect(-17, -9, 3, 2);
-        // Matte-black polymer lower frame & glowing energy strip
         fillPoly([[8, 0], [52, 18], [44, 42], [6, 22]], "#151a24");
         fillPoly([[12, 4], [46, 18], [42, 26], [10, 12]], "#2d3748");
-        // Compact pistol reflex sight
         fillPoly([[14, -12], [26, -6], [24, 0], [12, -6]], "#0e121a");
         ctx.fillStyle = player.overdriveTimer > 0 ? "#ffe84d" : "#42f8ff";
         ctx.fillRect(18, -7, 2, 2);
@@ -5446,96 +5732,134 @@
     }
 
     function drawFuturisticBallisticShield(swayX, swayY) {
-      // Realistic futuristic tactical ballistic riot/ram shield styled with equipped Armor & raised above mobile Shield button!
+      // Heavy futuristic ballistic tower shield that expands to cover MOST of the screen when active,
+      // with Valkyrie-07's left forearm visibly bracing the rear handle bar!
       const armor = getEquippedArmor();
       const d = player.shieldDeploy;
-      const imp = Math.round(player.shieldImpact * 11);
-      const cx = Math.round(44 + d * (CX - 44) + swayX * (1 - d * 0.65));
-      const cy = Math.round((H - 58) - d * (H - 58 - (CY + 24)) + swayY * (1 - d * 0.65) + imp);
-      const scale = 0.52 + d * 0.46;
+      const imp = Math.round(player.shieldImpact * 12);
+      const cx = Math.round(46 + d * (CX - 46) + swayX * (1 - d * 0.72));
+      const cy = Math.round((H - 64) - d * ((H - 64) - (CY + 6)) + swayY * (1 - d * 0.72) + imp);
+      // Scales from 0.50 stowed up to 1.68 deployed — spans full screen width & ~84% of playable height!
+      const scale = 0.50 + d * 1.18;
       const glow = player.shieldImpact > 0.2 ? "#ffffff" : (player.shieldEnergy < 22 ? "#ff4558" : armor.glow);
+
+      const skinBase = "#f0ba9e";
+      const skinHi   = "#ffdac4";
+      const skinSh   = "#c4846a";
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      if (d > 0.35) {
+      // Energy field halo around deployed shield perimeter
+      if (d > 0.25) {
         ctx.save();
-        ctx.globalAlpha = 0.16 * d + player.shieldImpact * 0.35;
-        fillPoly([[-82, -62], [82, -62], [92, 34], [54, 84], [-54, 84], [-92, 34]], glow);
+        ctx.globalAlpha = 0.14 * d + player.shieldImpact * 0.34;
+        fillPoly([[-84, -108], [84, -108], [94, 48], [62, 118], [-62, 118], [-94, 48]], glow);
         ctx.restore();
       }
 
-      const wingOut = Math.round(d * 12);
+      const wingOut = Math.round(d * 10);
 
-      // Left armored wing
+      // Left heavy armored wing (tall tower shield profile!)
       fillPoly([
-        [-38 - wingOut, -72], [-72 - wingOut, -54], [-80 - wingOut, 32],
-        [-52 - wingOut, 74], [-30 - wingOut, 74], [-30 - wingOut, -72]
+        [-40 - wingOut, -104], [-74 - wingOut, -82], [-84 - wingOut, 44],
+        [-58 - wingOut, 112], [-34 - wingOut, 112], [-34 - wingOut, -104]
       ], armor.dk);
       fillPoly([
-        [-36 - wingOut, -68], [-68 - wingOut, -51], [-75 - wingOut, 30],
-        [-49 - wingOut, 69], [-32 - wingOut, 69], [-32 - wingOut, -68]
+        [-38 - wingOut, -99], [-70 - wingOut, -78], [-79 - wingOut, 42],
+        [-54 - wingOut, 106], [-36 - wingOut, 106], [-36 - wingOut, -99]
       ], armor.mid);
-      fillPoly([[-36 - wingOut, -65], [-64 - wingOut, -49], [-67 - wingOut, -18], [-36 - wingOut, -18]], armor.lt);
-      fillPoly([[-36 - wingOut, 20], [-71 - wingOut, 20], [-50 - wingOut, 65], [-36 - wingOut, 65]], armor.lt);
+      fillPoly([[-38 - wingOut, -95], [-66 - wingOut, -75], [-70 - wingOut, -32], [-38 - wingOut, -32]], armor.lt);
+      fillPoly([[-38 - wingOut, 30], [-74 - wingOut, 30], [-55 - wingOut, 98], [-38 - wingOut, 98]], armor.lt);
       ctx.fillStyle = armor.trim;
-      ctx.fillRect(-62 - wingOut, -46, 14, 4);
-      ctx.fillRect(-56 - wingOut, 54, 14, 4);
+      ctx.fillRect(-64 - wingOut, -68, 16, 5);
+      ctx.fillRect(-58 - wingOut, 80, 16, 5);
       ctx.fillStyle = glow;
-      ctx.fillRect(-75 - wingOut, -42, 5, 68);
+      ctx.fillRect(-79 - wingOut, -60, 5, 104);
 
-      // Right armored wing
+      // Right heavy armored wing
       fillPoly([
-        [38 + wingOut, -72], [72 + wingOut, -54], [80 + wingOut, 32],
-        [52 + wingOut, 74], [30 + wingOut, 74], [30 + wingOut, -72]
+        [40 + wingOut, -104], [74 + wingOut, -82], [84 + wingOut, 44],
+        [58 + wingOut, 112], [34 + wingOut, 112], [34 + wingOut, -104]
       ], armor.dk);
       fillPoly([
-        [36 + wingOut, -68], [68 + wingOut, -51], [75 + wingOut, 30],
-        [49 + wingOut, 69], [32 + wingOut, 69], [32 + wingOut, -68]
+        [38 + wingOut, -99], [70 + wingOut, -78], [79 + wingOut, 42],
+        [54 + wingOut, 106], [36 + wingOut, 106], [36 + wingOut, -99]
       ], armor.mid);
-      fillPoly([[36 + wingOut, -65], [64 + wingOut, -49], [67 + wingOut, -18], [36 + wingOut, -18]], armor.lt);
-      fillPoly([[36 + wingOut, 20], [71 + wingOut, 20], [50 + wingOut, 65], [36 + wingOut, 65]], armor.lt);
+      fillPoly([[38 + wingOut, -95], [66 + wingOut, -75], [70 + wingOut, -32], [38 + wingOut, -32]], armor.lt);
+      fillPoly([[38 + wingOut, 30], [74 + wingOut, 30], [55 + wingOut, 98], [38 + wingOut, 98]], armor.lt);
       ctx.fillStyle = armor.trim;
-      ctx.fillRect(48 + wingOut, -46, 14, 4);
-      ctx.fillRect(42 + wingOut, 54, 14, 4);
+      ctx.fillRect(48 + wingOut, -68, 16, 5);
+      ctx.fillRect(42 + wingOut, 80, 16, 5);
       ctx.fillStyle = glow;
-      ctx.fillRect(70 + wingOut, -42, 5, 68);
+      ctx.fillRect(74 + wingOut, -60, 5, 104);
 
-      // Top & bottom ballistic bumper plates
-      fillPoly([[-42 - wingOut, -76], [42 + wingOut, -76], [36 + wingOut, -46], [-36 - wingOut, -46]], armor.dk);
-      fillPoly([[-38 - wingOut, -72], [38 + wingOut, -72], [33 + wingOut, -49], [-33 - wingOut, -49]], armor.mid);
-      fillPoly([[-30 - wingOut, -70], [30 + wingOut, -70], [28 + wingOut, -62], [-28 - wingOut, -62]], armor.hi);
+      // Heavy top & bottom ballistic bumper headers
+      fillPoly([[-46 - wingOut, -110], [46 + wingOut, -110], [40 + wingOut, -64], [-40 - wingOut, -64]], armor.dk);
+      fillPoly([[-42 - wingOut, -105], [42 + wingOut, -105], [37 + wingOut, -68], [-37 - wingOut, -68]], armor.mid);
+      fillPoly([[-34 - wingOut, -102], [34 + wingOut, -102], [31 + wingOut, -92], [-31 - wingOut, -92]], armor.hi);
 
-      fillPoly([[-42 - wingOut, 34], [42 + wingOut, 34], [34 + wingOut, 78], [-34 - wingOut, 78]], armor.dk);
-      fillPoly([[-38 - wingOut, 38], [38 + wingOut, 38], [31 + wingOut, 74], [-31 - wingOut, 74]], armor.mid);
-      fillPoly([[-32 - wingOut, 41], [32 + wingOut, 41], [28 + wingOut, 52], [-28 - wingOut, 52]], armor.lt);
+      fillPoly([[-46 - wingOut, 44], [46 + wingOut, 44], [38 + wingOut, 116], [-38 - wingOut, 116]], armor.dk);
+      fillPoly([[-42 - wingOut, 48], [42 + wingOut, 48], [35 + wingOut, 110], [-35 - wingOut, 110]], armor.mid);
+      fillPoly([[-35 - wingOut, 51], [35 + wingOut, 51], [31 + wingOut, 64], [-31 - wingOut, 64]], armor.lt);
 
+      // Structural titanium bolts
       ctx.fillStyle = armor.hi;
-      for (const rx of [-32 - wingOut, 29 + wingOut]) {
-        ctx.fillRect(rx, -68, 3, 3);
-        ctx.fillRect(rx, -54, 3, 3);
-        ctx.fillRect(rx, 43, 3, 3);
-        ctx.fillRect(rx, 66, 3, 3);
+      for (const rx of [-36 - wingOut, 33 + wingOut]) {
+        ctx.fillRect(rx, -98, 3, 3);
+        ctx.fillRect(rx, -74, 3, 3);
+        ctx.fillRect(rx, 54, 3, 3);
+        ctx.fillRect(rx, 96, 3, 3);
       }
 
-      const vx = -34 - wingOut;
-      const vw = 68 + wingOut * 2;
-      ctx.fillStyle = player.shieldImpact > 0.25 ? "rgba(255, 255, 255, 0.35)" : "rgba(50, 225, 255, 0.14)";
-      ctx.fillRect(vx, -46, vw, 82);
-      fillPoly([[vx + 8, -46], [vx + 22, -46], [vx + 2, 36], [vx, 36]], "rgba(220, 248, 255, 0.14)");
-      fillPoly([[vx + 30, -46], [vx + 36, -46], [vx + 14, 36], [vx + 8, 36]], "rgba(220, 248, 255, 0.09)");
+      // HUGE crystal-clear armored ballistic glass viewport so you can aim & see clearly when shield covers screen!
+      const vx = -40 - wingOut;
+      const vy = -64;
+      const vw = 80 + wingOut * 2;
+      const vh = 108;
+      ctx.fillStyle = player.shieldImpact > 0.25 ? "rgba(255, 255, 255, 0.34)" : "rgba(48, 225, 255, 0.10)";
+      ctx.fillRect(vx, vy, vw, vh);
+      // Subtle angled glass reflections
+      fillPoly([[vx + 10, vy], [vx + 24, vy], [vx + 2, vy + vh], [vx, vy + vh]], "rgba(220, 248, 255, 0.11)");
+      fillPoly([[vx + 34, vy], [vx + 40, vy], [vx + 16, vy + vh], [vx + 10, vy + vh]], "rgba(220, 248, 255, 0.07)");
 
       ctx.strokeStyle = glow;
       ctx.lineWidth = 2;
-      ctx.strokeRect(vx, -46, vw, 82);
+      ctx.strokeRect(vx, vy, vw, vh);
       ctx.fillStyle = glow;
-      ctx.fillRect(-14, 58, 28, 4);
+      ctx.fillRect(-16, 68, 32, 4);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(-6, 59, 12, 2);
+      ctx.fillRect(-7, 69, 14, 2);
 
-      ctx.fillStyle = armor.dk;
-      ctx.fillRect(-20, 74, 40, 10);
+      // --- INNER STEEL GRIP BAR & VALKYRIE-07'S VISIBLE FEMININE LEFT FOREARM BRACING THE SHIELD! ---
+      // Horizontal rear grip bar bolted across the lower interior shield face
+      fillPoly([[-32, 76], [28, 76], [28, 86], [-32, 86]], "#0c101a");
+      fillPoly([[-28, 78], [24, 78], [24, 83], [-28, 83]], "#3a4760");
+
+      // Gloved left hand locked firmly onto the shield handle bar
+      fillPoly([[-8, 72], [14, 72], [16, 90], [-10, 90]], "#10141f");
+      ctx.fillStyle = "#415069";
+      ctx.fillRect(-5, 74, 3, 12);
+      ctx.fillRect(1, 74, 3, 12);
+      ctx.fillRect(7, 74, 3, 12);
+
+      // Armored left wrist gauntlet (matched to equipped Armor!)
+      fillPoly([[-32, 78], [-6, 74], [-4, 96], [-30, 102]], armor.dk);
+      fillPoly([[-29, 80], [-8, 77], [-6, 93], [-27, 99]], armor.mid);
+      fillPoly([[-26, 81], [-12, 79], [-11, 88], [-25, 91]], armor.lt);
+      ctx.fillStyle = armor.glow;
+      ctx.fillRect(-24, 92, 13, 2.5);
+
+      // Clearly visible sculpted feminine LEFT FOREARM (warm skin + highlight + cyber strap) extending down-left!
+      fillPoly([[-82, 104], [-28, 84], [-22, 104], [-72, 132]], "#0b0e18");
+      fillPoly([[-78, 106], [-30, 86], [-24, 102], [-70, 128]], skinBase);
+      fillPoly([[-72, 108], [-32, 89], [-28, 97], [-66, 118]], skinHi);
+      fillPoly([[-74, 118], [-28, 98], [-25, 102], [-70, 127]], skinSh);
+      // Sleek tactical forearm strap across exposed skin
+      fillPoly([[-58, 94], [-46, 90], [-40, 110], [-52, 116]], armor.dk);
+      ctx.fillStyle = armor.trim;
+      ctx.fillRect(-52, 98, 6, 3);
 
       ctx.restore();
     }
@@ -6137,7 +6461,321 @@
       drawText("^ ARMORY STORE [B]", CX, 396, "#8cf8ff", 1, "center");
     }
 
+    function drawTrooperExecution() {
+      const biome = BIOMES[zoneIdx];
+      const t = exec.timer;
+      const prog = Math.min(1, t / EXEC_DUR);
+      const ch = exec.charge;
+
+      ctx.save();
+      if (shakeTimer > 0) {
+        ctx.translate(Math.round((Math.random() - 0.5) * 2 * shakeMag), Math.round((Math.random() - 0.5) * 2 * shakeMag));
+      }
+
+      // Slow-motion live orbital backdrop darkened with intense crimson fatality vignette!
+      drawBackdrop(biome);
+      ctx.fillStyle = "rgba(28, 3, 10, 0.72)";
+      ctx.fillRect(0, 0, W, H);
+
+      // Converging dramatic slow-motion speed lines around close-up
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * Math.PI * 2 + t * 0.25;
+        const rIn = exec.imploded ? (26 + exec.implodeTime * 120) : (64 - ch * 26);
+        const rOut = 240;
+        ctx.strokeStyle = k % 3 === 0 ? "rgba(255, 62, 88, 0.55)" : "rgba(255, 224, 92, 0.28)";
+        ctx.lineWidth = k % 4 === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(CX + Math.cos(a) * rIn, CY - 12 + Math.sin(a) * rIn);
+        ctx.lineTo(CX + Math.cos(a) * rOut, CY - 12 + Math.sin(a) * rOut);
+        ctx.stroke();
+      }
+
+      // Armored trooper shoulders & neck collar at bottom-center (remains as bleeding stump after implosion!)
+      const shScale = 1.24 + prog * 0.26;
+      ctx.save();
+      ctx.translate(CX, CY + 106);
+      ctx.scale(shScale, shScale);
+      fillPoly([[-82, 0], [-36, -26], [36, -26], [82, 0], [92, 76], [-92, 76]], exec.helmetDk);
+      fillPoly([[-74, 4], [-34, -20], [34, -20], [74, 4], [80, 68], [-80, 68]], exec.helmetMid);
+      fillPoly([[-68, 6], [-34, -14], [-22, 16], [-62, 24]], exec.helmetLt);
+      fillPoly([[68, 6], [34, -14], [22, 16], [62, 24]], exec.helmetLt);
+      // Neck ring
+      fillPoly([[-26, -28], [26, -28], [30, -8], [-30, -8]], "#121520");
+      if (exec.imploded) {
+        // Severed bloody neck stump geysering crimson mist after head implodes!
+        fillPoly([[-20, -28], [20, -28], [16, -16], [-16, -16]], "#6b0312");
+        fillPoly([[-14, -27], [14, -27], [10, -20], [-10, -20]], "#e8102c");
+        fillPoly([[-5, -26], [5, -26], [3, -21], [-3, -21]], "#f2ebd9"); // exposed spinal vertebra
+      }
+      ctx.restore();
+
+      if (!exec.imploded) {
+        // --- PHASE 1 & 2: CLOSE-UP TROOPER FACE BURSTING OUT OF SHATTERED HELMET & IMPLODING INWARD! ---
+        const squeeze = ch > 0.55 ? (ch - 0.55) / 0.45 : 0;
+        const jx = (Math.random() - 0.5) * (3 + ch * 11);
+        const jy = (Math.random() - 0.5) * (3 + ch * 11);
+        const zoom = 1.24 + Math.min(0.42, t * 0.32) + exec.punchFlash * 0.65;
+        // Dramatic inward implosion pinch right before head detonates!
+        const sxPinch = zoom * (1.0 - squeeze * 0.30 + Math.sin(t * 48) * 0.04);
+        const syPinch = zoom * (1.0 + squeeze * 0.16 - squeeze * squeeze * 0.32);
+
+        ctx.save();
+        ctx.translate(Math.round(CX + jx), Math.round(CY - 12 + jy));
+        ctx.scale(sxPinch, syPinch);
+
+        // Outer shattered combat helmet shell (fracturing outward as face bursts forward!)
+        const split = Math.round(4 + ch * 14);
+        // Left cracked helmet shell half peeling outward
+        fillPoly([
+          [-48 - split * 0.4, -44], [-8 - split * 0.2, -62], [-4, -36],
+          [-34 - split * 0.3, -20], [-36 - split * 0.4, 24], [-18, 48],
+          [-44 - split * 0.3, 40], [-56 - split * 0.5, 4]
+        ], exec.helmetDk);
+        fillPoly([
+          [-44 - split * 0.4, -40], [-10 - split * 0.2, -56], [-8, -38],
+          [-36 - split * 0.3, -22], [-38 - split * 0.4, 22], [-22, 42],
+          [-42 - split * 0.3, 36], [-51 - split * 0.5, 4]
+        ], exec.helmetMid);
+        fillPoly([
+          [-40 - split * 0.4, -36], [-14 - split * 0.2, -49], [-16, -36], [-38 - split * 0.3, -22]
+        ], exec.helmetLt);
+
+        // Right cracked helmet shell half peeling outward
+        fillPoly([
+          [48 + split * 0.4, -44], [8 + split * 0.2, -62], [4, -36],
+          [34 + split * 0.3, -20], [36 + split * 0.4, 24], [18, 48],
+          [44 + split * 0.3, 40], [56 + split * 0.5, 4]
+        ], exec.helmetDk);
+        fillPoly([
+          [44 + split * 0.4, -40], [10 + split * 0.2, -56], [8, -38],
+          [36 + split * 0.3, -22], [38 + split * 0.4, 22], [22, 42],
+          [42 + split * 0.3, 36], [51 + split * 0.5, 4]
+        ], exec.helmetMid);
+        fillPoly([
+          [40 + split * 0.4, -36], [14 + split * 0.2, -49], [16, -36], [38 + split * 0.3, -22]
+        ], exec.helmetLt);
+
+        // Dark blood-filled cavity inside shattered helmet
+        fillPoly([[-34, -38], [34, -38], [38, 28], [0, 48], [-38, 28]], "#2a040c");
+
+        // --- TERRIFIED, BULGING, BLOOD-STREAKED FACE BURSTING FORWARD OUT OF THE HELMET! ---
+        const bulge = 1.0 + Math.min(0.22, t * 0.24) + exec.taps * 0.03;
+        ctx.save();
+        ctx.scale(bulge, bulge);
+
+        // Swollen, bruised face bursting past the broken visor opening
+        fillPoly([[-30, -34], [30, -34], [34, 8], [22, 34], [0, 42], [-22, 34], [-34, 8]], "#7a0819");
+        fillPoly([[-28, -32], [28, -32], [31, 6], [20, 32], [0, 39], [-20, 32], [-31, 6]], "#e2a288");
+        // Flushed pressure-red swollen forehead & cheeks
+        fillPoly([[-24, -29], [24, -29], [24, -12], [-24, -12]], "#d96b6b");
+        fillPoly([[-26, -2], [-10, -2], [-12, 14], [-25, 10]], "#cf5963");
+        fillPoly([[10, -2], [26, -2], [25, 10], [12, 14]], "#cf5963");
+
+        // Pulsing crimson ruptured forehead veins & deep gash bleeding from helmet brow
+        ctx.strokeStyle = "#8a0417";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-18, -30); ctx.lineTo(-12, -18); ctx.lineTo(-16, -12);
+        ctx.moveTo(16, -30); ctx.lineTo(10, -19); ctx.lineTo(15, -13);
+        ctx.moveTo(0, -31); ctx.lineTo(-2, -16);
+        ctx.stroke();
+        // Arterial blood dripping down from cracked brow over eyes
+        ctx.fillStyle = "#e8102c";
+        ctx.fillRect(-14, -30, 4, 14 + Math.round(t * 16));
+        ctx.fillRect(8, -30, 5, 18 + Math.round(t * 18));
+        ctx.fillRect(-2, -26, 3, 12 + Math.round(t * 14));
+
+        // WIDE TERRIFIED BLOODSHOT EYES BULGING OUT OF SOCKETS!
+        const eyePop = Math.round(ch * 4.5);
+        for (const side of [-1, 1]) {
+          const ex = side * 13;
+          const ey = -7;
+          const er = 8 + eyePop * 0.45;
+          // Bruised eye socket
+          ctx.fillStyle = "#5c091a";
+          ctx.beginPath(); ctx.arc(ex, ey, er + 2.5, 0, Math.PI * 2); ctx.fill();
+          // Bloodshot bulging eyeball
+          ctx.fillStyle = "#fff5f5";
+          ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+          // Burst red capillaries inside sclera
+          ctx.strokeStyle = "#e8102c";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(ex - er + 1, ey - 2); ctx.lineTo(ex - 2, ey - 1);
+          ctx.moveTo(ex + er - 1, ey + 2); ctx.lineTo(ex + 2, ey + 1);
+          ctx.stroke();
+          // Tiny horrified dilated iris/pupil shaking in terror
+          ctx.fillStyle = "#181d2c";
+          ctx.beginPath();
+          ctx.arc(ex + (Math.random() - 0.5) * 1.5, ey + (Math.random() - 0.5) * 1.5, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(ex - 1, ey - 2, 1.5, 1.5);
+        }
+
+        // Bleeding nose & wide-open SCREAMING MOUTH spraying blood!
+        fillPoly([[-4, 2], [4, 2], [5, 10], [-5, 10]], "#b86b5c");
+        ctx.fillStyle = "#e8102c";
+        ctx.fillRect(-3, 8, 2, 9);
+        ctx.fillRect(1, 8, 2, 11);
+
+        // Screaming gaping jaw with clenched/splattered teeth & arterial blood torrent
+        const jawOpen = Math.round(11 + ch * 9);
+        fillPoly([[-17, 14], [17, 14], [14, 14 + jawOpen], [0, 18 + jawOpen], [-14, 14 + jawOpen]], "#2b030a");
+        // Upper & lower teeth
+        ctx.fillStyle = "#f2ebd9";
+        for (let tx = -12; tx <= 10; tx += 5) {
+          ctx.fillRect(tx, 15, 3.5, 4);
+          ctx.fillRect(tx, 11 + jawOpen, 3.5, 3.5);
+        }
+        // Blood pouring & spraying out of screaming mouth
+        ctx.fillStyle = "#e8102c";
+        ctx.fillRect(-10, 18, 20, Math.max(3, jawOpen - 6));
+        ctx.fillStyle = "#ff4f6e";
+        ctx.fillRect(-6, 20, 12, Math.max(2, jawOpen - 10));
+        ctx.restore();
+
+        // Jagged remaining shattered visor glass fragments clinging to helmet edges
+        fillPoly([[-38, -22], [-22, -24], [-30, -10]], exec.visorCol);
+        fillPoly([[38, -22], [20, -24], [30, -8]], exec.visorCol);
+        fillPoly([[-34, 14], [-20, 22], [-32, 28]], exec.visorCol);
+        fillPoly([[34, 14], [22, 24], [32, 28]], exec.visorCol);
+
+        // Glowing crimson fracture stress cracks across the crushing helmet!
+        ctx.strokeStyle = ch > 0.65 ? "#ffe84d" : "#ff2e4c";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-42, -26); ctx.lineTo(-26, -34); ctx.lineTo(-14, -48);
+        ctx.moveTo(42, -26); ctx.lineTo(26, -34); ctx.lineTo(14, -48);
+        ctx.moveTo(-46, 12); ctx.lineTo(-30, 8); ctx.lineTo(-24, 34);
+        ctx.moveTo(46, 12); ctx.lineTo(30, 8); ctx.lineTo(24, 34);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Contracting INWARD IMPLOSION PRESSURE RINGS collapsing toward the trooper's head!
+        if (ch > 0.3) {
+          const ringP = (t * 2.8) % 1;
+          const rRing = Math.round(135 * (1 - ringP) + 18);
+          ctx.strokeStyle = ch > 0.72 ? "#ffe84d" : "#ff2e4c";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(CX, CY - 12, rRing, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(CX, CY - 12, Math.round(rRing * 0.65), 0, Math.PI * 2); ctx.stroke();
+        }
+      } else {
+        // --- PHASE 3: CATASTROPHIC SLOW-MOTION GORE IMPLOSION DETONATION! ---
+        const it = exec.implodeTime;
+        // Expanding crimson-white core shockwave from the imploded skull!
+        const rad = 18 + it * 240;
+        ctx.fillStyle = "rgba(232, 16, 44, " + Math.max(0, 0.55 - it * 0.75).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(CX, CY - 12, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1, Math.round(8 * Math.max(0, 1 - it * 1.4)));
+        ctx.beginPath(); ctx.arc(CX, CY - 12, rad * 0.82, 0, Math.PI * 2); ctx.stroke();
+
+        // 54 slow-motion flying skull shards, eyeballs, brain chunks, teeth & shattered helmet plates!
+        for (const gc of exec.goreChunks) {
+          ctx.save();
+          ctx.translate(Math.round(gc.x), Math.round(gc.y));
+          ctx.rotate(gc.rot);
+          const s = Math.round(gc.sz);
+          if (gc.kind === "eyeball") {
+            ctx.fillStyle = "#8a0417";
+            ctx.fillRect(-s, -1, s, 2); // trailing optic nerve
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-(s >> 1), -(s >> 1), s, s);
+            ctx.fillStyle = "#181d2c";
+            ctx.fillRect(-1, -1, Math.max(2, s >> 2), Math.max(2, s >> 2));
+          } else if (gc.kind === "skull" || gc.kind === "tooth") {
+            ctx.fillStyle = "#520511";
+            ctx.fillRect(-(s >> 1) - 1, -(s >> 1) - 1, s + 2, s + 2);
+            ctx.fillStyle = "#f2ebd9";
+            ctx.fillRect(-(s >> 1), -(s >> 1), s, s);
+            ctx.fillStyle = "#e8102c";
+            ctx.fillRect(-(s >> 1), 0, s >> 1, s >> 1);
+          } else if (gc.kind === "brain") {
+            ctx.fillStyle = "#7d0415";
+            ctx.fillRect(-(s >> 1) - 1, -(s >> 1) - 1, s + 2, s + 2);
+            ctx.fillStyle = "#ff7a94";
+            ctx.fillRect(-(s >> 1), -(s >> 1), s, s);
+            ctx.fillStyle = "#d90f2b";
+            ctx.fillRect(-1, -(s >> 1), 2, s);
+          } else {
+            ctx.fillStyle = "#080910";
+            ctx.fillRect(-(s >> 1) - 1, -(s >> 1) - 1, s + 2, s + 2);
+            ctx.fillStyle = gc.col;
+            ctx.fillRect(-(s >> 1), -(s >> 1), s, s);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Slow-motion flying visor/helmet shards & crimson blood jets!
+      for (const sh of exec.shards) {
+        ctx.save();
+        ctx.translate(Math.round(sh.x), Math.round(sh.y));
+        ctx.rotate(sh.rot);
+        ctx.fillStyle = "#070912";
+        ctx.fillRect(-(sh.w >> 1) - 1, -(sh.h >> 1) - 1, sh.w + 2, sh.h + 2);
+        ctx.fillStyle = sh.col;
+        ctx.fillRect(-(sh.w >> 1), -(sh.h >> 1), sh.w, sh.h);
+        ctx.restore();
+      }
+      for (const bj of exec.bloodJets) {
+        const s = Math.round(bj.sz);
+        ctx.fillStyle = bj.col;
+        ctx.fillRect(Math.round(bj.x) - (s >> 1), Math.round(bj.y) - (s >> 1), s, s);
+      }
+
+      // Heavy dripping visor blood splatters coating player's screen!
+      drawVisorBloodSplatters();
+
+      // Cinematic slow-motion execution letterbox HUD & interactive pressure meter
+      ctx.fillStyle = "#060812";
+      ctx.fillRect(0, 0, W, 38);
+      ctx.fillRect(0, H - 56, W, 56);
+      ctx.fillStyle = "#ff2e4c";
+      ctx.fillRect(0, 38, W, 2);
+      ctx.fillRect(0, H - 58, W, 2);
+
+      drawText("EXECUTION // SLOW-MO", CX, 8, "#ff3b5c", 1, "center");
+      // 2.0s Slow-mo duration bar
+      const rem = Math.max(0, 1 - t / EXEC_DUR);
+      ctx.fillStyle = "#22101a";
+      ctx.fillRect(28, 22, W - 56, 8);
+      ctx.fillStyle = exec.imploded ? "#ffe84d" : "#ff2e4c";
+      ctx.fillRect(28, 22, Math.round((W - 56) * rem), 8);
+
+      if (!exec.imploded) {
+        const flash = ((Math.floor(elapsed * 16)) & 1);
+        drawText(flash ? "TAP / SPACE TO CRUSH!!" : "SHATTER HELMET & IMPLODE!", CX, H - 46, flash ? "#ffe84d" : "#ffffff", 1, "center");
+        // Live interactive IMPLOSION PRESSURE bar!
+        ctx.fillStyle = "#22101a";
+        ctx.fillRect(28, H - 28, W - 56, 12);
+        ctx.fillStyle = ch > 0.7 ? "#ffe84d" : "#ff2e4c";
+        ctx.fillRect(28, H - 28, Math.round((W - 56) * ch), 12);
+        drawText("PRESSURE " + Math.round(ch * 100) + "%", CX, H - 25, "#ffffff", 1, "center");
+      } else {
+        drawText("HEAD IMPLODED!!", CX, 66, "#ffe84d", 2, "center");
+        drawText("EXECUTION +" + (1000 + exec.bonusAwarded) + " PTS!", CX, H - 36, "#42fff0", 1, "center");
+      }
+
+      if (flashTimer > 0 && flashColor) {
+        ctx.fillStyle = flashColor;
+        ctx.globalAlpha = Math.min(0.55, flashTimer * 1.9);
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
     function render() {
+      if (gameState === STATE.EXECUTION) {
+        drawTrooperExecution();
+        return;
+      }
       if (gameState === STATE.CUTSCENE) {
         drawOpeningCutscene();
         return;
