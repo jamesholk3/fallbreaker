@@ -5666,14 +5666,48 @@
         const ay = Math.round(player.aimY);
         const wCol = WEAPONS[player.weaponId].color;
         const rCol = player.shieldUp ? "#42fff0" : (player.overdriveTimer > 0 ? "#ffe84d" : wCol);
-        ctx.fillStyle = "#070914";
-        ctx.fillRect(ax - 10, ay - 1, 6, 3); ctx.fillRect(ax + 5, ay - 1, 6, 3);
-        ctx.fillRect(ax - 1, ay - 10, 3, 6); ctx.fillRect(ax - 1, ay + 5, 3, 6);
+        const spread = Math.round(player.recoilR * 3.5);
+        const ringR = 13 + spread;
+
+        ctx.save();
+        // Subtle glowing backing halo so reticle stands out against dark space & bright planets alike
+        ctx.strokeStyle = "rgba(5, 8, 18, 0.88)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crisp glowing tactical outer reticle ring
+        ctx.strokeStyle = rCol;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(ax, ay, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Bold high-contrast dark backing for 4 crosshair bars
+        const gap = 6 + spread;
+        const arm = 10;
+        ctx.fillStyle = "#050812";
+        ctx.fillRect(ax - gap - arm - 1, ay - 2, arm + 2, 4);
+        ctx.fillRect(ax + gap - 1, ay - 2, arm + 2, 4);
+        ctx.fillRect(ax - 2, ay - gap - arm - 1, 4, arm + 2);
+        ctx.fillRect(ax - 2, ay + gap - 1, 4, arm + 2);
+
+        // Bright 2px thick glowing crosshair arms
         ctx.fillStyle = rCol;
-        ctx.fillRect(ax - 9, ay, 5, 1); ctx.fillRect(ax + 5, ay, 5, 1);
-        ctx.fillRect(ax, ay - 9, 1, 5); ctx.fillRect(ax, ay + 5, 1, 5);
+        ctx.fillRect(ax - gap - arm, ay - 1, arm, 2);
+        ctx.fillRect(ax + gap, ay - 1, arm, 2);
+        ctx.fillRect(ax - 1, ay - gap - arm, 2, arm);
+        ctx.fillRect(ax - 1, ay + gap, 2, arm);
+
+        // High-visibility white center aiming dot with dark outline
+        ctx.fillStyle = "#050812";
+        ctx.fillRect(ax - 2, ay - 2, 4, 4);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(ax, ay, 1, 1);
+        ctx.fillRect(ax - 1, ay - 1, 2, 2);
+        ctx.restore();
       }
 
       if (player.iFrames > 0 && ((Math.floor(elapsed * 20)) & 1)) {
