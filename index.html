@@ -91,37 +91,38 @@
       opacity: 0;
     }
 
-    /* Tactile Mobile / Portrait On-Screen Shield & Planet-Smash Trigger */
+    /* Enlarged Tactile Mobile / Portrait On-Screen Shield & Planet-Smash Trigger */
     #touch-shield-btn {
       position: absolute;
-      left: 12px;
-      bottom: 14px;
+      left: 10px;
+      bottom: 10px;
       z-index: 6;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 82px;
-      height: 54px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 2px solid #42f8ff;
-      background: rgba(8, 22, 48, 0.78);
-      color: #e6fbff;
+      min-width: 126px;
+      height: 74px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #42f8ff;
+      background: rgba(8, 24, 54, 0.84);
+      color: #ffffff;
       font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      box-shadow: 0 0 14px rgba(56, 245, 255, 0.28), inset 0 0 10px rgba(56, 245, 255, 0.16);
+      box-shadow: 0 0 18px rgba(56, 245, 255, 0.38), inset 0 0 14px rgba(56, 245, 255, 0.2);
       cursor: pointer;
       touch-action: none;
     }
 
     #touch-shield-btn .sub {
-      font-size: 9px;
-      color: #7eeeff;
-      margin-top: 2px;
+      font-size: 10px;
+      color: #88f4ff;
+      margin-top: 3px;
+      font-weight: 700;
     }
 
     #touch-shield-btn.visible {
@@ -129,35 +130,282 @@
     }
 
     #touch-shield-btn.active {
-      background: rgba(24, 96, 128, 0.92);
+      background: rgba(24, 108, 142, 0.95);
       border-color: #ffe84d;
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(255, 232, 77, 0.55);
+      box-shadow: 0 0 24px rgba(255, 232, 77, 0.65);
       transform: scale(0.96);
     }
 
     #touch-shield-btn.breach-pulse {
       left: 50%;
-      bottom: 18%;
+      bottom: 16%;
       transform: translateX(-50%);
-      min-width: 176px;
-      height: 62px;
-      font-size: 15px;
-      background: rgba(190, 22, 46, 0.92);
+      min-width: 210px;
+      height: 76px;
+      font-size: 16px;
+      background: rgba(196, 20, 48, 0.95);
       border-color: #ffe84d;
       color: #ffffff;
-      box-shadow: 0 0 26px rgba(255, 232, 77, 0.8), 0 0 42px rgba(255, 42, 74, 0.65);
-      animation: breachPulse 0.42s infinite alternate;
+      box-shadow: 0 0 28px rgba(255, 232, 77, 0.85), 0 0 46px rgba(255, 42, 74, 0.7);
+      animation: breachPulse 0.4s infinite alternate;
     }
 
     #touch-shield-btn.breach-pulse .sub {
-      font-size: 10px;
+      font-size: 11px;
       color: #ffe84d;
     }
 
     @keyframes breachPulse {
       from { transform: translateX(-50%) scale(0.98); }
-      to   { transform: translateX(-50%) scale(1.06); }
+      to   { transform: translateX(-50%) scale(1.07); }
+    }
+
+    /* In-Game Armory Store Overlay (Armor & Weapons for Lonsdaleite!) */
+    #store-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      background: rgba(6, 10, 24, 0.96);
+      color: #eef6ff;
+      padding: 10px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    #store-overlay.open {
+      display: flex;
+    }
+
+    .store-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2b4580;
+      padding-bottom: 6px;
+      gap: 6px;
+    }
+
+    .store-title {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffe84d;
+    }
+
+    .store-balance {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #102042;
+      border: 1px solid #52f7ff;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #88fbff;
+      box-shadow: 0 0 10px rgba(66, 248, 255, 0.25);
+    }
+
+    .store-balance .gem {
+      color: #e8b8ff;
+      font-size: 13px;
+    }
+
+    .store-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(13, 22, 48, 0.85);
+      border: 1px solid #284078;
+      border-radius: 6px;
+      padding: 6px 8px;
+      flex-shrink: 0;
+    }
+
+    #store-preview-canvas {
+      width: 78px;
+      height: 104px;
+      background: radial-gradient(circle at 50% 42%, #1a3066 0%, #090e22 80%);
+      border: 1px solid #3c5ca8;
+      border-radius: 4px;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .store-preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      line-height: 1.35;
+      min-width: 0;
+    }
+
+    .store-preview-meta .eq-lbl {
+      color: #7ea4de;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .store-preview-meta .eq-val {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .store-preview-meta .tip {
+      color: #9df7ff;
+      font-size: 9px;
+    }
+
+    .store-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .store-tab {
+      appearance: none;
+      background: #101b38;
+      color: #94b3e0;
+      border: 1px solid #2c4782;
+      border-radius: 5px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .store-tab.active {
+      background: #173b66;
+      border-color: #42f8ff;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(66, 248, 255, 0.25);
+    }
+
+    #store-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .store-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0e1730;
+      border: 1px solid #294178;
+      border-radius: 6px;
+      padding: 8px 9px;
+    }
+
+    .store-card.equipped {
+      border-color: #42fff0;
+      background: #112642;
+      box-shadow: inset 0 0 12px rgba(66, 255, 240, 0.14);
+    }
+
+    .store-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .store-card-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .store-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.5);
+      flex-shrink: 0;
+    }
+
+    .store-card-perk {
+      font-size: 9.5px;
+      color: #9ec0ed;
+      line-height: 1.3;
+    }
+
+    .store-action-btn {
+      appearance: none;
+      flex-shrink: 0;
+      min-width: 78px;
+      padding: 7px 8px;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid #42f8ff;
+      background: #153c61;
+      color: #ffffff;
+    }
+
+    .store-action-btn.buy {
+      background: #5c1946;
+      border-color: #ff66c4;
+      color: #ffe84d;
+    }
+
+    .store-action-btn.buy.locked {
+      background: #161d33;
+      border-color: #36456b;
+      color: #6a7ca8;
+      cursor: not-allowed;
+    }
+
+    .store-action-btn.equipped {
+      background: #134d4a;
+      border-color: #42fff0;
+      color: #88fff5;
+      cursor: default;
+    }
+
+    .store-footer {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      padding-top: 4px;
+      border-top: 1px solid #23386b;
+    }
+
+    .store-close-btn {
+      flex: 1;
+      appearance: none;
+      background: #e01436;
+      border: 1.5px solid #ffe84d;
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px;
+      cursor: pointer;
     }
 
     #control-bar {
@@ -236,6 +484,12 @@
       color: #88fff0;
     }
 
+    .pixel-btn.store-btn {
+      background: #3a174d;
+      border-color: #c86bff;
+      color: #ffe84d;
+    }
+
     @media (max-width: 540px) {
       #game-shell {
         padding: max(2px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(2px, env(safe-area-inset-left));
@@ -265,6 +519,31 @@
         <span class="lbl">SHIELD</span>
         <span class="sub">HOLD / SHIFT</span>
       </button>
+
+      <section id="store-overlay" aria-label="Armory Store">
+        <div class="store-header">
+          <span class="store-title">ARMORY STORE</span>
+          <span class="store-balance"><span class="gem">&#9670;</span><span id="store-lsd-val">0</span> LSD</span>
+        </div>
+        <div class="store-preview-row">
+          <canvas id="store-preview-canvas" width="120" height="160"></canvas>
+          <div class="store-preview-meta">
+            <span class="eq-lbl">EQUIPPED ARMOR</span>
+            <span id="store-eq-armor" class="eq-val">VALKYRIE MK-I</span>
+            <span class="eq-lbl" style="margin-top:3px;">PRIMARY WEAPON</span>
+            <span id="store-eq-weapon" class="eq-val">VX-9 PULSE</span>
+            <span class="tip">Smash meteors &amp; planets for Lonsdaleite!</span>
+          </div>
+        </div>
+        <div class="store-tabs">
+          <button id="tab-armor" class="store-tab active" type="button">ARMOR</button>
+          <button id="tab-weapons" class="store-tab" type="button">WEAPONS</button>
+        </div>
+        <div id="store-list"></div>
+        <div class="store-footer">
+          <button id="btn-store-close" class="store-close-btn" type="button">DONE / RETURN</button>
+        </div>
+      </section>
     </div>
 
     <div id="control-bar">
@@ -273,6 +552,7 @@
         <span class="kbd-pill hide-sm"><span class="kbd">SHIFT</span> Shield</span>
       </div>
       <div class="bar-actions">
+        <button id="btn-store" class="pixel-btn store-btn" type="button">STORE</button>
         <button id="btn-audio" class="pixel-btn active" type="button">SFX</button>
         <button id="btn-crt" class="pixel-btn active" type="button">CRT</button>
         <button id="btn-pause" class="pixel-btn" type="button">PAUSE</button>
@@ -305,6 +585,18 @@
     const touchShieldBtn = document.getElementById("touch-shield-btn");
     const touchShieldLbl = touchShieldBtn.querySelector(".lbl");
     const touchShieldSub = touchShieldBtn.querySelector(".sub");
+    const storeOverlay = document.getElementById("store-overlay");
+    const storeListEl = document.getElementById("store-list");
+    const storeLsdVal = document.getElementById("store-lsd-val");
+    const storeEqArmorEl = document.getElementById("store-eq-armor");
+    const storeEqWeaponEl = document.getElementById("store-eq-weapon");
+    const storePreviewCanvas = document.getElementById("store-preview-canvas");
+    const storePreviewCtx = storePreviewCanvas.getContext("2d");
+    storePreviewCtx.imageSmoothingEnabled = false;
+    const tabArmorBtn = document.getElementById("tab-armor");
+    const tabWeaponsBtn = document.getElementById("tab-weapons");
+    const btnStore = document.getElementById("btn-store");
+    const btnStoreClose = document.getElementById("btn-store-close");
     const btnAudio = document.getElementById("btn-audio");
     const btnCrt = document.getElementById("btn-crt");
     const btnPause = document.getElementById("btn-pause");
@@ -316,23 +608,23 @@
       [15,  7, 13,  5]
     ];
 
-    function fillPoly(pts, color) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.closePath();
-      ctx.fill();
+    function fillPoly(pts, color, g = ctx) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath();
+      g.fill();
     }
 
-    function strokePoly(pts, color, lw = 1) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.closePath();
-      ctx.stroke();
+    function strokePoly(pts, color, lw = 1, g = ctx) {
+      g.strokeStyle = color;
+      g.lineWidth = lw;
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+      g.closePath();
+      g.stroke();
     }
 
     // =========================================================================
@@ -390,6 +682,7 @@
       ")": ["01000","00100","00010","00010","00010","00100","01000"],
       "&": ["01100","10010","10100","01000","10101","10010","01101"],
       "*": ["00000","10101","01110","11111","01110","10101","00000"],
+      "^": ["00100","01110","11111","11111","01110","00100","00000"], // Lonsdaleite hexagonal diamond glyph
       " ": ["00000","00000","00000","00000","00000","00000","00000"]
     };
 
@@ -424,7 +717,7 @@
     }
 
     // =========================================================================
-    // 3. WEAPON DEFINITIONS (STARTING PULSE CARBINE + 3 RARE ENEMY DROPS)
+    // 3. WEAPONS, ARMOR SUITS & LONSDALEITE ARMORY STORE CATALOG
     // =========================================================================
     const WEAPONS = {
       pulse: {
@@ -433,15 +726,19 @@
         color: "#42f8ff",
         accent: "#b5fbff",
         cd: 0.135,
-        ammoMax: Infinity
+        ammoMax: Infinity,
+        cost: 0,
+        perk: "Balanced tactical pulse carbine (Default)"
       },
-      railgun: {
-        id: "railgun",
-        name: "M90 RAILGUN",
-        color: "#ffe44d",
-        accent: "#ffffff",
-        cd: 0.42,
-        ammoMax: 12
+      viper: {
+        id: "viper",
+        name: "K-77 TWIN VIPER",
+        color: "#ff4794",
+        accent: "#ffd6ec",
+        cd: 0.105,
+        ammoMax: Infinity,
+        cost: 75,
+        perk: "Twin-barrel rapid PDW firing dual bolts!"
       },
       flak: {
         id: "flak",
@@ -449,7 +746,9 @@
         color: "#ff5c2b",
         accent: "#ffe66b",
         cd: 0.34,
-        ammoMax: 16
+        ammoMax: 16,
+        cost: 135,
+        perk: "Permanent infinite-ammo 6-pellet scattergun!"
       },
       vulcan: {
         id: "vulcan",
@@ -457,9 +756,135 @@
         color: "#3bff9c",
         accent: "#d9ffed",
         cd: 0.062,
-        ammoMax: 75
+        ammoMax: 75,
+        cost: 200,
+        perk: "Permanent infinite-ammo 6-barrel gatling!"
+      },
+      railgun: {
+        id: "railgun",
+        name: "M90 RAILGUN",
+        color: "#ffe44d",
+        accent: "#ffffff",
+        cd: 0.42,
+        ammoMax: 12,
+        cost: 320,
+        perk: "Permanent infinite-ammo piercing railgun!"
       }
     };
+
+    const ARMORS = {
+      valkyrie: {
+        id: "valkyrie",
+        name: "VALKYRIE MK-I",
+        cost: 0,
+        swatch: "#cfd9e8",
+        perk: "5 Armor • Balanced ceramic-titanium exo",
+        maxHp: 5,
+        fireMult: 1.0,
+        shieldDrainMult: 1.0,
+        shieldRegenMult: 1.0,
+        lsdMult: 1.0,
+        dk: "#1a2030", mid: "#303c56", lt: "#d5e0f0", hi: "#f5f9ff",
+        trim: "#ff9d2e", glow: "#3cf2ff", crest: "#e02242",
+        hairDk: "#191c30", hairHi: "#3c4f82", eye: "#29d9ff"
+      },
+      seraph: {
+        id: "seraph",
+        name: "CRIMSON SERAPH",
+        cost: 60,
+        swatch: "#e01c3f",
+        perk: "+1 Max Armor (6 HP) • +15% Shield Regen",
+        maxHp: 6,
+        fireMult: 1.0,
+        shieldDrainMult: 1.0,
+        shieldRegenMult: 1.15,
+        lsdMult: 1.0,
+        dk: "#210b14", mid: "#5c1328", lt: "#d92146", hi: "#ff6685",
+        trim: "#ffd447", glow: "#ffaa2b", crest: "#ffe84d",
+        hairDk: "#1c0e18", hairHi: "#6e2240", eye: "#ffaa2b"
+      },
+      phantom: {
+        id: "phantom",
+        name: "OBSIDIAN PHANTOM",
+        cost: 110,
+        swatch: "#9c4dff",
+        perk: "+20% Fire Rate • +25% Lonsdaleite Drops",
+        maxHp: 5,
+        fireMult: 0.80,
+        shieldDrainMult: 1.0,
+        shieldRegenMult: 1.05,
+        lsdMult: 1.25,
+        dk: "#0c0d16", mid: "#1f1d33", lt: "#3c345e", hi: "#8166c9",
+        trim: "#ff47c2", glow: "#c85cff", crest: "#ff47c2",
+        hairDk: "#130d24", hairHi: "#5e339e", eye: "#ff5ce6"
+      },
+      empress: {
+        id: "empress",
+        name: "SOLAR EMPRESS",
+        cost: 180,
+        swatch: "#ffd24d",
+        perk: "+2 Max Armor (7 HP) • -25% Shield Drain",
+        maxHp: 7,
+        fireMult: 0.94,
+        shieldDrainMult: 0.75,
+        shieldRegenMult: 1.12,
+        lsdMult: 1.15,
+        dk: "#26190d", mid: "#734e1c", lt: "#e8be54", hi: "#fff3b0",
+        trim: "#ff477e", glow: "#ffe44d", crest: "#ff477e",
+        hairDk: "#2b161c", hairHi: "#a84462", eye: "#ff6699"
+      },
+      lonsdaleite: {
+        id: "lonsdaleite",
+        name: "LONSDALEITE AEGIS",
+        cost: 280,
+        swatch: "#5efaff",
+        perk: "7 HP • +20% Fire Rate • +35% Shield Regen & Yield",
+        maxHp: 7,
+        fireMult: 0.80,
+        shieldDrainMult: 0.75,
+        shieldRegenMult: 1.35,
+        lsdMult: 1.35,
+        dk: "#0c1b2e", mid: "#1c4875", lt: "#7ceeff", hi: "#ffffff",
+        trim: "#d978ff", glow: "#5effec", crest: "#d978ff",
+        hairDk: "#151a38", hairHi: "#528cff", eye: "#5effec"
+      }
+    };
+
+    const ARMOR_ORDER = ["valkyrie", "seraph", "phantom", "empress", "lonsdaleite"];
+    const WEAPON_ORDER = ["pulse", "viper", "flak", "vulcan", "railgun"];
+
+    const saveData = {
+      lonsdaleite: 0,
+      ownedArmors: ["valkyrie"],
+      ownedWeapons: ["pulse"],
+      equippedArmor: "valkyrie",
+      equippedWeapon: "pulse"
+    };
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem("fallbreaker_save_v1");
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.lonsdaleite === "number" && p.lonsdaleite >= 0) saveData.lonsdaleite = Math.floor(p.lonsdaleite);
+        if (Array.isArray(p.ownedArmors)) saveData.ownedArmors = Array.from(new Set(["valkyrie", ...p.ownedArmors.filter((id) => ARMORS[id])]));
+        if (Array.isArray(p.ownedWeapons)) saveData.ownedWeapons = Array.from(new Set(["pulse", ...p.ownedWeapons.filter((id) => WEAPONS[id])]));
+        if (p.equippedArmor && saveData.ownedArmors.includes(p.equippedArmor)) saveData.equippedArmor = p.equippedArmor;
+        if (p.equippedWeapon && saveData.ownedWeapons.includes(p.equippedWeapon)) saveData.equippedWeapon = p.equippedWeapon;
+      } catch (_) {}
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem("fallbreaker_save_v1", JSON.stringify(saveData));
+      } catch (_) {}
+    }
+
+    function getEquippedArmor() {
+      return ARMORS[saveData.equippedArmor] || ARMORS.valkyrie;
+    }
+
+    loadSaveData();
 
     // =========================================================================
     // 4. RETRO ARCADE SYNTHESIZER
@@ -547,6 +972,10 @@
         } else if (id === "vulcan") {
           this.tone(620 + Math.random() * 140, 0.04, "sawtooth", 0.05, 220);
           this.noise(0.032, 0.045, 1800);
+        } else if (id === "viper") {
+          this.tone(1180, 0.05, "square", 0.05, 380);
+          this.tone(860, 0.055, "sawtooth", 0.045, 290, 0.018);
+          this.noise(0.03, 0.035, 2100);
         } else {
           this.tone(920, 0.06, "square", 0.055, 260);
           this.noise(0.035, 0.04, 1500);
@@ -559,10 +988,16 @@
       }
 
       playGoreSplat(heavy = false) {
-        this.noise(heavy ? 0.3 : 0.2, heavy ? 0.14 : 0.11, 320);
-        this.noise(0.14, 0.09, 1150, 0.03);
-        this.tone(heavy ? 160 : 230, 0.18, "sawtooth", 0.085, 55);
-        this.tone(110, 0.22, "triangle", 0.08, 42, 0.03);
+        this.noise(heavy ? 0.34 : 0.22, heavy ? 0.16 : 0.12, 290);
+        this.noise(0.16, 0.1, 1180, 0.025);
+        this.tone(heavy ? 150 : 220, 0.2, "sawtooth", 0.095, 48);
+        this.tone(105, 0.24, "triangle", 0.085, 38, 0.03);
+      }
+
+      playBoneCrack() {
+        this.noise(0.12, 0.16, 2200);
+        this.tone(320, 0.14, "sawtooth", 0.09, 64, 0.02);
+        this.noise(0.24, 0.13, 380, 0.06);
       }
 
       playShieldRaise() {
@@ -605,6 +1040,15 @@
 
       playRareWeaponPickup() {
         [440, 554.37, 659.25, 880, 1108.73].forEach((n, i) => this.tone(n, 0.09, "square", 0.075, null, i * 0.048));
+      }
+
+      playCrystalCollect() {
+        this.tone(1046.5, 0.065, "triangle", 0.07, 1568);
+        this.tone(1568, 0.09, "square", 0.04, 2093, 0.035);
+      }
+
+      playPurchase() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => this.tone(n, 0.1, "square", 0.07, null, i * 0.05));
       }
 
       playCutsceneStart() {
@@ -980,21 +1424,23 @@
 
       const makeTrooper = (frame, mode = "normal") => {
         const { c, g } = createSpriteCanvas(24, 28);
-        g.fillStyle = "#56688a";
-        g.fillRect(3, 8, 4, 8);
-        g.fillRect(17, 8, 4, 8);
-        g.fillStyle = "#9eb5db";
-        g.fillRect(4, 9, 2, 5);
-        g.fillRect(18, 9, 2, 5);
-        const fl = frame ? 6 : 4;
-        g.fillStyle = "#ff7024";
-        g.fillRect(4, 16, 2, fl);
-        g.fillRect(18, 16, 2, fl);
-        g.fillStyle = "#fff066";
-        g.fillRect(4, 16, 2, Math.max(2, fl - 2));
-        g.fillRect(18, 16, 2, Math.max(2, fl - 2));
+        if (mode !== "stump") {
+          g.fillStyle = "#56688a";
+          g.fillRect(3, 8, 4, 8);
+          g.fillRect(17, 8, 4, 8);
+          g.fillStyle = "#9eb5db";
+          g.fillRect(4, 9, 2, 5);
+          g.fillRect(18, 9, 2, 5);
+          const fl = frame ? 6 : 4;
+          g.fillStyle = "#ff7024";
+          g.fillRect(4, 16, 2, fl);
+          g.fillRect(18, 16, 2, fl);
+          g.fillStyle = "#fff066";
+          g.fillRect(4, 16, 2, Math.max(2, fl - 2));
+          g.fillRect(18, 16, 2, Math.max(2, fl - 2));
+        }
 
-        if (mode !== "upper") {
+        if (mode !== "upper" && mode !== "stump" && mode !== "disembowel") {
           g.fillStyle = "#3c4b6e";
           g.fillRect(7, 18, 4, 8);
           g.fillRect(13, 18, 4, 8);
@@ -1004,6 +1450,19 @@
           g.fillStyle = "#ff2b47";
           g.fillRect(7, 23, 4, 3);
           g.fillRect(13, 23, 4, 3);
+        } else if (mode === "disembowel") {
+          // Shredded lower torso with spilling pink intestines & dangling bloody ribs
+          g.fillStyle = "#7a0415";
+          g.fillRect(7, 17, 10, 4);
+          g.fillStyle = "#e8102c";
+          g.fillRect(8, 18, 8, 5);
+          g.fillStyle = "#ff7894";
+          g.fillRect(9, 19, 3, 7);
+          g.fillRect(13, 20, 3, 6);
+          g.fillStyle = "#d93458";
+          g.fillRect(11, 22, 2, 5);
+          g.fillStyle = "#f5eed8";
+          g.fillRect(8, 18, 2, 1); g.fillRect(14, 18, 2, 1);
         }
 
         if (mode !== "lower") {
@@ -1015,13 +1474,25 @@
           g.fillRect(9, 11, 6, 2);
           g.fillStyle = "#485a82";
           g.fillRect(7, 16, 10, 3);
-          g.fillStyle = "#b8cbe8";
-          g.fillRect(4, 10, 3, 6);
-          g.fillRect(17, 10, 3, 6);
-          g.fillStyle = "#222a42";
-          g.fillRect(18, 13, 4, 3);
-          g.fillStyle = "#ff52a8";
-          g.fillRect(20, 14, 2, 1);
+          if (mode !== "stump") {
+            g.fillStyle = "#b8cbe8";
+            g.fillRect(4, 10, 3, 6);
+            g.fillRect(17, 10, 3, 6);
+            g.fillStyle = "#222a42";
+            g.fillRect(18, 13, 4, 3);
+            g.fillStyle = "#ff52a8";
+            g.fillRect(20, 14, 2, 1);
+          } else {
+            // Raw bleeding shoulder & hip sockets with jutting white bone stubs!
+            g.fillStyle = "#9e061b";
+            g.fillRect(4, 10, 3, 5); g.fillRect(17, 10, 3, 5);
+            g.fillRect(7, 18, 4, 3); g.fillRect(13, 18, 4, 3);
+            g.fillStyle = "#ff243d";
+            g.fillRect(5, 11, 2, 3); g.fillRect(17, 11, 2, 3);
+            g.fillStyle = "#f5eedc";
+            g.fillRect(4, 12, 2, 1); g.fillRect(18, 12, 2, 1);
+            g.fillRect(8, 19, 2, 2); g.fillRect(14, 19, 2, 2);
+          }
 
           if (mode === "rupture") {
             g.fillStyle = "#6e0414";
@@ -1038,7 +1509,7 @@
             g.fillRect(14, 14, 2, 1);
           }
 
-          if (mode !== "decap") {
+          if (mode !== "decap" && mode !== "stump") {
             g.fillStyle = "#ff2949";
             g.fillRect(8, 2, 8, 7);
             g.fillStyle = "#f0f7ff";
@@ -1064,31 +1535,40 @@
       SPRITES.trooperDecap = makeTrooper(0, "decap");
       SPRITES.trooperUpper = makeTrooper(0, "upper");
       SPRITES.trooperLower = makeTrooper(0, "lower");
+      SPRITES.trooperDisembowel = makeTrooper(0, "disembowel");
+      SPRITES.trooperStump = makeTrooper(0, "stump");
 
       const makeGlider = (frame, mode = "normal") => {
         const { c, g } = createSpriteCanvas(30, 22);
         if (mode !== "lower") {
-          g.fillStyle = "#c91432";
-          g.fillRect(1, 7, 28, 4);
-          g.fillRect(3, 5, 24, 3);
-          g.fillStyle = "#ff3852";
-          g.fillRect(2, 6, 26, 3);
-          g.fillStyle = "#ffe84d";
-          g.fillRect(4, 6, 6, 1);
-          g.fillRect(20, 6, 6, 1);
+          if (mode !== "stump") {
+            g.fillStyle = "#c91432";
+            g.fillRect(1, 7, 28, 4);
+            g.fillRect(3, 5, 24, 3);
+            g.fillStyle = "#ff3852";
+            g.fillRect(2, 6, 26, 3);
+            g.fillStyle = "#ffe84d";
+            g.fillRect(4, 6, 6, 1);
+            g.fillRect(20, 6, 6, 1);
+          } else {
+            g.fillStyle = "#9e061b";
+            g.fillRect(8, 6, 4, 5); g.fillRect(18, 6, 4, 5);
+            g.fillStyle = "#f5eedc";
+            g.fillRect(8, 8, 2, 1); g.fillRect(20, 8, 2, 1);
+          }
           g.fillStyle = "#ff9924";
           g.fillRect(11, 5, 8, 9);
           g.fillStyle = "#fff4d9";
           g.fillRect(12, 6, 6, 6);
-          if (mode === "rupture") {
+          if (mode === "rupture" || mode === "disembowel") {
             g.fillStyle = "#7a0416";
-            g.fillRect(11, 7, 8, 6);
+            g.fillRect(11, 7, 8, 7);
             g.fillStyle = "#ff2640";
-            g.fillRect(12, 8, 6, 4);
+            g.fillRect(12, 8, 6, 5);
             g.fillStyle = "#ff7d96";
-            g.fillRect(13, 9, 4, 2);
+            g.fillRect(13, 9, 4, 4);
           }
-          if (mode !== "decap") {
+          if (mode !== "decap" && mode !== "stump") {
             g.fillStyle = "#ffe84d";
             g.fillRect(12, 1, 6, 5);
             g.fillStyle = "#3bf7ff";
@@ -1098,13 +1578,18 @@
             g.fillRect(13, 4, 4, 3);
           }
         }
-        if (mode !== "upper") {
+        if (mode !== "upper" && mode !== "stump" && mode !== "disembowel") {
           g.fillStyle = "#3f4c73";
           g.fillRect(11, 13, 3, 6);
           g.fillRect(16, 13, 3, 6);
           g.fillStyle = frame ? "#ffffff" : "#42f5ff";
           g.fillRect(12, 19, 2, 2);
           g.fillRect(16, 19, 2, 2);
+        } else if (mode === "disembowel") {
+          g.fillStyle = "#ff7894";
+          g.fillRect(12, 14, 3, 6); g.fillRect(16, 15, 2, 6);
+          g.fillStyle = "#d90f2b";
+          g.fillRect(14, 14, 2, 5);
         }
         return addOutline(c);
       };
@@ -1114,19 +1599,28 @@
       SPRITES.gliderDecap = makeGlider(0, "decap");
       SPRITES.gliderUpper = makeGlider(0, "upper");
       SPRITES.gliderLower = makeGlider(0, "lower");
+      SPRITES.gliderDisembowel = makeGlider(0, "disembowel");
+      SPRITES.gliderStump = makeGlider(0, "stump");
 
       const makeHeavy = (frame, mode = "normal") => {
         const { c, g } = createSpriteCanvas(28, 30);
         if (mode !== "lower") {
-          g.fillStyle = "#ff7b1c";
-          g.fillRect(3, 6, 22, 7);
-          g.fillStyle = "#ffd147";
-          g.fillRect(4, 7, 20, 2);
+          if (mode !== "stump") {
+            g.fillStyle = "#ff7b1c";
+            g.fillRect(3, 6, 22, 7);
+            g.fillStyle = "#ffd147";
+            g.fillRect(4, 7, 20, 2);
+          } else {
+            g.fillStyle = "#9e061b";
+            g.fillRect(4, 10, 3, 6); g.fillRect(21, 10, 3, 6);
+            g.fillStyle = "#f5eedc";
+            g.fillRect(4, 12, 2, 2); g.fillRect(22, 12, 2, 2);
+          }
           g.fillStyle = "#b8cbe6";
           g.fillRect(6, 10, 16, 10);
           g.fillStyle = "#4c5f85";
           g.fillRect(8, 12, 12, 6);
-          if (mode !== "rupture") {
+          if (mode !== "rupture" && mode !== "disembowel" && mode !== "stump") {
             g.fillStyle = frame ? "#5efaff" : "#22b8e6";
             g.fillRect(2, 12, 8, 10);
             g.fillStyle = "#ffffff";
@@ -1142,7 +1636,7 @@
             g.fillRect(9, 12, 3, 1);
             g.fillRect(16, 12, 3, 1);
           }
-          if (mode !== "decap") {
+          if (mode !== "decap" && mode !== "stump") {
             g.fillStyle = "#c8d9f0";
             g.fillRect(10, 2, 8, 7);
             g.fillStyle = "#ff2949";
@@ -1152,13 +1646,18 @@
             g.fillRect(11, 6, 6, 3);
           }
         }
-        if (mode !== "upper") {
+        if (mode !== "upper" && mode !== "stump" && mode !== "disembowel") {
           g.fillStyle = "#2d3959";
           g.fillRect(7, 20, 5, 8);
           g.fillRect(16, 20, 5, 8);
           g.fillStyle = "#ff7b1c";
           g.fillRect(7, 24, 5, 4);
           g.fillRect(16, 24, 5, 4);
+        } else if (mode === "disembowel") {
+          g.fillStyle = "#e8102c";
+          g.fillRect(8, 19, 12, 4);
+          g.fillStyle = "#ff7894";
+          g.fillRect(9, 21, 4, 7); g.fillRect(15, 22, 4, 6);
         }
         return addOutline(c);
       };
@@ -1168,6 +1667,31 @@
       SPRITES.heavyDecap = makeHeavy(0, "decap");
       SPRITES.heavyUpper = makeHeavy(0, "upper");
       SPRITES.heavyLower = makeHeavy(0, "lower");
+      SPRITES.heavyDisembowel = makeHeavy(0, "disembowel");
+      SPRITES.heavyStump = makeHeavy(0, "stump");
+
+      // Flayed / Charred Screaming Bloody Skeleton Sprite (for Vaporize/Flay gore death!)
+      SPRITES.skeleton = addOutline(bakeAsciiSprite([
+        "......BBBB......",
+        ".....BBBBBB.....",
+        "....BKKBBKKB....",
+        "....BKKBBKKB....",
+        ".....BBrrBB.....",
+        ".....BrKKrB.....",
+        "......rrrr......",
+        "..BBrrBBBBrrBB..",
+        ".BrrBBBBBBBBrrB.",
+        ".Br.BrrBBrrB.rB.",
+        ".B..BBBBBBBB..B.",
+        ".r..rBrrrrBr..r.",
+        "....BBBBBBBB....",
+        ".....rBBBBr.....",
+        ".....BBrrBB.....",
+        "....BBr..rBB....",
+        "....BB....BB....",
+        "...rBr....rBr...",
+        "...BB......BB..."
+      ], { B:"#f5f0dc", K:"#12040a", r:"#e6122e" }));
 
       SPRITES.gibs = {
         helmet: addOutline(bakeAsciiSprite([
@@ -1199,14 +1723,37 @@
           ".DWWd.",
           ".DRRD.",
           ".dRRd."
-        ], { r:"#cc0c24", W:"#d9e6fa", D:"#47587d", d:"#2c3754", R:"#ff2b47" }))
+        ], { r:"#cc0c24", W:"#d9e6fa", D:"#47587d", d:"#2c3754", R:"#ff2b47" })),
+        skull: addOutline(bakeAsciiSprite([
+          "..BBBB..",
+          ".BBBBBB.",
+          "BBKBBKBB",
+          "BBBBBBBB",
+          ".rBKKBr.",
+          "..rrrr.."
+        ], { B:"#f7f2df", K:"#12050c", r:"#d90f2b" })),
+        heart: addOutline(bakeAsciiSprite([
+          ".RR..RR.",
+          "RRRRRRRR",
+          "RRPRRRRR",
+          ".RRRRrr.",
+          "..RRrr..",
+          "...rr..."
+        ], { R:"#e8102c", P:"#ff8fa3", r:"#7a0415" })),
+        spine: addOutline(bakeAsciiSprite([
+          "..rBBr..",
+          "..rBBr..",
+          ".rrBBrr.",
+          "..rBBr..",
+          ".rrBBrr.",
+          "..rrrr.."
+        ], { B:"#f5efdc", r:"#cc0c24" }))
       };
 
       // --- GROSS ALIEN CREATURE (Rare ~3% Void Xeno-Maw with writhing tentacles, bulging eyeballs & dripping acid maw) ---
       const makeGrossAlien = (frame) => {
         const { c, g } = createSpriteCanvas(34, 34);
         const w = frame ? 2 : -2;
-        // Writhing slimy tentacles radiating outward
         g.fillStyle = "#521d47";
         g.fillRect(2, 10 + w, 6, 3); g.fillRect(0, 13 + w, 4, 3);
         g.fillRect(26, 10 - w, 6, 3); g.fillRect(30, 13 - w, 4, 3);
@@ -1216,7 +1763,6 @@
         g.fillRect(3, 11 + w, 4, 2); g.fillRect(27, 11 - w, 4, 2);
         g.fillRect(5, 25 - w, 2, 5); g.fillRect(27, 25 + w, 2, 5);
 
-        // Bloated necrotic-olive & bruised-purple fleshy body sac
         g.fillStyle = "#3c5422";
         g.fillRect(7, 5, 20, 21);
         g.fillRect(5, 8, 24, 15);
@@ -1224,14 +1770,12 @@
         g.fillRect(8, 6, 18, 17);
         g.fillStyle = "#8ab038";
         g.fillRect(10, 7, 13, 8);
-        // Bruised fleshy pustules & veins
         g.fillStyle = "#75265c";
         g.fillRect(7, 16, 6, 6); g.fillRect(21, 15, 6, 6);
-        g.fillStyle = "#c8ff4d"; // glowing acid boils
+        g.fillStyle = "#c8ff4d";
         g.fillRect(9, 18, 2, 2); g.fillRect(23, 17, 2, 2);
         if (frame) g.fillRect(15, 6, 3, 2);
 
-        // Cluster of bulging bloodshot eyes
         const drawEye = (ex, ey, sz) => {
           g.fillStyle = "#b8142c"; g.fillRect(ex, ey, sz, sz);
           g.fillStyle = "#fff480"; g.fillRect(ex + 1, ey + 1, Math.max(1, sz - 2), Math.max(1, sz - 2));
@@ -1241,16 +1785,13 @@
         drawEye(19, 7, 6);
         drawEye(14, 10, 4);
 
-        // Gaping jagged fleshy maw lined with crooked teeth & dripping neon-lime bile!
         g.fillStyle = "#5c0b2a";
         g.fillRect(10, 16, 14, 9);
         g.fillStyle = "#2b0314";
         g.fillRect(11, 17, 12, 7);
-        // Jagged fangs top & bottom
         g.fillStyle = "#f5efd0";
         g.fillRect(11, 17, 2, 2); g.fillRect(15, 17, 2, 3); g.fillRect(19, 17, 2, 2);
         g.fillRect(13, 22, 2, 2); g.fillRect(17, 21, 2, 3); g.fillRect(21, 22, 2, 2);
-        // Dripping acid bile saliva
         g.fillStyle = "#a8ff33";
         g.fillRect(14, 24, 2, frame ? 6 : 4);
         g.fillRect(19, 23, 2, frame ? 4 : 6);
@@ -1291,7 +1832,6 @@
         g.fillStyle = accent;
         g.fillRect(1, 2, 20, 2);
         g.fillRect(1, 12, 20, 2);
-        // Weapon silhouette inside crate
         g.fillStyle = body;
         if (tag === "railgun") {
           g.fillRect(3, 6, 16, 2);
@@ -1303,6 +1843,11 @@
           g.fillRect(4, 10, 5, 2);
           g.fillStyle = "#ffe84d";
           g.fillRect(14, 6, 4, 3);
+        } else if (tag === "viper") {
+          g.fillRect(4, 5, 14, 2);
+          g.fillRect(4, 8, 14, 2);
+          g.fillStyle = "#ff4794";
+          g.fillRect(7, 7, 8, 1);
         } else {
           g.fillRect(3, 5, 7, 6);
           g.fillRect(10, 5, 9, 1);
@@ -1317,8 +1862,23 @@
       SPRITES.weaponDrops = {
         railgun: makeWeaponPickup("#ffe44d", "#d8e4f5", "railgun"),
         flak: makeWeaponPickup("#ff5c2b", "#cbd8ed", "flak"),
-        vulcan: makeWeaponPickup("#3bff9c", "#cbd8ed", "vulcan")
+        vulcan: makeWeaponPickup("#3bff9c", "#cbd8ed", "vulcan"),
+        viper: makeWeaponPickup("#ff4794", "#cbd8ed", "viper")
       };
+
+      // --- LONSDALEITE CRYSTAL (Hexagonal Shock-Diamond Currency!) ---
+      SPRITES.lonsdaleite = addOutline(bakeAsciiSprite([
+        "....CC....",
+        "...CWWC...",
+        "..CWPPWC..",
+        ".CWWPPWWC.",
+        "CWPPWWPPCW",
+        "CCPPWWPPCC",
+        ".CBPPPPBC.",
+        "..CBBBB...",
+        "...BBBB...",
+        "....BB...."
+      ], { C:"#5efaff", W:"#ffffff", P:"#e49bff", B:"#3388ff" }));
 
       SPRITES.repair = addOutline(bakeAsciiSprite([
         "..GGGGGGGG..",
@@ -1548,7 +2108,13 @@
     let shieldBlocks = 0;
     let rareWeaponsFound = 0;
 
+    let runLonsdaleite = 0;
+    let storeOpen = false;
+    let storeTab = "armor";
+    let storePreviewArmorId = null;
+
     let obstacles = [];
+    let lonsdaleiteCrystals = [];
     let corpses = [];
     let gibs = [];
     let visorSplatters = [];
@@ -1579,8 +2145,8 @@
     initBackdrop();
 
     function syncTouchShieldUI() {
-      const showDuringPlay = gameState === STATE.PLAYING;
-      const showBreach = gameState === STATE.PLANET_BREACH && !breach.smashed;
+      const showDuringPlay = !storeOpen && gameState === STATE.PLAYING;
+      const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && !breach.smashed;
       touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach);
       touchShieldBtn.classList.toggle("breach-pulse", showBreach);
       touchShieldBtn.classList.toggle("active", !showBreach && (player.shieldUp || input.touchShieldDown));
@@ -1593,18 +2159,185 @@
       }
     }
 
+    function renderStorePreview() {
+      if (!storeOpen) return;
+      const g = storePreviewCtx;
+      g.clearRect(0, 0, storePreviewCanvas.width, storePreviewCanvas.height);
+      const previewId = storePreviewArmorId || saveData.equippedArmor;
+      drawHeroValkyrie(60, 86, 0.78, {
+        visorClose: 0,
+        wind: elapsed,
+        pose: "stand",
+        armorId: previewId,
+        targetCtx: g
+      });
+    }
+
+    function renderStoreUI() {
+      storeLsdVal.textContent = String(saveData.lonsdaleite);
+      const eqArmor = getEquippedArmor();
+      const eqWeapon = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
+      storeEqArmorEl.textContent = eqArmor.name;
+      storeEqWeaponEl.textContent = eqWeapon.name;
+      tabArmorBtn.classList.toggle("active", storeTab === "armor");
+      tabWeaponsBtn.classList.toggle("active", storeTab === "weapons");
+
+      storeListEl.innerHTML = "";
+      if (storeTab === "armor") {
+        for (const id of ARMOR_ORDER) {
+          const a = ARMORS[id];
+          const owned = saveData.ownedArmors.includes(id);
+          const equipped = saveData.equippedArmor === id;
+          const canAfford = saveData.lonsdaleite >= a.cost;
+          const card = document.createElement("div");
+          card.className = "store-card" + (equipped ? " equipped" : "");
+          card.addEventListener("pointerenter", () => { storePreviewArmorId = id; renderStorePreview(); });
+          card.innerHTML =
+            '<div class="store-card-info">' +
+              '<div class="store-card-name"><span class="store-swatch" style="background:' + a.swatch + ';box-shadow:0 0 6px ' + a.glow + '"></span>' + a.name + '</div>' +
+              '<div class="store-card-perk">' + a.perk + '</div>' +
+            '</div>';
+          const btn = document.createElement("button");
+          btn.type = "button";
+          if (equipped) {
+            btn.className = "store-action-btn equipped";
+            btn.textContent = "EQUIPPED";
+          } else if (owned) {
+            btn.className = "store-action-btn";
+            btn.textContent = "EQUIP";
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              audio.unlock();
+              saveData.equippedArmor = id;
+              storePreviewArmorId = id;
+              persistSaveData();
+              audio.playPickup();
+              renderStoreUI();
+            });
+          } else {
+            btn.className = "store-action-btn buy" + (canAfford ? "" : " locked");
+            btn.textContent = "\u25C6 " + a.cost;
+            btn.disabled = !canAfford;
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (saveData.lonsdaleite < a.cost) return;
+              audio.unlock();
+              saveData.lonsdaleite -= a.cost;
+              saveData.ownedArmors.push(id);
+              saveData.equippedArmor = id;
+              storePreviewArmorId = id;
+              persistSaveData();
+              audio.playPurchase();
+              renderStoreUI();
+            });
+          }
+          card.appendChild(btn);
+          storeListEl.appendChild(card);
+        }
+      } else {
+        for (const id of WEAPON_ORDER) {
+          const w = WEAPONS[id];
+          const owned = saveData.ownedWeapons.includes(id);
+          const equipped = saveData.equippedWeapon === id;
+          const canAfford = saveData.lonsdaleite >= w.cost;
+          const card = document.createElement("div");
+          card.className = "store-card" + (equipped ? " equipped" : "");
+          card.innerHTML =
+            '<div class="store-card-info">' +
+              '<div class="store-card-name"><span class="store-swatch" style="background:' + w.color + ';box-shadow:0 0 6px ' + w.color + '"></span>' + w.name + '</div>' +
+              '<div class="store-card-perk">' + w.perk + '</div>' +
+            '</div>';
+          const btn = document.createElement("button");
+          btn.type = "button";
+          if (equipped) {
+            btn.className = "store-action-btn equipped";
+            btn.textContent = "EQUIPPED";
+          } else if (owned) {
+            btn.className = "store-action-btn";
+            btn.textContent = "EQUIP";
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              audio.unlock();
+              saveData.equippedWeapon = id;
+              persistSaveData();
+              audio.playPickup();
+              renderStoreUI();
+            });
+          } else {
+            btn.className = "store-action-btn buy" + (canAfford ? "" : " locked");
+            btn.textContent = "\u25C6 " + w.cost;
+            btn.disabled = !canAfford;
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              if (saveData.lonsdaleite < w.cost) return;
+              audio.unlock();
+              saveData.lonsdaleite -= w.cost;
+              saveData.ownedWeapons.push(id);
+              saveData.equippedWeapon = id;
+              persistSaveData();
+              audio.playPurchase();
+              renderStoreUI();
+            });
+          }
+          card.appendChild(btn);
+          storeListEl.appendChild(card);
+        }
+      }
+      renderStorePreview();
+    }
+
+    function openStore(tab = "armor") {
+      audio.unlock();
+      if (gameState === STATE.PLAYING) {
+        gameState = STATE.PAUSED;
+        btnPause.textContent = "RESUME";
+      }
+      storeTab = tab;
+      storePreviewArmorId = saveData.equippedArmor;
+      storeOpen = true;
+      storeOverlay.classList.add("open");
+      syncTouchShieldUI();
+      renderStoreUI();
+    }
+
+    function closeStore() {
+      storeOpen = false;
+      storePreviewArmorId = null;
+      storeOverlay.classList.remove("open");
+      // If paused mid-run, apply any newly equipped armor/weapon cleanly on resume!
+      if (gameState === STATE.PAUSED) {
+        const armor = getEquippedArmor();
+        player.maxHp = armor.maxHp;
+        player.hp = Math.min(player.hp, player.maxHp);
+        if (saveData.ownedWeapons.includes(saveData.equippedWeapon)) {
+          player.weaponId = saveData.equippedWeapon;
+          player.weaponAmmo = Infinity;
+        }
+      }
+      syncTouchShieldUI();
+    }
+
+    tabArmorBtn.addEventListener("click", (e) => { e.stopPropagation(); storeTab = "armor"; renderStoreUI(); });
+    tabWeaponsBtn.addEventListener("click", (e) => { e.stopPropagation(); storeTab = "weapons"; renderStoreUI(); });
+    btnStore.addEventListener("click", (e) => { e.stopPropagation(); if (storeOpen) closeStore(); else openStore("armor"); });
+    btnStoreClose.addEventListener("click", (e) => { e.stopPropagation(); closeStore(); });
+    storeOverlay.addEventListener("pointerdown", (e) => e.stopPropagation());
+
     function startNewRun(skipCutscene = false, startEndless = false) {
+      if (storeOpen) closeStore();
+      const armor = getEquippedArmor();
       player.x = 0;
       player.y = 0;
       player.vx = 0;
       player.vy = 0;
       player.aimX = CX;
       player.aimY = CY;
-      player.hp = player.maxHp;
+      player.maxHp = armor.maxHp;
+      player.hp = armor.maxHp;
       player.iFrames = 0;
       player.fireCd = 0;
       player.recoilR = 0;
-      player.weaponId = "pulse";
+      player.weaponId = saveData.equippedWeapon || "pulse";
       player.weaponAmmo = Infinity;
       player.barrelSpin = 0;
       player.shieldEnergy = 100;
@@ -1630,6 +2363,7 @@
         rocksSmashed = 0;
         shieldBlocks = 0;
         rareWeaponsFound = 0;
+        runLonsdaleite = 0;
         endlessMode = false;
       } else {
         endlessMode = true;
@@ -1657,6 +2391,7 @@
       waveStep = 0;
 
       obstacles = [];
+      lonsdaleiteCrystals = [];
       corpses = [];
       gibs = [];
       visorSplatters = [];
@@ -1679,7 +2414,7 @@
 
     function getCanvasCoords(e, applyTouchOffset = false) {
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return { x: CX, y: CY };
+      if (!rect.width || !rect.height) return { x: CX, y: CY, rawX: CX, rawY: CY };
       const rawX = ((e.clientX - rect.left) / rect.width) * W;
       const rawY = ((e.clientY - rect.top) / rect.height) * H;
       const offsetY = (applyTouchOffset && e.pointerType === "touch") ? -24 : 0;
@@ -1699,7 +2434,7 @@
       return pt;
     }
 
-    // Dedicated multi-touch Shield / Planet-Smash button
+    // Dedicated multi-touch Enlarged Shield / Planet-Smash button
     touchShieldBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       e.preventDefault();
@@ -1720,12 +2455,14 @@
     touchShieldBtn.addEventListener("pointercancel", releaseTouchShield);
 
     frameEl.addEventListener("pointermove", (e) => {
+      if (storeOpen) return;
       if (e.pointerId === input.shieldPointerId) return;
       if (input.steerPointerId !== null && e.pointerId !== input.steerPointerId) return;
       updateMouseFromEvent(e);
     });
 
     frameEl.addEventListener("pointerdown", (e) => {
+      if (storeOpen) return;
       if (e.target === touchShieldBtn || touchShieldBtn.contains(e.target)) return;
       audio.unlock();
       const pt = updateMouseFromEvent(e);
@@ -1733,13 +2470,25 @@
         input.rightDown = true;
         return;
       }
-      if (gameState === STATE.TITLE || gameState === STATE.GAMEOVER) {
-        startNewRun(false);
+      if (gameState === STATE.TITLE) {
+        // Tapping ARMORY STORE button on Title Menu opens Store!
+        if (pt.rawY >= 412 && pt.rawY <= 446) {
+          openStore("armor");
+        } else {
+          startNewRun(false);
+        }
+        return;
+      }
+      if (gameState === STATE.GAMEOVER) {
+        if (pt.rawY >= 384 && pt.rawY <= 418) {
+          openStore("armor");
+        } else {
+          startNewRun(false);
+        }
         return;
       }
       if (gameState === STATE.VICTORY) {
         if (victoryTime > 3.6) {
-          // Bottom button on Victory screen launches Endless Overdrive!
           if (pt.rawY >= 244 && pt.rawY <= 278) startNewRun(true, true);
           else startNewRun(false);
         }
@@ -1758,7 +2507,9 @@
         return;
       }
       if (gameState === STATE.PAUSED) {
-        if (pt.rawY >= 274 && pt.rawY <= 316) {
+        if (pt.rawY >= 320 && pt.rawY <= 356) {
+          openStore("armor");
+        } else if (pt.rawY >= 274 && pt.rawY <= 314) {
           startNewRun(true);
         } else {
           gameState = STATE.PLAYING;
@@ -1791,6 +2542,10 @@
     window.addEventListener("keydown", (e) => {
       audio.unlock();
       const code = e.code;
+      if (storeOpen) {
+        if (code === "Escape") closeStore();
+        return;
+      }
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code)) {
         e.preventDefault();
       }
@@ -1802,6 +2557,8 @@
 
       if (code === "KeyM") {
         audio.toggle();
+      } else if (code === "KeyB" && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
+        openStore("armor");
       } else if (code === "KeyP" || code === "Escape") {
         if (gameState === STATE.PLAYING) {
           gameState = STATE.PAUSED;
@@ -1847,6 +2604,7 @@
     });
 
     btnPause.addEventListener("click", () => {
+      if (storeOpen) { closeStore(); return; }
       if (gameState === STATE.PLAYING) {
         gameState = STATE.PAUSED;
         btnPause.textContent = "RESUME";
@@ -1859,10 +2617,43 @@
     });
 
     // =========================================================================
-    // 8. COMBAT, GORE DEATHS, RARE WEAPON DROPS & SPAWNING
+    // 8. COMBAT, 7 GORE DEATH ANIMATIONS, LONSDALEITE DROPS & SPAWNING
     // =========================================================================
     function addFloatText(text, sx, sy, color) {
       floatTexts.push({ text, x: sx, y: sy, color, life: 1.05, maxLife: 1.05 });
+    }
+
+    function awardLonsdaleite(baseAmount, sx = CX, sy = CY - 24, showLabel = true, applyMult = true) {
+      const mult = applyMult ? (getEquippedArmor().lsdMult || 1.0) : 1.0;
+      const amt = Math.max(1, Math.round(baseAmount * mult));
+      saveData.lonsdaleite += amt;
+      runLonsdaleite += amt;
+      persistSaveData();
+      audio.playCrystalCollect();
+      if (showLabel) addFloatText("+" + amt + " ^LSD", sx, sy, "#8cf8ff");
+      if (storeOpen) storeLsdVal.textContent = String(saveData.lonsdaleite);
+    }
+
+    function spawnLonsdaleiteDrop(wx, wy, wz, totalBaseAmt, crystalCount = 3) {
+      const mult = getEquippedArmor().lsdMult || 1.0;
+      const total = Math.max(1, Math.round(totalBaseAmt * mult));
+      const perCrystal = Math.max(1, Math.round(total / crystalCount));
+      let remaining = total;
+      for (let i = 0; i < crystalCount; i++) {
+        const val = (i === crystalCount - 1) ? Math.max(1, remaining) : Math.min(remaining, perCrystal);
+        remaining = Math.max(0, remaining - val);
+        const ang = (i / crystalCount) * Math.PI * 2 + Math.random() * 0.6;
+        const spd = 28 + Math.random() * 34;
+        lonsdaleiteCrystals.push({
+          x: wx + (Math.random() - 0.5) * 8,
+          y: wy + (Math.random() - 0.5) * 8,
+          z: Math.max(22, wz),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          value: val,
+          age: 0
+        });
+      }
     }
 
     function spawnExplosion(wx, wy, wz, colors, count = 18, spread = 52) {
@@ -1897,52 +2688,52 @@
       }
     }
 
-    function spawnBloodAndGutsGibs(wx, wy, wz, count = 6, power = 1.0) {
-      const gibKeys = ["guts", "ribs", "limb", "helmet", "guts", "ribs"];
-      const bloodCols = ["#7a0415", "#b80922", "#e8102e", "#ff2e4c", "#ff758f", "#f2ebd9"];
-      spawnExplosion(wx, wy, wz, bloodCols, Math.round(22 * power), 62 * power);
+    function spawnBloodAndGutsGibs(wx, wy, wz, count = 8, power = 1.0) {
+      const gibKeys = ["guts", "ribs", "limb", "heart", "spine", "skull", "helmet", "guts"];
+      const bloodCols = ["#610210", "#9e061c", "#e8102e", "#ff2e4c", "#ff758f", "#f2ebd9"];
+      spawnExplosion(wx, wy, wz, bloodCols, Math.round(28 * power), 68 * power);
 
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = (24 + Math.random() * 52) * power;
+        const spd = (24 + Math.random() * 56) * power;
         gibs.push({
           x: wx + (Math.random() - 0.5) * 8,
           y: wy + (Math.random() - 0.5) * 8,
           z: wz,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 14,
-          vz: (Math.random() - 0.3) * 35,
+          vz: (Math.random() - 0.3) * 38,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 14,
+          vrot: (Math.random() - 0.5) * 16,
           sprite: SPRITES.gibs[gibKeys[i % gibKeys.length]],
           bloodTrail: true,
           slimeTrail: false,
-          life: 1.1 + Math.random() * 0.65
+          life: 1.2 + Math.random() * 0.7
         });
       }
     }
 
-    function spawnAlienSlimeGibs(wx, wy, wz, count = 9, power = 1.15) {
+    function spawnAlienSlimeGibs(wx, wy, wz, count = 11, power = 1.15) {
       const keys = ["eyeball", "tentacle", "slimeSac", "eyeball", "tentacle"];
       const slimeCols = ["#2f5216", "#649e22", "#a8ff33", "#d8ff66", "#6e1c57", "#99266d"];
-      spawnExplosion(wx, wy, wz, slimeCols, Math.round(28 * power), 68 * power);
+      spawnExplosion(wx, wy, wz, slimeCols, Math.round(32 * power), 72 * power);
 
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = (22 + Math.random() * 54) * power;
+        const spd = (22 + Math.random() * 58) * power;
         gibs.push({
           x: wx + (Math.random() - 0.5) * 10,
           y: wy + (Math.random() - 0.5) * 10,
           z: wz,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 12,
-          vz: (Math.random() - 0.3) * 36,
+          vz: (Math.random() - 0.3) * 38,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 15,
+          vrot: (Math.random() - 0.5) * 16,
           sprite: SPRITES.alienGibs[keys[i % keys.length]],
           bloodTrail: false,
           slimeTrail: true,
-          life: 1.25 + Math.random() * 0.65
+          life: 1.3 + Math.random() * 0.7
         });
       }
     }
@@ -1952,9 +2743,8 @@
       const chance = enemy.kind === "enemy_alien" ? 0.28 : (enemy.kind === "enemy_heavy" ? 0.09 : 0.045);
       if (Math.random() > chance) return;
 
-      // Tiered rarity weights (Railgun is ultra-rare!)
       const wr = Math.random();
-      const wId = wr < 0.42 ? "flak" : (wr < 0.77 ? "vulcan" : "railgun");
+      const wId = wr < 0.30 ? "viper" : (wr < 0.58 ? "flak" : (wr < 0.82 ? "vulcan" : "railgun"));
       obstacles.push({
         kind: "weapon_drop",
         weaponId: wId,
@@ -1983,16 +2773,27 @@
         maybeDropRareEnemyWeapon(o);
       }
 
-      // GROSS ALIEN CREATURE DEATH: explodes into toxic acid bile, severed eyeballs & writhing tentacles!
+      // GROSS ALIEN CREATURE DEATHS (2 grotesque xeno-gore animations!)
       if (o.kind === "enemy_alien") {
         audio.playGoreSplat(true);
         audio.playAlienShriek();
-        spawnAlienSlimeGibs(o.x, o.y, Math.max(18, o.z), 11, cause === "shield_crush" ? 1.45 : 1.15);
-        if (o.z < 145 || cause === "shield_crush") {
-          addVisorBloodSplatter(cause === "shield_crush" ? 6 : 4, sx, true);
+        if (Math.random() < 0.5 && cause !== "shield_crush") {
+          // Acid-Boil Swell & Catastrophic Bile Burst
+          spawnExplosion(o.x, o.y, o.z, ["#a8ff33", "#6e1c57", "#d8ff66"], 22, 54);
+          corpses.push({
+            type: "alien_boil",
+            x: o.x, y: o.y, z: o.z,
+            vx: o.vx * 0.2, vy: o.vy * 0.2,
+            sprite: SPRITES.alien[1],
+            timer: 0.42, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 9
+          });
+        } else {
+          // Instant Tentacle/Eyeball Evisceration + Heavy Neon Slime Visor Splatter
+          spawnAlienSlimeGibs(o.x, o.y, Math.max(18, o.z), 14, cause === "shield_crush" ? 1.5 : 1.25);
+          addVisorBloodSplatter(cause === "shield_crush" ? 7 : 5, sx, true);
         }
-        triggerShake(6.5, 0.28);
-        if (cause === "shield_crush") hitstopTimer = 0.048;
+        triggerShake(7.0, 0.3);
+        if (cause === "shield_crush") hitstopTimer = 0.05;
         return;
       }
 
@@ -2001,56 +2802,140 @@
       if (cause === "shield_crush") {
         audio.playShieldSmash(false);
         audio.playGoreSplat(true);
-        spawnBloodAndGutsGibs(o.x, o.y, Math.max(18, o.z), 10, 1.45);
-        addVisorBloodSplatter(5, sx, false);
-        triggerShake(7, 0.25);
-        hitstopTimer = 0.045;
+        audio.playBoneCrack();
+        spawnBloodAndGutsGibs(o.x, o.y, Math.max(18, o.z), 13, 1.55);
+        addVisorBloodSplatter(6, sx, false);
+        triggerShake(7.5, 0.28);
+        hitstopTimer = 0.048;
         return;
       }
 
-      if (o.z < 115) addVisorBloodSplatter(o.z < 65 ? 3 : 2, sx, false);
+      if (o.z < 135) addVisorBloodSplatter(o.z < 75 ? 4 : 2, sx, false);
 
-      const deathRoll = (cause === "railgun" || player.overdriveTimer > 0) ? 2 : Math.floor(Math.random() * 3);
-      audio.playGoreSplat(deathRoll === 2);
+      // 7 DISTINCT HYPER-GORY HUMAN TROOPER DEATH ANIMATIONS!
+      // 0: Chest Rupture -> Delayed Gore Detonation
+      // 1: Decapitation -> Spinning Headless Arterial Fountain
+      // 2: Horizontal Bisection -> Upper & Lower Halves Trailing Stretched Guts
+      // 3: Disembowelment -> Shredded Torso Whipping a Long Rope of Intestines & Heart!
+      // 4: Flayed / Vaporized Skeleton -> Screaming Bloody Skeleton Rattles & Shatters!
+      // 5: 4-Way Dismemberment -> Limbs & Head Blast Off Leaving Spinning Bleeding Stump!
+      // 6: Cranial Head-Pop -> Massive Skull/Brain Mist & Heavy Visor Blood Splatter!
+      let deathRoll = Math.floor(Math.random() * 7);
+      if (cause === "railgun") deathRoll = Math.random() < 0.55 ? 4 : 2;
+      else if (player.overdriveTimer > 0 && Math.random() < 0.4) deathRoll = 5;
+
+      audio.playGoreSplat(deathRoll >= 2);
+      if (deathRoll >= 4) audio.playBoneCrack();
 
       if (deathRoll === 0) {
-        spawnExplosion(o.x, o.y, o.z, ["#e8102c", "#ff2e4c", "#ff7a94"], 16, 44);
+        // 1. CHEST RUPTURE
+        spawnExplosion(o.x, o.y, o.z, ["#e8102c", "#ff2e4c", "#ff7a94"], 20, 48);
         corpses.push({
           type: "rupture",
           x: o.x, y: o.y, z: o.z,
           vx: o.vx * 0.3, vy: o.vy * 0.3,
           sprite: SPRITES[prefix + "Rupture"],
-          timer: 0.32, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 4
+          timer: 0.34, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 4
         });
       } else if (deathRoll === 1) {
+        // 2. DECAPITATION
         gibs.push({
           x: o.x, y: o.y - 8, z: o.z,
-          vx: (Math.random() - 0.5) * 42,
-          vy: -65 - Math.random() * 35,
-          vz: 15, rot: 0,
-          vrot: (Math.random() < 0.5 ? -1 : 1) * 16,
-          sprite: SPRITES.gibs.helmet,
-          bloodTrail: true, slimeTrail: false, life: 1.4
+          vx: (Math.random() - 0.5) * 44, vy: -68 - Math.random() * 36, vz: 15, rot: 0,
+          vrot: (Math.random() < 0.5 ? -1 : 1) * 18,
+          sprite: SPRITES.gibs.helmet, bloodTrail: true, slimeTrail: false, life: 1.45
         });
-        spawnExplosion(o.x, o.y - 7, o.z, ["#e8102c", "#ff2e4c", "#8a0619"], 14, 38);
+        spawnExplosion(o.x, o.y - 7, o.z, ["#e8102c", "#ff2e4c", "#8a0619"], 18, 42);
         corpses.push({
           type: "decap",
           x: o.x, y: o.y, z: o.z,
           vx: o.vx * 0.4 + (Math.random() - 0.5) * 20, vy: 12,
           sprite: SPRITES[prefix + "Decap"],
-          timer: 0.65, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 7.5
+          timer: 0.72, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 8.5
         });
-      } else {
-        spawnBloodAndGutsGibs(o.x, o.y, o.z, 5, 0.95);
+      } else if (deathRoll === 2) {
+        // 3. BISECTION WITH STRETCHED INTESTINES
+        spawnBloodAndGutsGibs(o.x, o.y, o.z, 6, 1.0);
         corpses.push({
           type: "bisect",
           x: o.x, y: o.y, z: o.z,
           x2: o.x, y2: o.y + 6,
-          vx1: -34 - Math.random() * 20, vy1: -28 - Math.random() * 18,
-          vx2: 34 + Math.random() * 20, vy2: 26 + Math.random() * 16,
+          vx1: -36 - Math.random() * 20, vy1: -28 - Math.random() * 18,
+          vx2: 36 + Math.random() * 20, vy2: 28 + Math.random() * 16,
           sprite1: SPRITES[prefix + "Upper"],
           sprite2: SPRITES[prefix + "Lower"],
-          timer: 0.78, rot1: 0, rot2: 0
+          timer: 0.85, rot1: 0, rot2: 0
+        });
+      } else if (deathRoll === 3) {
+        // 4. DISEMBOWELMENT (Trailing whipping bloody gut-chain + flying heart!)
+        spawnExplosion(o.x, o.y + 5, o.z, ["#9e061c", "#ff2e4c", "#ff7a94"], 24, 52);
+        gibs.push({
+          x: o.x, y: o.y + 4, z: o.z,
+          vx: (Math.random() - 0.5) * 48, vy: 34 + Math.random() * 25, vz: 18, rot: 0, vrot: 14,
+          sprite: SPRITES.gibs.heart, bloodTrail: true, slimeTrail: false, life: 1.5
+        });
+        corpses.push({
+          type: "disembowel",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.35 + (Math.random() - 0.5) * 24, vy: -18 - Math.random() * 16,
+          sprite: SPRITES[prefix + "Disembowel"],
+          timer: 0.92, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 6.5,
+          gutPhase: Math.random() * 6
+        });
+      } else if (deathRoll === 4) {
+        // 5. FLAYED / VAPORIZED SCREAMING BLOODY SKELETON -> BONE SHATTER!
+        spawnBloodAndGutsGibs(o.x, o.y, o.z, 7, 1.15);
+        corpses.push({
+          type: "skeleton",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.25, vy: o.vy * 0.25 - 8,
+          sprite: SPRITES.skeleton,
+          timer: 0.56, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 5
+        });
+      } else if (deathRoll === 5) {
+        // 6. 4-WAY DISMEMBERMENT (Arms, legs & head sheared off leaving spinning bleeding stump!)
+        const dirs = [[-1,-0.8],[1,-0.8],[-0.9,0.9],[0.9,0.9]];
+        for (const [dx, dy] of dirs) {
+          gibs.push({
+            x: o.x + dx * 6, y: o.y + dy * 6, z: o.z,
+            vx: dx * (46 + Math.random() * 28), vy: dy * (46 + Math.random() * 28),
+            vz: 14, rot: Math.random() * 6, vrot: (Math.random() < 0.5 ? -1 : 1) * 20,
+            sprite: SPRITES.gibs.limb, bloodTrail: true, slimeTrail: false, life: 1.45
+          });
+        }
+        gibs.push({
+          x: o.x, y: o.y - 8, z: o.z,
+          vx: (Math.random() - 0.5) * 30, vy: -76, vz: 18, rot: 0, vrot: 18,
+          sprite: SPRITES.gibs.skull, bloodTrail: true, slimeTrail: false, life: 1.5
+        });
+        spawnExplosion(o.x, o.y, o.z, ["#7a0415", "#e8102c", "#ff2e4c", "#ff8da3"], 26, 62);
+        corpses.push({
+          type: "stump",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.3, vy: o.vy * 0.3,
+          sprite: SPRITES[prefix + "Stump"],
+          timer: 0.85, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 15
+        });
+      } else {
+        // 7. CRANIAL HEAD-POP & VISOR BLOOD MIST!
+        spawnExplosion(o.x, o.y - 8, o.z, ["#7a0415", "#e8102c", "#ff2e4c", "#ff8da3", "#f5efdc"], 32, 74);
+        addVisorBloodSplatter(4, sx, false);
+        gibs.push({
+          x: o.x, y: o.y - 8, z: o.z,
+          vx: (Math.random() - 0.5) * 58, vy: -48 - Math.random() * 28, vz: -22, rot: 0, vrot: 22,
+          sprite: SPRITES.gibs.skull, bloodTrail: true, slimeTrail: false, life: 1.3
+        });
+        gibs.push({
+          x: o.x, y: o.y - 6, z: o.z,
+          vx: (Math.random() - 0.5) * 50, vy: -20, vz: 12, rot: 0, vrot: -16,
+          sprite: SPRITES.gibs.spine, bloodTrail: true, slimeTrail: false, life: 1.35
+        });
+        corpses.push({
+          type: "decap",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.35 + (Math.random() - 0.5) * 28, vy: 22,
+          sprite: SPRITES[prefix + "Decap"],
+          timer: 0.68, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 12
         });
       }
     }
@@ -2228,15 +3113,17 @@
       const tip = player.weaponId === "railgun" ? { x: -42, y: -27 } :
                   player.weaponId === "flak"    ? { x: -24, y: -17 } :
                   player.weaponId === "vulcan"  ? { x: -34, y: -20 } :
+                  player.weaponId === "viper"   ? { x: -30, y: -22 } :
                                                   { x: -33, y: -24 };
       return { x: gx + tip.x * scale, y: gy + tip.y * scale, gx, gy, tipX: tip.x, tipY: tip.y, scale };
     }
 
     function firePlayerWeapon() {
       const w = WEAPONS[player.weaponId];
+      const armor = getEquippedArmor();
       const overdrive = player.overdriveTimer > 0;
       const slowWhileShield = player.shieldUp ? 1.38 : 1.0;
-      player.fireCd = w.cd * (overdrive ? 0.65 : 1.0) * slowWhileShield;
+      player.fireCd = w.cd * (armor.fireMult || 1.0) * (overdrive ? 0.65 : 1.0) * slowWhileShield;
 
       // Capture exact muzzle tip screen position BEFORE recoil kick so projectiles leave directly from barrel!
       const muzzle = getGunMuzzleScreenPos();
@@ -2248,7 +3135,7 @@
         x: muzzle.gx + 22 * muzzle.scale, y: muzzle.gy + 6 * muzzle.scale,
         vx: 48 + Math.random() * 34,
         vy: -72 - Math.random() * 42,
-        col: w.id === "railgun" ? "#ffe84d" : (w.id === "flak" ? "#ff4538" : "#d9b452"),
+        col: w.id === "railgun" ? "#ffe84d" : (w.id === "flak" ? "#ff4538" : (w.id === "viper" ? "#ff70b8" : "#d9b452")),
         life: 0.55
       });
 
@@ -2282,7 +3169,9 @@
               bumpCombo(o.points + 100, osx, osy, o.isAlien ? "XENO PIERCE!" : "RAIL PIERCE!", "#ffe84d");
             } else {
               rocksSmashed++;
+              const isPlanet = (o.kind === "planet_chunk");
               spawnExplosion(o.x, o.y, o.z, ["#ffffff", "#ffe84d", biome.crustTop, biome.vein], 30, 75);
+              spawnLonsdaleiteDrop(o.x, o.y, o.z, isPlanet ? 14 : 5, isPlanet ? 4 : 2);
               audio.playExplode(true);
               bumpCombo(o.points + 120, osx, osy, "RAIL SHATTER!", "#ffe84d");
             }
@@ -2316,6 +3205,19 @@
           dmg: 1,
           col: "#3bff9c"
         });
+      } else if (w.id === "viper") {
+        // K-77 Twin Viper: fires 2 blazing parallel bolts out of its twin barrels!
+        const travelTime = (targetZ - startZ) / 470;
+        for (const off of [-2.4, 2.4]) {
+          playerBolts.push({
+            x: startX + off, y: startY, z: startZ, startZ,
+            vx: (aimWorldX + off * 1.6 - (startX + off)) / travelTime,
+            vy: (aimWorldY - startY) / travelTime,
+            vz: 470,
+            dmg: 1,
+            col: overdrive ? "#ffe84d" : "#ff4794"
+          });
+        }
       } else {
         const travelTime = (targetZ - startZ) / 440;
         const offsets = overdrive ? [-1.5, 1.5] : [0];
@@ -2331,12 +3233,13 @@
         }
       }
 
-      if (player.weaponId !== "pulse") {
+      if (player.weaponAmmo !== Infinity) {
         player.weaponAmmo -= 1;
         if (player.weaponAmmo <= 0) {
-          player.weaponId = "pulse";
+          player.weaponId = saveData.equippedWeapon || "pulse";
           player.weaponAmmo = Infinity;
-          addFloatText("PULSE CARBINE", CX, CY + 42, "#42f8ff");
+          const baseW = WEAPONS[player.weaponId] || WEAPONS.pulse;
+          addFloatText(baseW.name, CX, CY + 42, baseW.color);
         }
       }
     }
@@ -2441,6 +3344,7 @@
         shieldBlocks++;
         rocksSmashed += 8;
         score += 1000;
+        awardLonsdaleite(50, CX, 108, true);
         if (score > highScore) {
           highScore = score;
           try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
@@ -2450,7 +3354,8 @@
         triggerFlash("#42fff0", 0.36);
         hitstopTimer = 0.085;
       } else {
-        // Missed Shift/Shield window: brutal unshielded crust crash (-1 armor)
+        // Missed Shift/Shield window: brutal unshielded crust crash (-1 armor, smaller crystal salvage)
+        awardLonsdaleite(18, CX, 108, true);
         damagePlayer();
         audio.playExplode(true);
         triggerShake(13, 0.85);
@@ -2459,6 +3364,10 @@
 
     function update(dt) {
       elapsed += dt;
+      if (storeOpen) {
+        renderStorePreview();
+        return;
+      }
       if (hitstopTimer > 0) {
         hitstopTimer = Math.max(0, hitstopTimer - dt);
         return;
@@ -2634,18 +3543,19 @@
       if (player.shieldBreakLock > 0) player.shieldBreakLock = Math.max(0, player.shieldBreakLock - dt);
       if (player.shieldImpact > 0) player.shieldImpact = Math.max(0, player.shieldImpact - dt * 4.5);
 
+      const armorPerk = getEquippedArmor();
       const wantShield = (input.rightDown || input.touchShieldDown || input.keys["ShiftLeft"] || input.keys["ShiftRight"]) && player.shieldBreakLock <= 0;
       const wasUp = player.shieldUp;
       if (wantShield && player.shieldEnergy > 3) {
         player.shieldUp = true;
-        player.shieldEnergy = Math.max(0, player.shieldEnergy - 17 * dt);
+        player.shieldEnergy = Math.max(0, player.shieldEnergy - 17 * (armorPerk.shieldDrainMult || 1.0) * dt);
         if (!wasUp) {
           audio.playShieldRaise();
           syncTouchShieldUI();
         }
       } else {
         player.shieldUp = false;
-        player.shieldEnergy = Math.min(100, player.shieldEnergy + 27 * dt);
+        player.shieldEnergy = Math.min(100, player.shieldEnergy + 27 * (armorPerk.shieldRegenMult || 1.0) * dt);
         if (wasUp) syncTouchShieldUI();
       }
       player.shieldDeploy += ((player.shieldUp ? 1 : 0) - player.shieldDeploy) * Math.min(1, dt * 18);
@@ -2793,6 +3703,7 @@
                       ? ["#ffffff", biome.vein, biome.crustTop, biome.crustMid]
                       : ["#ffffff", "#ffe84d", "#ff7c29", "#c95b38"];
                     spawnExplosion(o.x, o.y, o.z, expCols, isBig ? 28 : 16, isBig ? 68 : 48);
+                    spawnLonsdaleiteDrop(o.x, o.y, o.z, isBig ? 12 : 5, isBig ? 4 : 2);
                     audio.playExplode(isBig);
                     if (isBig) triggerShake(3.6, 0.18);
                     bumpCombo(o.points, sx, sy, "+" + (o.points * combo));
@@ -2872,7 +3783,8 @@
               if (o.kind === "weapon_drop") {
                 const wDef = WEAPONS[o.weaponId];
                 player.weaponId = o.weaponId;
-                player.weaponAmmo = wDef.ammoMax;
+                const ownsWeapon = saveData.ownedWeapons.includes(o.weaponId);
+                player.weaponAmmo = ownsWeapon ? Infinity : wDef.ammoMax;
                 rareWeaponsFound++;
                 audio.playRareWeaponPickup();
                 addFloatText("RARE DROP: " + wDef.name + "!", CX, CY - 34, wDef.color);
@@ -2901,7 +3813,8 @@
             if (hitNow && shieldActive) {
               player.shieldImpact = 1.0;
               shieldBlocks++;
-              const cost = o.kind === "planet_chunk" ? 24 : (o.isEnemy ? 10 : 14);
+              const baseCost = o.kind === "planet_chunk" ? 24 : (o.isEnemy ? 10 : 14);
+              const cost = Math.round(baseCost * (armorPerk.shieldDrainMult || 1.0));
               player.shieldEnergy = Math.max(0, player.shieldEnergy - cost);
               if (player.shieldEnergy <= 0) {
                 player.shieldBreakLock = 1.1;
@@ -2919,11 +3832,12 @@
                   ? ["#ffffff", "#42f8ff", biome.vein, biome.crustTop, biome.crustMid]
                   : ["#ffffff", "#42f8ff", "#ffe84d", "#ff7c29"];
                 spawnExplosion(o.x, o.y, Math.max(22, o.z), cols, isPlanet ? 42 : 26, isPlanet ? 92 : 68);
+                spawnLonsdaleiteDrop(o.x, o.y, Math.max(24, o.z), isPlanet ? 18 : 9, isPlanet ? 5 : 3);
                 audio.playShieldSmash(isPlanet);
                 triggerShake(isPlanet ? 8.5 : 5.5, isPlanet ? 0.3 : 0.2);
                 triggerFlash("#42f8ff", 0.16);
                 hitstopTimer = isPlanet ? 0.052 : 0.032;
-                bumpCombo(isPlanet ? 480 : 240, CX, CY - 28, isPlanet ? "PLANET SMASH!" : "ASTEROID SMASH!", "#ffe84d");
+                bumpCombo(isPlanet ? 480 : 240, CX, CY - 28, isPlanet ? "PLANET SMASH!" : "METEOR SMASH!", "#ffe84d");
               }
               obstacles.splice(i, 1);
               continue;
@@ -3037,6 +3951,131 @@
             corpses.splice(i, 1);
             continue;
           }
+        } else if (c.type === "disembowel") {
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          c.gutPhase = (c.gutPhase || 0) + dt * 18;
+          if (Math.random() < dt * 65) {
+            particles.push({
+              x: c.x + (Math.random() - 0.5) * 10, y: c.y + 8 + (Math.random() - 0.5) * 10, z: c.z,
+              vx: (Math.random() - 0.5) * 58, vy: 22 + Math.random() * 44, vz: 10,
+              color: Math.random() < 0.5 ? "#ff7a94" : (Math.random() < 0.5 ? "#e6122e" : "#800516"),
+              size: 2, life: 0.42, maxLife: 0.42
+            });
+          }
+          if (c.timer <= 0 || c.z <= 5) {
+            spawnBloodAndGutsGibs(c.x, c.y, Math.max(14, c.z), 5, 0.9);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "skeleton") {
+          // Screaming bloody skeleton rattles violently, then shatters into skull/ribs/spine!
+          c.x += c.vx * dt + (Math.random() - 0.5) * 24 * dt;
+          c.y += c.vy * dt + (Math.random() - 0.5) * 24 * dt;
+          c.rot += c.vrot * dt;
+          if (Math.random() < dt * 55) {
+            particles.push({
+              x: c.x + (Math.random() - 0.5) * 10, y: c.y + (Math.random() - 0.5) * 12, z: c.z,
+              vx: (Math.random() - 0.5) * 65, vy: (Math.random() - 0.5) * 65, vz: 16,
+              color: Math.random() < 0.55 ? "#e8102c" : "#f2ebd9", size: 2, life: 0.34, maxLife: 0.34
+            });
+          }
+          if (c.timer <= 0 && !c.burstDone) {
+            c.burstDone = true;
+            audio.playBoneCrack();
+            audio.playGoreSplat(true);
+            const boneKeys = ["skull", "ribs", "spine", "ribs", "limb"];
+            for (let b = 0; b < boneKeys.length; b++) {
+              const ang = (b / boneKeys.length) * Math.PI * 2 + Math.random() * 0.4;
+              const spd = 34 + Math.random() * 44;
+              gibs.push({
+                x: c.x, y: c.y, z: Math.max(12, c.z),
+                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, vz: 14,
+                rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 22,
+                sprite: SPRITES.gibs[boneKeys[b]], bloodTrail: true, slimeTrail: false, life: 1.35
+              });
+            }
+            spawnExplosion(c.x, c.y, Math.max(12, c.z), ["#f2ebd9", "#e8102c", "#8a0619"], 22, 62);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "stump") {
+          // 4-way dismembered spinning torso spraying blood from all 5 severed sockets!
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          if (Math.random() < dt * 80) {
+            const ang = c.rot + Math.floor(Math.random() * 4) * (Math.PI * 0.5);
+            particles.push({
+              x: c.x + Math.cos(ang) * 5, y: c.y + Math.sin(ang) * 5, z: c.z,
+              vx: Math.cos(ang) * 72, vy: Math.sin(ang) * 72, vz: 14,
+              color: Math.random() < 0.7 ? "#ff1f3d" : "#800516", size: 2, life: 0.44, maxLife: 0.44
+            });
+          }
+          if (c.timer <= 0 || c.z <= 5) {
+            spawnBloodAndGutsGibs(c.x, c.y, Math.max(14, c.z), 5, 0.85);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "alien_boil") {
+          // Gross alien swells up bubbling neon acid before detonating in slime & eyeballs!
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          if (Math.random() < dt * 60) {
+            particles.push({
+              x: c.x + (Math.random() - 0.5) * 12, y: c.y + (Math.random() - 0.5) * 12, z: c.z,
+              vx: (Math.random() - 0.5) * 72, vy: (Math.random() - 0.5) * 72, vz: 16,
+              color: Math.random() < 0.65 ? "#a8ff33" : "#99266d", size: 3, life: 0.36, maxLife: 0.36
+            });
+          }
+          if (c.timer <= 0 && !c.burstDone) {
+            c.burstDone = true;
+            audio.playGoreSplat(true);
+            spawnAlienSlimeGibs(c.x, c.y, Math.max(14, c.z), 14, 1.45);
+            const scA = FOCAL / Math.max(c.z, 8);
+            addVisorBloodSplatter(6, CX + (c.x - player.x) * scA, true);
+            corpses.splice(i, 1);
+            continue;
+          }
+        }
+      }
+
+      // Lonsdaleite hexagonal diamond crystals magnetically homing into Valkyrie-07!
+      for (let i = lonsdaleiteCrystals.length - 1; i >= 0; i--) {
+        const lc = lonsdaleiteCrystals[i];
+        lc.age += dt;
+        if (lc.age < 0.22) {
+          lc.x += lc.vx * dt;
+          lc.y += lc.vy * dt;
+          lc.z -= previewSpeed * 0.45 * dt;
+        } else {
+          const pull = Math.min(1, dt * (8.5 + lc.age * 9.0));
+          lc.x += (player.x - lc.x) * pull;
+          lc.y += (player.y - lc.y) * pull;
+          lc.z -= previewSpeed * 1.25 * dt;
+        }
+        if (Math.random() < dt * 24) {
+          particles.push({
+            x: lc.x, y: lc.y, z: lc.z,
+            vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 18, vz: 10,
+            color: Math.random() < 0.5 ? "#5efaff" : "#d978ff", size: 2, life: 0.24, maxLife: 0.24
+          });
+        }
+        const distXY = Math.hypot(lc.x - player.x, lc.y - player.y);
+        if (lc.z <= HIT_Z + 14 || (lc.age >= 0.22 && distXY < 20 && lc.z < 95)) {
+          const scC = FOCAL / Math.max(lc.z, 10);
+          const sxC = Math.max(38, Math.min(W - 38, CX + (lc.x - player.x) * scC));
+          const syC = Math.max(54, Math.min(H - 64, CY + (lc.y - player.y) * scC));
+          awardLonsdaleite(lc.value, sxC, syC, true, false);
+          spawnExplosion(lc.x, lc.y, Math.max(18, lc.z), ["#ffffff", "#5efaff", "#d978ff"], 10, 44);
+          lonsdaleiteCrystals.splice(i, 1);
+          continue;
+        }
+        if (lc.z <= 2) {
+          awardLonsdaleite(lc.value, CX, CY + 24, true, false);
+          lonsdaleiteCrystals.splice(i, 1);
         }
       }
 
@@ -3081,290 +4120,331 @@
     }
 
     // =========================================================================
-    // 10. SLEEK SCULPTED HERO CHARACTER RENDERER (ARMORED FEMALE VALKYRIE)
-    //     High-craft anatomical sci-fi armor + tasteful exposed skin accents
+    // 10. FEMININE SCULPTED HERO RENDERER (VALKYRIE-07 + STORE ARMOR SETS)
+    //     Supports both main canvas and Store live preview canvas via targetCtx
     // =========================================================================
     function drawHeroValkyrie(cx, cy, scale, opts = {}) {
-      // opts: { visorClose: 0..1, wind: t, pose: "stand"|"dive"|"crouch"|"tumble", damaged: bool, showShield: bool }
+      // opts: { visorClose: 0..1, wind: t, pose: "stand"|"dive"|"crouch"|"tumble", damaged: bool, showShield: bool, armorId, targetCtx }
+      const g = opts.targetCtx || ctx;
       const visorClose = opts.visorClose ?? 0;
       const wind = opts.wind ?? elapsed;
       const pose = opts.pose || "stand";
       const damaged = !!opts.damaged;
       const showShield = opts.showShield !== false;
+      const armor = ARMORS[opts.armorId || saveData.equippedArmor] || ARMORS.valkyrie;
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
+      g.save();
+      g.translate(cx, cy);
+      g.scale(scale, scale);
 
-      const skinBase = "#eab497";
-      const skinHi   = "#ffd2b8";
-      const skinSh   = "#be8065";
-      const armorDk  = "#1a202e";
-      const armorMid = "#313b52";
-      const armorLt  = "#cfd9e8";
-      const armorHi  = "#f2f7ff";
-      const cyanGlow = damaged ? "#ff3850" : "#3cf2ff";
+      const skinBase = "#f0ba9e";
+      const skinHi   = "#ffdac4";
+      const skinSh   = "#c4846a";
+      const armorDk  = armor.dk;
+      const armorMid = armor.mid;
+      const armorLt  = armor.lt;
+      const armorHi  = armor.hi;
+      const armorTrim = armor.trim;
+      const cyanGlow = damaged ? "#ff3850" : armor.glow;
 
       if (pose === "dive" || pose === "tumble") {
         // --- DYNAMIC HEADFIRST DIVE / TUMBLING AERIAL SILHOUETTE ---
-        const wave = Math.sin(wind * 14) * 4;
+        const wave = Math.sin(wind * 14) * 5;
         if (pose === "dive") {
-          // Twin streamlined cyan-white thruster plumes trailing upward
-          const tl = 46 + Math.sin(wind * 25) * 6;
-          fillPoly([[-11, -34], [-7, -34 - tl], [-5, -34]], "#3bf7ff");
-          fillPoly([[5, -34], [7, -34 - tl], [11, -34]], "#3bf7ff");
-          fillPoly([[-9, -34], [-7, -34 - tl * 0.7], [-6, -34]], "#ffffff");
-          fillPoly([[6, -34], [7, -34 - tl * 0.7], [9, -34]], "#ffffff");
+          const tl = 48 + Math.sin(wind * 25) * 6;
+          fillPoly([[-11, -34], [-7, -34 - tl], [-5, -34]], cyanGlow, g);
+          fillPoly([[5, -34], [7, -34 - tl], [11, -34]], cyanGlow, g);
+          fillPoly([[-9, -34], [-7, -34 - tl * 0.7], [-6, -34]], "#ffffff", g);
+          fillPoly([[6, -34], [7, -34 - tl * 0.7], [9, -34]], "#ffffff", g);
         } else {
-          // Damaged sparks & dark smoke trail
-          fillPoly([[-10, -24], [-18, -48], [-4, -36]], "#ff5226");
-          fillPoly([[4, -22], [16, -42], [2, -32]], "#ffe84d");
+          fillPoly([[-10, -24], [-18, -48], [-4, -36]], "#ff5226", g);
+          fillPoly([[4, -22], [16, -42], [2, -32]], "#ffe84d", g);
         }
 
-        // Sleek dark windswept hair strands
-        fillPoly([[-5, -4], [-12 + wave, -28], [-2, -24], [6 + wave * 0.6, -27], [5, -4]], "#182136");
-        fillPoly([[-3, -6], [-8 + wave, -22], [2, -18]], "#344a75");
+        // Long streaming feminine hair billowing upward during orbital plunge
+        fillPoly([[-7, -2], [-17 + wave, -36], [-6 + wave * 0.5, -30], [2 + wave * 0.8, -38], [13 + wave * 0.6, -31], [7, -2]], armor.hairDk, g);
+        fillPoly([[-4, -5], [-12 + wave, -28], [-2, -22], [8 + wave * 0.5, -27], [3, -6]], armor.hairHi, g);
 
-        // Legs: Armored thruster greaves + exposed athletic upper thighs!
-        fillPoly([[-12, -38], [-5, -38], [-4, -20], [-13, -20]], armorMid);
-        fillPoly([[5, -38], [12, -38], [13, -20], [4, -20]], armorMid);
-        fillPoly([[-10, -35], [-6, -35], [-6, -22], [-11, -22]], armorLt);
-        fillPoly([[6, -35], [10, -35], [11, -22], [6, -22]], armorLt);
-        // Exposed upper thigh skin cutouts
-        fillPoly([[-12, -20], [-4, -20], [-3, -10], [-11, -10]], skinBase);
-        fillPoly([[4, -20], [12, -20], [11, -10], [3, -10]], skinBase);
-        fillPoly([[-10, -19], [-6, -19], [-6, -11], [-9, -11]], skinHi);
-        fillPoly([[6, -19], [10, -19], [9, -11], [6, -11]], skinHi);
+        // Sleek armored thruster boots + shapely exposed upper thighs
+        fillPoly([[-11, -38], [-5, -38], [-4, -20], [-13, -20]], armorMid, g);
+        fillPoly([[5, -38], [11, -38], [13, -20], [4, -20]], armorMid, g);
+        fillPoly([[-9, -35], [-6, -35], [-6, -22], [-11, -22]], armorLt, g);
+        fillPoly([[6, -35], [9, -35], [11, -22], [6, -22]], armorLt, g);
+        fillPoly([[-13, -20], [-4, -20], [-3, -10], [-12, -10]], skinBase, g);
+        fillPoly([[4, -20], [13, -20], [12, -10], [3, -10]], skinBase, g);
+        fillPoly([[-10, -19], [-6, -19], [-6, -11], [-9, -11]], skinHi, g);
+        fillPoly([[6, -19], [10, -19], [9, -11], [6, -11]], skinHi, g);
 
-        // Armored hip belt + exposed midriff taper
-        fillPoly([[-13, -11], [13, -11], [10, -5], [-10, -5]], armorDk);
-        fillPoly([[-8, -5], [8, -5], [9, 2], [-9, 2]], skinBase);
-        fillPoly([[-6, -4], [4, -4], [5, 1], [-5, 1]], skinHi);
-        // Cybernetic dark spine/waist harness straps
-        ctx.fillStyle = armorDk;
-        ctx.fillRect(-2, -6, 4, 8);
+        // Curvy armored hip belt + slender hourglass exposed midriff
+        fillPoly([[-14, -11], [14, -11], [10, -5], [-10, -5]], armorDk, g);
+        fillPoly([[-7, -5], [7, -5], [9, 2], [-9, 2]], skinBase, g);
+        fillPoly([[-5, -4], [4, -4], [5, 1], [-5, 1]], skinHi, g);
+        g.fillStyle = armorDk;
+        g.fillRect(-1.5, -6, 3, 8);
 
-        // Heavy contoured ceramic chestplate & angular shoulder pauldrons
-        fillPoly([[-17, 2], [17, 2], [14, 15], [-14, 15]], armorMid);
-        fillPoly([[-14, 3], [-2, 3], [-2, 13], [-12, 12]], armorLt);
-        fillPoly([[2, 3], [14, 3], [12, 12], [2, 13]], armorLt);
-        // Upper-chest collarbone skin notch
-        fillPoly([[-6, 12], [6, 12], [4, 16], [-4, 16]], skinBase);
-        // Angular pauldrons
-        fillPoly([[-23, 4], [-14, 2], [-13, 14], [-22, 16]], armorLt);
-        fillPoly([[14, 2], [23, 4], [22, 16], [13, 14]], armorLt);
-        ctx.fillStyle = cyanGlow;
-        ctx.fillRect(-21, 9, 5, 2);
-        ctx.fillRect(16, 9, 5, 2);
+        // Contoured feminine ceramic chestplate & swept pauldrons
+        fillPoly([[-16, 2], [16, 2], [13, 15], [-13, 15]], armorMid, g);
+        fillPoly([[-14, 3], [-2, 3], [-2, 13], [-11, 12]], armorLt, g);
+        fillPoly([[2, 3], [14, 3], [11, 12], [2, 13]], armorLt, g);
+        fillPoly([[-6, 12], [6, 12], [4, 16], [-4, 16]], skinBase, g);
+        fillPoly([[-22, 4], [-13, 2], [-12, 13], [-20, 15]], armorLt, g);
+        fillPoly([[13, 2], [22, 4], [20, 15], [12, 13]], armorLt, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-20, 8, 5, 2);
+        g.fillRect(15, 8, 5, 2);
 
-        // Left arm ballistic shield locked angled during dive
         if (showShield) {
-          fillPoly([[-34, 4], [-21, 1], [-19, 27], [-31, 30]], armorDk);
-          fillPoly([[-32, 6], [-22, 4], [-21, 24], [-30, 27]], armorMid);
-          ctx.fillStyle = cyanGlow;
-          ctx.fillRect(-29, 10, 6, 11);
+          fillPoly([[-34, 4], [-21, 1], [-19, 27], [-31, 30]], armorDk, g);
+          fillPoly([[-32, 6], [-22, 4], [-21, 24], [-30, 27]], armorMid, g);
+          g.fillStyle = cyanGlow;
+          g.fillRect(-29, 10, 6, 11);
         }
-        // Right arm & futuristic rifle angled down
-        fillPoly([[16, 12], [23, 12], [25, 28], [18, 28]], armorMid);
-        fillPoly([[19, 24], [24, 24], [25, 42], [20, 42]], armorDk);
-        ctx.fillStyle = cyanGlow;
-        ctx.fillRect(21, 27, 2, 10);
+        fillPoly([[15, 12], [21, 12], [23, 28], [17, 28]], armorMid, g);
+        fillPoly([[18, 24], [23, 24], [24, 42], [19, 42]], armorDk, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(20, 27, 2, 10);
 
-        // Contoured helmet plunging forward
-        fillPoly([[-7, 15], [7, 15], [8, 24], [0, 29], [-8, 24]], armorLt);
-        fillPoly([[-6, 20], [6, 20], [5, 25], [0, 27], [-5, 25]], "#0d1830");
-        fillPoly([[-5, 21], [5, 21], [4, 23], [-4, 23]], cyanGlow);
+        fillPoly([[-7, 15], [7, 15], [7, 24], [0, 29], [-7, 24]], armorLt, g);
+        fillPoly([[-5.5, 20], [5.5, 20], [4.5, 25], [0, 27], [-4.5, 25]], "#0d1830", g);
+        fillPoly([[-4.5, 21], [4.5, 21], [3.5, 23], [-3.5, 23]], cyanGlow, g);
 
-        ctx.restore();
+        g.restore();
         return;
       }
 
-      // --- HEROIC STANDING / LANDING THREE-POINT POSE (DETAILED ANATOMICAL 16-BIT ART) ---
+      // --- FEMININE HEROIC STANDING / LANDING POSE ---
       const crouchY = pose === "crouch" ? 26 : 0;
-      const sway = Math.sin(wind * 3.8) * 1.2;
-      const hairWave = Math.sin(wind * 9.5) * 6;
+      const sway = Math.sin(wind * 3.8) * 1.1;
+      const hairWave = Math.sin(wind * 8.5) * 7;
+      const hairWave2 = Math.cos(wind * 6.5) * 5;
 
-      // Flowing asymmetric dark metallic-indigo tactical hair behind shoulders
+      // Lush long flowing layered hair cascading behind shoulders & waist!
       fillPoly([
-        [-18, -72 + crouchY], [18, -72 + crouchY],
-        [34 + hairWave * 0.5, -52 + crouchY], [44 + hairWave, -30 + crouchY],
-        [24 + hairWave * 0.4, -22 + crouchY], [-22, -32 + crouchY], [-26, -54 + crouchY]
-      ], "#141a2b");
+        [-22, -76 + crouchY], [22, -76 + crouchY],
+        [36 + hairWave * 0.4, -46 + crouchY], [46 + hairWave, -12 + crouchY],
+        [34 + hairWave * 0.7, 10 + crouchY], [18 + hairWave2 * 0.5, 2 + crouchY],
+        [-16 - hairWave2 * 0.4, 4 + crouchY], [-34 - hairWave * 0.5, -6 + crouchY],
+        [-30 - hairWave * 0.3, -44 + crouchY]
+      ], armor.hairDk, g);
+      // Glossy layered hair sheen highlights
       fillPoly([
-        [14, -66 + crouchY], [30 + hairWave * 0.5, -50 + crouchY],
-        [38 + hairWave, -34 + crouchY], [22 + hairWave * 0.3, -32 + crouchY]
-      ], "#273759");
+        [15, -68 + crouchY], [32 + hairWave * 0.45, -42 + crouchY],
+        [40 + hairWave * 0.9, -14 + crouchY], [27 + hairWave * 0.5, -6 + crouchY],
+        [18, -32 + crouchY]
+      ], armor.hairHi, g);
+      fillPoly([
+        [-18, -64 + crouchY], [-27 - hairWave * 0.3, -38 + crouchY],
+        [-29 - hairWave * 0.45, -14 + crouchY], [-18 - hairWave * 0.2, -18 + crouchY]
+      ], armor.hairHi, g);
 
-      // --- LOWER BODY: HEAVY ARMORED DROP-GREAVES + EXPOSED UPPER THIGH CUTOUTS ---
+      // --- LOWER BODY: SHAPELY EXPOSED UPPER THIGHS & SLEEK HIGH-TECH KNEE BOOTS ---
       if (pose === "crouch") {
-        // Classic 3-point hero landing knee-down silhouette
-        fillPoly([[-28, 12], [-6, 12], [-10, 44], [-32, 44]], skinBase); // left thigh skin
-        fillPoly([[8, 8], [32, 8], [36, 38], [14, 38]], skinBase);       // right thigh skin
-        fillPoly([[-34, 34], [-8, 34], [-4, 72], [-32, 72]], armorMid);  // left armored greave
-        fillPoly([[10, 28], [38, 28], [42, 72], [14, 72]], armorMid);    // right armored greave
-        fillPoly([[-30, 38], [-12, 38], [-10, 56], [-28, 56]], armorLt);
-        fillPoly([[14, 32], [34, 32], [36, 54], [18, 54]], armorLt);
+        fillPoly([[-28, 10], [-6, 10], [-10, 44], [-32, 44]], skinBase, g);
+        fillPoly([[8, 8], [32, 8], [36, 38], [14, 38]], skinBase, g);
+        fillPoly([[-34, 34], [-8, 34], [-4, 72], [-30, 72]], armorMid, g);
+        fillPoly([[10, 28], [36, 28], [40, 72], [14, 72]], armorMid, g);
+        fillPoly([[-30, 38], [-12, 38], [-10, 56], [-26, 56]], armorLt, g);
+        fillPoly([[14, 32], [32, 32], [34, 54], [18, 54]], armorLt, g);
       } else {
-        // Confident heroic stance: armored pelvis/belt, toned exposed upper thighs, heavy armored knee-to-boot greaves!
-        // Exposed upper thighs with sculpted shading & dark cyber-garter straps
-        fillPoly([[-21, 14], [-3, 14], [-4, 46], [-23, 46]], skinBase);
-        fillPoly([[3, 14], [21, 14], [23, 46], [4, 46]], skinBase);
-        fillPoly([[-17, 16], [-9, 16], [-9, 44], [-18, 44]], skinHi);
-        fillPoly([[9, 16], [17, 16], [18, 44], [9, 44]], skinHi);
-        fillPoly([[-22, 14], [-18, 14], [-19, 46], [-23, 46]], skinSh);
-        fillPoly([[18, 14], [22, 14], [23, 46], [19, 46]], skinSh);
-        // Tactical thigh harness straps
-        ctx.fillStyle = armorDk;
-        ctx.fillRect(-23, 25, 20, 3);
-        ctx.fillRect(3, 25, 20, 3);
-        ctx.fillStyle = cyanGlow;
-        ctx.fillRect(-21, 26, 4, 1);
-        ctx.fillRect(17, 26, 4, 1);
+        // Curvy sculpted exposed upper thighs with soft highlights & sleek garter bands
+        fillPoly([[-23, 12], [-2, 12], [-4, 46], [-21, 46], [-25, 26]], skinBase, g);
+        fillPoly([[2, 12], [23, 12], [25, 26], [21, 46], [4, 46]], skinBase, g);
+        fillPoly([[-18, 14], [-9, 14], [-9, 44], [-17, 44], [-20, 26]], skinHi, g);
+        fillPoly([[9, 14], [18, 14], [20, 26], [17, 44], [9, 44]], skinHi, g);
+        fillPoly([[-24, 14], [-20, 14], [-21, 26], [-18, 46], [-21, 46], [-25, 26]], skinSh, g);
+        fillPoly([[20, 14], [24, 14], [25, 26], [21, 46], [18, 46], [21, 26]], skinSh, g);
+        // Sleek cyber-thigh garter straps with accent glow
+        g.fillStyle = armorDk;
+        g.fillRect(-24, 24, 21, 3);
+        g.fillRect(3, 24, 21, 3);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-22, 25, 5, 1.5);
+        g.fillRect(17, 25, 5, 1.5);
 
-        // Heavy Futuristic Knee-to-Boot Thruster Greaves
-        fillPoly([[-25, 42], [-3, 42], [-5, 86], [-24, 86]], armorDk);
-        fillPoly([[3, 42], [25, 42], [24, 86], [5, 86]], armorDk);
-        fillPoly([[-23, 44], [-5, 44], [-7, 82], [-22, 82]], armorMid);
-        fillPoly([[5, 44], [23, 44], [22, 82], [7, 82]], armorMid);
-        fillPoly([[-20, 44], [-8, 44], [-10, 62], [-19, 62]], armorLt);
-        fillPoly([[8, 44], [20, 44], [19, 62], [10, 62]], armorLt);
-        ctx.fillStyle = cyanGlow;
-        ctx.fillRect(-17, 65, 8, 2);
-        ctx.fillRect(9, 65, 8, 2);
+        // Sleek Tapered Futuristic Thigh-High Thruster Greaves & Boots
+        fillPoly([[-23, 41], [-3, 41], [-6, 86], [-20, 86]], armorDk, g);
+        fillPoly([[3, 41], [23, 41], [20, 86], [6, 86]], armorDk, g);
+        fillPoly([[-21, 43], [-5, 43], [-8, 83], [-18, 83]], armorMid, g);
+        fillPoly([[5, 43], [21, 43], [18, 83], [8, 83]], armorMid, g);
+        fillPoly([[-18, 43], [-8, 43], [-10, 62], [-17, 62]], armorLt, g);
+        fillPoly([[8, 43], [18, 43], [17, 62], [10, 62]], armorLt, g);
+        fillPoly([[-16, 44], [-10, 44], [-11, 51], [-16, 51]], armorHi, g);
+        fillPoly([[10, 44], [16, 44], [16, 51], [11, 51]], armorHi, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-16, 65, 7, 2);
+        g.fillRect(9, 65, 7, 2);
       }
 
-      // --- ARMORED TACTICAL PELVIS & HIP THRUSTER PLATES ---
-      fillPoly([[-24, 0 + crouchY], [24, 0 + crouchY], [18, 18 + crouchY], [0, 22 + crouchY], [-18, 18 + crouchY]], armorDk);
-      fillPoly([[-21, 2 + crouchY], [21, 2 + crouchY], [15, 14 + crouchY], [0, 17 + crouchY], [-15, 14 + crouchY]], armorMid);
-      fillPoly([[-18, 3 + crouchY], [-6, 3 + crouchY], [-8, 11 + crouchY], [-16, 11 + crouchY]], armorLt);
-      fillPoly([[6, 3 + crouchY], [18, 3 + crouchY], [16, 11 + crouchY], [8, 11 + crouchY]], armorLt);
-      ctx.fillStyle = "#ff9d2e";
-      ctx.fillRect(-4, 4 + crouchY, 8, 4);
+      // --- CURVY ARMORED PELVIS V-BELT & SLEEK HIP FIN PLATES ---
+      fillPoly([[-24, -1 + crouchY], [24, -1 + crouchY], [25, 8 + crouchY], [16, 17 + crouchY], [0, 22 + crouchY], [-16, 17 + crouchY], [-25, 8 + crouchY]], armorDk, g);
+      fillPoly([[-21, 1 + crouchY], [21, 1 + crouchY], [22, 7 + crouchY], [14, 14 + crouchY], [0, 18 + crouchY], [-14, 14 + crouchY], [-22, 7 + crouchY]], armorMid, g);
+      fillPoly([[-18, 2 + crouchY], [-6, 2 + crouchY], [-8, 10 + crouchY], [-17, 9 + crouchY]], armorLt, g);
+      fillPoly([[6, 2 + crouchY], [18, 2 + crouchY], [17, 9 + crouchY], [8, 10 + crouchY]], armorLt, g);
+      g.fillStyle = armorTrim;
+      g.fillRect(-4, 4 + crouchY, 8, 3);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-2, 11 + crouchY, 4, 3);
 
-      // --- EXPOSED TONED MIDRIFF & OBLIQUES WITH CYBERNETIC HARNESS ---
-      fillPoly([[-14, -22 + crouchY], [14, -22 + crouchY], [17, 2 + crouchY], [-17, 2 + crouchY]], skinBase);
-      fillPoly([[-9, -20 + crouchY], [7, -20 + crouchY], [9, 0 + crouchY], [-9, 0 + crouchY]], skinHi);
-      // Subtle anatomical waist shadow & abdominal line
-      fillPoly([[-14, -22 + crouchY], [-10, -22 + crouchY], [-12, 1 + crouchY], [-17, 1 + crouchY]], skinSh);
-      fillPoly([[10, -22 + crouchY], [14, -22 + crouchY], [17, 1 + crouchY], [12, 1 + crouchY]], skinSh);
-      ctx.fillStyle = skinSh;
-      ctx.fillRect(-1, -14 + crouchY, 2, 10);
-      // Sleek carbon-black side harness cables & glowing neural nodes
-      fillPoly([[-16, -20 + crouchY], [-12, -20 + crouchY], [-15, 1 + crouchY], [-18, 1 + crouchY]], armorDk);
-      fillPoly([[12, -20 + crouchY], [16, -20 + crouchY], [18, 1 + crouchY], [15, 1 + crouchY]], armorDk);
-      ctx.fillStyle = cyanGlow;
-      ctx.fillRect(-15, -10 + crouchY, 2, 6);
-      ctx.fillRect(13, -10 + crouchY, 2, 6);
+      // --- SLENDER HOURGLASS EXPOSED MIDRIFF & FEMININE WAIST TAPER ---
+      fillPoly([[-13, -21 + crouchY], [13, -21 + crouchY], [11, -10 + crouchY], [18, 1 + crouchY], [-18, 1 + crouchY], [-11, -10 + crouchY]], skinBase, g);
+      fillPoly([[-8, -19 + crouchY], [8, -19 + crouchY], [7, -10 + crouchY], [10, 0 + crouchY], [-10, 0 + crouchY], [-7, -10 + crouchY]], skinHi, g);
+      fillPoly([[-13, -21 + crouchY], [-9, -21 + crouchY], [-8, -10 + crouchY], [-13, 0 + crouchY], [-18, 0 + crouchY], [-11, -10 + crouchY]], skinSh, g);
+      fillPoly([[9, -21 + crouchY], [13, -21 + crouchY], [11, -10 + crouchY], [18, 0 + crouchY], [13, 0 + crouchY], [8, -10 + crouchY]], skinSh, g);
+      // Delicate navel & soft waist contour
+      g.fillStyle = skinSh;
+      g.fillRect(-1, -7 + crouchY, 2, 2);
+      // Sleek contoured side cyber-straps hugging the hourglass curve
+      fillPoly([[-15, -19 + crouchY], [-11.5, -19 + crouchY], [-10.5, -10 + crouchY], [-16, 0 + crouchY], [-19, 0 + crouchY], [-13.5, -10 + crouchY]], armorDk, g);
+      fillPoly([[11.5, -19 + crouchY], [15, -19 + crouchY], [13.5, -10 + crouchY], [19, 0 + crouchY], [16, 0 + crouchY], [10.5, -10 + crouchY]], armorDk, g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-14, -12 + crouchY, 1.5, 5);
+      g.fillRect(12.5, -12 + crouchY, 1.5, 5);
 
-      // --- SCULPTED HEAVY SPACE-ARMOR CUIRASS & EXPOSED COLLARBONE/SHOULDERS ---
-      // Neck & exposed sculpted upper-chest / collarbone skin
-      fillPoly([[-16, -54 + crouchY], [16, -54 + crouchY], [18, -36 + crouchY], [-18, -36 + crouchY]], skinBase);
-      fillPoly([[-10, -52 + crouchY], [10, -52 + crouchY], [12, -39 + crouchY], [-12, -39 + crouchY]], skinHi);
-      // Collarbone shadow lines
-      ctx.fillStyle = skinSh;
-      ctx.fillRect(-11, -46 + crouchY, 8, 1);
-      ctx.fillRect(3, -46 + crouchY, 8, 1);
-      // Cybernetic choke-collar
-      fillPoly([[-9, -56 + crouchY], [9, -56 + crouchY], [11, -50 + crouchY], [-11, -50 + crouchY]], armorDk);
-      ctx.fillStyle = cyanGlow;
-      ctx.fillRect(-5, -53 + crouchY, 10, 2);
+      // --- DELICATE NECK, EXPOSED COLLARBONE & CONTOURED FEMININE CUIRASS ---
+      fillPoly([[-15, -53 + crouchY], [15, -53 + crouchY], [17, -36 + crouchY], [-17, -36 + crouchY]], skinBase, g);
+      fillPoly([[-9, -51 + crouchY], [9, -51 + crouchY], [11, -39 + crouchY], [-11, -39 + crouchY]], skinHi, g);
+      // Delicate collarbone shading
+      g.fillStyle = skinSh;
+      g.fillRect(-10, -45 + crouchY, 7, 1);
+      g.fillRect(3, -45 + crouchY, 7, 1);
+      // Sleek cyber-choker collar
+      fillPoly([[-7.5, -56 + crouchY], [7.5, -56 + crouchY], [9, -50 + crouchY], [-9, -50 + crouchY]], armorDk, g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-4, -53.5 + crouchY, 8, 2);
 
-      // Contoured ceramic-titanium breastplate (low-profile, sculpted, armored!)
-      fillPoly([[-22, -43 + crouchY], [-8, -39 + crouchY], [0, -35 + crouchY], [8, -39 + crouchY], [22, -43 + crouchY], [18, -19 + crouchY], [0, -15 + crouchY], [-18, -19 + crouchY]], armorDk);
-      fillPoly([[-20, -41 + crouchY], [-8, -37 + crouchY], [0, -33 + crouchY], [8, -37 + crouchY], [20, -41 + crouchY], [16, -21 + crouchY], [0, -18 + crouchY], [-16, -21 + crouchY]], armorMid);
-      // Sculpted ceramic-white armor plates with top light specular
-      fillPoly([[-18, -40 + crouchY], [-3, -36 + crouchY], [-3, -24 + crouchY], [-15, -24 + crouchY]], armorLt);
-      fillPoly([[3, -36 + crouchY], [18, -40 + crouchY], [15, -24 + crouchY], [3, -24 + crouchY]], armorLt);
-      fillPoly([[-16, -39 + crouchY], [-6, -36 + crouchY], [-6, -32 + crouchY], [-15, -33 + crouchY]], armorHi);
-      fillPoly([[6, -36 + crouchY], [16, -39 + crouchY], [15, -33 + crouchY], [6, -32 + crouchY]], armorHi);
-      // Glowing sternum micro-reactor core
-      fillPoly([[-3, -33 + crouchY], [3, -33 + crouchY], [2, -23 + crouchY], [-2, -23 + crouchY]], armorDk);
-      ctx.fillStyle = cyanGlow;
-      ctx.fillRect(-2, -31 + crouchY, 4, 6);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(-1, -30 + crouchY, 2, 4);
+      // Sculpted feminine armored bodice / cuirass with graceful V-contour
+      fillPoly([
+        [-20, -42 + crouchY], [-8, -38 + crouchY], [0, -33 + crouchY], [8, -38 + crouchY], [20, -42 + crouchY],
+        [21, -28 + crouchY], [14, -18 + crouchY], [0, -14 + crouchY], [-14, -18 + crouchY], [-21, -28 + crouchY]
+      ], armorDk, g);
+      fillPoly([
+        [-18, -40 + crouchY], [-7, -36 + crouchY], [0, -31 + crouchY], [7, -36 + crouchY], [18, -40 + crouchY],
+        [19, -29 + crouchY], [12, -20 + crouchY], [0, -17 + crouchY], [-12, -20 + crouchY], [-19, -29 + crouchY]
+      ], armorMid, g);
+      // Sculpted bust armor plates with luminous highlight curve
+      fillPoly([[-17, -39 + crouchY], [-3, -35 + crouchY], [-2.5, -23 + crouchY], [-14, -22 + crouchY], [-18, -30 + crouchY]], armorLt, g);
+      fillPoly([[3, -35 + crouchY], [17, -39 + crouchY], [18, -30 + crouchY], [14, -22 + crouchY], [2.5, -23 + crouchY]], armorLt, g);
+      fillPoly([[-15, -38 + crouchY], [-5, -35 + crouchY], [-5, -30 + crouchY], [-15, -31 + crouchY]], armorHi, g);
+      fillPoly([[5, -35 + crouchY], [15, -38 + crouchY], [15, -31 + crouchY], [5, -30 + crouchY]], armorHi, g);
+      // Trim accent lines under bust
+      g.fillStyle = armorTrim;
+      g.fillRect(-13, -22 + crouchY, 9, 1.5);
+      g.fillRect(4, -22 + crouchY, 9, 1.5);
+      // Glowing diamond sternum micro-reactor core
+      fillPoly([[0, -34 + crouchY], [3.5, -28 + crouchY], [0, -22 + crouchY], [-3.5, -28 + crouchY]], armorDk, g);
+      fillPoly([[0, -32 + crouchY], [2.2, -28 + crouchY], [0, -24 + crouchY], [-2.2, -28 + crouchY]], cyanGlow, g);
+      g.fillStyle = "#ffffff";
+      g.fillRect(-1, -29 + crouchY, 2, 2);
 
-      // --- HEAVY ANGULAR SPACE-ARMOR PAULDRONS & EXPOSED UPPER-ARM DELTOID CUTOUT ---
-      // Exposed upper-arm skin right below pauldrons
-      fillPoly([[-32, -36 + crouchY], [-21, -36 + crouchY], [-22, -16 + crouchY], [-32, -16 + crouchY]], skinBase);
-      fillPoly([[21, -36 + crouchY], [32, -36 + crouchY], [32, -16 + crouchY], [22, -16 + crouchY]], skinBase);
-      // Heavy layered angular pauldrons
-      fillPoly([[-38, -50 + crouchY], [-16, -54 + crouchY], [-16, -34 + crouchY], [-39, -32 + crouchY]], armorDk);
-      fillPoly([[16, -54 + crouchY], [38, -50 + crouchY], [39, -32 + crouchY], [16, -34 + crouchY]], armorDk);
-      fillPoly([[-36, -48 + crouchY], [-18, -52 + crouchY], [-18, -36 + crouchY], [-37, -35 + crouchY]], armorLt);
-      fillPoly([[18, -52 + crouchY], [36, -48 + crouchY], [37, -35 + crouchY], [18, -36 + crouchY]], armorLt);
-      fillPoly([[-34, -47 + crouchY], [-20, -50 + crouchY], [-20, -44 + crouchY], [-35, -42 + crouchY]], armorHi);
-      fillPoly([[20, -50 + crouchY], [34, -47 + crouchY], [35, -42 + crouchY], [20, -44 + crouchY]], armorHi);
-      ctx.fillStyle = "#ff9d2e";
-      ctx.fillRect(-34, -39 + crouchY, 10, 3);
-      ctx.fillRect(24, -39 + crouchY, 10, 3);
+      // --- SLEEK SWEPT-WING FEMININE PAULDRONS & EXPOSED SLENDER UPPER ARMS ---
+      fillPoly([[-29, -37 + crouchY], [-19, -37 + crouchY], [-20, -17 + crouchY], [-28, -17 + crouchY]], skinBase, g);
+      fillPoly([[19, -37 + crouchY], [29, -37 + crouchY], [28, -17 + crouchY], [20, -17 + crouchY]], skinBase, g);
+      fillPoly([[-27, -36 + crouchY], [-22, -36 + crouchY], [-22, -18 + crouchY], [-26, -18 + crouchY]], skinHi, g);
+      fillPoly([[22, -36 + crouchY], [27, -36 + crouchY], [26, -18 + crouchY], [22, -18 + crouchY]], skinHi, g);
 
-      // Armored Forearms + Futuristic VX-9 Rifle (Right) + Ballistic Aegis Shield (Left)
-      // Right forearm & VX-9 tactical carbine
-      fillPoly([[22, -18 + crouchY], [34, -18 + crouchY], [36, 12 + crouchY], [24, 12 + crouchY]], armorMid);
-      fillPoly([[24, -16 + crouchY], [32, -16 + crouchY], [33, 2 + crouchY], [25, 2 + crouchY]], armorLt);
-      // Realistic rifle silhouette in right hand
-      fillPoly([[28, 4 + crouchY], [38, 4 + crouchY], [42, 48 + crouchY], [30, 48 + crouchY]], armorDk);
-      fillPoly([[31, 8 + crouchY], [37, 8 + crouchY], [39, 36 + crouchY], [32, 36 + crouchY]], "#475675");
-      ctx.fillStyle = cyanGlow;
-      ctx.fillRect(34, 12 + crouchY, 2, 20);
+      // Swept Valkyrie wing-pauldrons (sleeker, curved & regal!)
+      fillPoly([[-36, -48 + crouchY], [-16, -54 + crouchY], [-15, -36 + crouchY], [-35, -34 + crouchY]], armorDk, g);
+      fillPoly([[16, -54 + crouchY], [36, -48 + crouchY], [35, -34 + crouchY], [15, -36 + crouchY]], armorDk, g);
+      fillPoly([[-34, -46 + crouchY], [-17, -51 + crouchY], [-17, -38 + crouchY], [-33, -36 + crouchY]], armorLt, g);
+      fillPoly([[17, -51 + crouchY], [34, -46 + crouchY], [33, -36 + crouchY], [17, -38 + crouchY]], armorLt, g);
+      fillPoly([[-32, -45 + crouchY], [-19, -49 + crouchY], [-19, -44 + crouchY], [-32, -41 + crouchY]], armorHi, g);
+      fillPoly([[19, -49 + crouchY], [32, -45 + crouchY], [32, -41 + crouchY], [19, -44 + crouchY]], armorHi, g);
+      g.fillStyle = armorTrim;
+      g.fillRect(-31, -39 + crouchY, 9, 2);
+      g.fillRect(22, -39 + crouchY, 9, 2);
 
-      // Left forearm & BIG FUTURISTIC BALLISTIC TOWER SHIELD!
-      fillPoly([[-34, -18 + crouchY], [-22, -18 + crouchY], [-24, 12 + crouchY], [-36, 12 + crouchY]], armorMid);
+      // Sleek Armored Forearms + Tactical Carbine (Right) + Ballistic Aegis Shield (Left)
+      fillPoly([[20, -18 + crouchY], [30, -18 + crouchY], [32, 11 + crouchY], [22, 11 + crouchY]], armorMid, g);
+      fillPoly([[22, -16 + crouchY], [28, -16 + crouchY], [29, 2 + crouchY], [23, 2 + crouchY]], armorLt, g);
+      fillPoly([[26, 4 + crouchY], [35, 4 + crouchY], [39, 46 + crouchY], [28, 46 + crouchY]], armorDk, g);
+      fillPoly([[29, 8 + crouchY], [34, 8 + crouchY], [36, 35 + crouchY], [30, 35 + crouchY]], "#475675", g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(31.5, 12 + crouchY, 2, 18);
+
+      fillPoly([[-30, -18 + crouchY], [-20, -18 + crouchY], [-22, 11 + crouchY], [-32, 11 + crouchY]], armorMid, g);
       if (showShield) {
-        const sx = -62;
-        const sy = -22 + crouchY;
-        fillPoly([[sx + 6, sy], [sx + 34, sy], [sx + 40, sy + 14], [sx + 38, sy + 80], [sx + 20, sy + 94], [sx + 2, sy + 80], [sx, sy + 14]], armorDk);
-        fillPoly([[sx + 8, sy + 3], [sx + 32, sy + 3], [sx + 37, sy + 15], [sx + 35, sy + 78], [sx + 20, sy + 90], [sx + 5, sy + 78], [sx + 3, sy + 15]], armorMid);
-        fillPoly([[sx + 10, sy + 6], [sx + 30, sy + 6], [sx + 32, sy + 20], [sx + 8, sy + 20]], armorLt);
-        // Ballistic glass viewport slit
-        fillPoly([[sx + 9, sy + 24], [sx + 31, sy + 24], [sx + 31, sy + 42], [sx + 9, sy + 42]], "#102845");
-        ctx.fillStyle = cyanGlow;
-        ctx.fillRect(sx + 11, sy + 26, 18, 14);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(sx + 13, sy + 28, 6, 3);
-        // Lower armored chevron & hazard stripe
-        fillPoly([[sx + 10, sy + 48], [sx + 30, sy + 48], [sx + 28, sy + 74], [sx + 20, sy + 82], [sx + 12, sy + 74]], armorLt);
-        ctx.fillStyle = "#ff9d2e";
-        ctx.fillRect(sx + 12, sy + 68, 16, 4);
+        const sx = -58;
+        const sy = -20 + crouchY;
+        fillPoly([[sx + 6, sy], [sx + 32, sy], [sx + 37, sy + 14], [sx + 35, sy + 76], [sx + 19, sy + 88], [sx + 3, sy + 76], [sx + 1, sy + 14]], armorDk, g);
+        fillPoly([[sx + 8, sy + 3], [sx + 30, sy + 3], [sx + 34, sy + 15], [sx + 32, sy + 74], [sx + 19, sy + 84], [sx + 6, sy + 74], [sx + 4, sy + 15]], armorMid, g);
+        fillPoly([[sx + 10, sy + 6], [sx + 28, sy + 6], [sx + 30, sy + 20], [sx + 8, sy + 20]], armorLt, g);
+        fillPoly([[sx + 9, sy + 24], [sx + 29, sy + 24], [sx + 29, sy + 41], [sx + 9, sy + 41]], "#102845", g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(sx + 11, sy + 26, 16, 13);
+        g.fillStyle = "#ffffff";
+        g.fillRect(sx + 13, sy + 28, 5, 3);
+        fillPoly([[sx + 10, sy + 47], [sx + 28, sy + 47], [sx + 26, sy + 70], [sx + 19, sy + 78], [sx + 12, sy + 70]], armorLt, g);
+        g.fillStyle = armorTrim;
+        g.fillRect(sx + 12, sy + 65, 14, 3);
       }
 
-      // --- SCULPTED HEAD, ANIME/SCI-FI FACE & RETRACTING HELMET VISOR ---
+      // --- DELICATE FEMININE HEAD, TIARA-CRESTED VALKYRIE HELM & EXPRESSIVE FACE ---
       const hy = -88 + crouchY + sway * 0.4;
-      // Sleek tapered helmet shell & cheek guards
-      fillPoly([[-14, hy + 4], [-10, hy - 2], [10, hy - 2], [14, hy + 4], [15, hy + 24], [9, hy + 34], [-9, hy + 34], [-15, hy + 24]], armorDk);
-      fillPoly([[-12, hy + 5], [-8, hy], [8, hy], [12, hy + 5], [13, hy + 22], [9, hy + 31], [-9, hy + 31], [-13, hy + 22]], armorLt);
-      fillPoly([[-8, hy + 1], [8, hy + 1], [10, hy + 7], [-10, hy + 7]], armorHi);
-      // Red tactical crest fin
-      fillPoly([[-2, hy - 6], [2, hy - 6], [3, hy + 8], [-3, hy + 8]], "#e02242");
+      // Sleek sculpted Valkyrie crown/helm shell with subtle side winglet fins
+      fillPoly([[-14, hy + 5], [-9, hy - 2], [9, hy - 2], [14, hy + 5], [14, hy + 23], [8, hy + 33], [-8, hy + 33], [-14, hy + 23]], armorDk, g);
+      fillPoly([[-12, hy + 6], [-8, hy], [8, hy], [12, hy + 6], [12, hy + 21], [8, hy + 30], [-8, hy + 30], [-12, hy + 21]], armorLt, g);
+      fillPoly([[-8, hy + 1], [8, hy + 1], [10, hy + 7], [-10, hy + 7]], armorHi, g);
+      // Graceful Valkyrie side ear-winglets
+      fillPoly([[-14, hy + 11], [-20, hy + 3], [-18, hy + 15], [-13, hy + 18]], armorHi, g);
+      fillPoly([[14, hy + 11], [20, hy + 3], [18, hy + 15], [13, hy + 18]], armorHi, g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-16, hy + 11, 2, 5);
+      g.fillRect(14, hy + 11, 2, 5);
+      // Regal V-crest tiara fin
+      fillPoly([[0, hy - 7], [3, hy + 2], [2, hy + 9], [-2, hy + 9], [-3, hy + 2]], armor.crest, g);
 
-      // Refined contoured female face (sharp jawline, cheekbone shading, piercing eyes, bangs)
-      fillPoly([[-10, hy + 12], [10, hy + 12], [10, hy + 25], [5, hy + 33], [0, hy + 35], [-5, hy + 33], [-10, hy + 25]], skinBase);
-      fillPoly([[-8, hy + 14], [8, hy + 14], [7, hy + 25], [0, hy + 32], [-7, hy + 25]], skinHi);
-      // Subtle chin/cheek shading
-      fillPoly([[-10, hy + 24], [-6, hy + 29], [0, hy + 35], [-5, hy + 33]], skinSh);
-      fillPoly([[10, hy + 24], [6, hy + 29], [0, hy + 35], [5, hy + 33]], skinSh);
+      // Soft delicate heart-shaped female face
+      fillPoly([[-10, hy + 12], [10, hy + 12], [9.5, hy + 24], [5, hy + 32], [0, hy + 35], [-5, hy + 32], [-9.5, hy + 24]], skinBase, g);
+      fillPoly([[-8, hy + 14], [8, hy + 14], [7, hy + 24], [0, hy + 32], [-7, hy + 24]], skinHi, g);
+      fillPoly([[-9.5, hy + 23], [-5.5, hy + 29], [0, hy + 35], [-5, hy + 32]], skinSh, g);
+      fillPoly([[9.5, hy + 23], [5.5, hy + 29], [0, hy + 35], [5, hy + 32]], skinSh, g);
 
-      // Sharp dark asymmetric hair bangs framing brow
-      fillPoly([[-11, hy + 10], [11, hy + 10], [9, hy + 16], [3, hy + 13], [-2, hy + 17], [-9, hy + 15]], "#141a2b");
+      // Soft rosy cheek blush
+      g.fillStyle = "rgba(244, 118, 148, 0.34)";
+      g.fillRect(-8, hy + 23, 3.5, 2);
+      g.fillRect(4.5, hy + 23, 3.5, 2);
 
-      // Expressive fierce eyes (sharp angled lashes + glowing ice-cyan irises)
-      ctx.fillStyle = "#121726";
-      ctx.fillRect(-8, hy + 18, 6, 3);
-      ctx.fillRect(2, hy + 18, 6, 3);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(-7, hy + 19, 5, 2);
-      ctx.fillRect(2, hy + 19, 5, 2);
-      ctx.fillStyle = "#29d9ff";
-      ctx.fillRect(-5, hy + 19, 2, 2);
-      ctx.fillRect(4, hy + 19, 2, 2);
-      // Subtle nose bridge & confident lips
-      ctx.fillStyle = skinSh;
-      ctx.fillRect(0, hy + 23, 1, 3);
-      ctx.fillStyle = "#c95b6e";
-      ctx.fillRect(-3, hy + 29, 6, 2);
-      ctx.fillStyle = "#f294a4";
-      ctx.fillRect(-2, hy + 29, 4, 1);
+      // Sweeping silky bangs + face-framing side-locks curving down past cheekbones!
+      fillPoly([[-11, hy + 9], [11, hy + 9], [11, hy + 16], [5, hy + 12.5], [1, hy + 17.5], [-4, hy + 13], [-10, hy + 17]], armor.hairDk, g);
+      fillPoly([[-8, hy + 10], [8, hy + 10], [4, hy + 12], [-5, hy + 12]], armor.hairHi, g);
+      // Face-framing side hair locks
+      fillPoly([[-11.5, hy + 14], [-8.5, hy + 14], [-8.5, hy + 31], [-12.5, hy + 38], [-13.5, hy + 26]], armor.hairDk, g);
+      fillPoly([[8.5, hy + 14], [11.5, hy + 14], [13.5, hy + 26], [12.5, hy + 38], [8.5, hy + 31]], armor.hairDk, g);
+      fillPoly([[-11, hy + 17], [-9.5, hy + 17], [-11, hy + 31], [-12, hy + 26]], armor.hairHi, g);
+      fillPoly([[9.5, hy + 17], [11, hy + 17], [12, hy + 26], [11, hy + 31]], armor.hairHi, g);
+
+      // Large luminous feminine eyes with winged upper lashes, glowing iris & specular catchlights!
+      // Curved dark upper lash line with subtle outer wing
+      fillPoly([[-9, hy + 17.5], [-3, hy + 17.5], [-2.5, hy + 19], [-8, hy + 19]], "#12131f", g);
+      fillPoly([[3, hy + 17.5], [9, hy + 17.5], [8, hy + 19], [2.5, hy + 19]], "#12131f", g);
+      // Crisp sclera
+      g.fillStyle = "#ffffff";
+      g.fillRect(-7.5, hy + 18.8, 5, 3.2);
+      g.fillRect(2.5, hy + 18.8, 5, 3.2);
+      // Luminous colored iris
+      g.fillStyle = armor.eye;
+      g.fillRect(-6.2, hy + 19, 3, 3);
+      g.fillRect(3.2, hy + 19, 3, 3);
+      // Deep pupil + bright white anime catchlight sparkle
+      g.fillStyle = "#0e1324";
+      g.fillRect(-5.3, hy + 19.7, 1.4, 1.6);
+      g.fillRect(4.0, hy + 19.7, 1.4, 1.6);
+      g.fillStyle = "#ffffff";
+      g.fillRect(-6.0, hy + 19.1, 1.2, 1.2);
+      g.fillRect(3.4, hy + 19.1, 1.2, 1.2);
+      // Delicate arched eyebrows
+      g.fillStyle = armor.hairDk;
+      g.fillRect(-7.5, hy + 15.8, 4.5, 1);
+      g.fillRect(3, hy + 15.8, 4.5, 1);
+
+      // Delicate nose shadow & fuller sculpted rose lips with gloss highlight
+      g.fillStyle = skinSh;
+      g.fillRect(-0.5, hy + 23.5, 1, 2);
+      fillPoly([[-3.2, hy + 28.5], [-1.2, hy + 27.8], [0, hy + 28.3], [1.2, hy + 27.8], [3.2, hy + 28.5], [2.2, hy + 30.6], [0, hy + 31], [-2.2, hy + 30.6]], "#cf4b6b", g);
+      g.fillStyle = "#ff9bb5";
+      g.fillRect(-1.8, hy + 29.2, 3.6, 1.1);
+      g.fillStyle = "#ffe0ea";
+      g.fillRect(-0.8, hy + 29.5, 1.6, 0.7);
 
       // Dark tinted carbon-glass helmet visor snapping smoothly over face!
       if (visorClose > 0.02) {
@@ -3372,20 +4452,19 @@
         fillPoly([
           [-11, hy + 12], [11, hy + 12],
           [11, hy + 12 + vh], [0, hy + 14 + vh], [-11, hy + 12 + vh]
-        ], "#0d162b");
-        // Glowing sharp cyan optical visor slit
+        ], "#0d162b", g);
         if (visorClose > 0.45) {
           fillPoly([
             [-9, hy + 17], [9, hy + 17],
             [7, hy + 21], [-7, hy + 21]
-          ], cyanGlow);
-          ctx.fillStyle = "#ffffff";
+          ], cyanGlow, g);
+          g.fillStyle = "#ffffff";
           const gx = Math.round(-7 + ((wind * 26) % 12));
-          ctx.fillRect(gx, hy + 18, 3, 2);
+          g.fillRect(gx, hy + 18, 3, 2);
         }
       }
 
-      ctx.restore();
+      g.restore();
     }
 
     // =========================================================================
@@ -3814,6 +4893,8 @@
           drawText("ROCKS SMASHED    : " + rocksSmashed, CX, 130, "#9ef6ff", 1, "center");
           drawText("SHIELD BLOCKS    : " + shieldBlocks, CX, 144, "#47ff94", 1, "center");
           drawText("RARE WEAPONS     : " + rareWeaponsFound, CX, 158, "#ffe84d", 1, "center");
+          drawText("LONSDALEITE      : +" + runLonsdaleite + " (^" + saveData.lonsdaleite + ")", CX, 174, "#8cf8ff", 1, "center");
+          drawText("PRESS [B] OR STORE FOR ARMORY", CX, 192, "#c07cff", 1, "center");
 
           if (((Math.floor(elapsed * 3.5)) & 1) === 0) {
             ctx.fillStyle = "#198cff";
@@ -4025,16 +5106,19 @@
     // =========================================================================
     function drawFuturisticFPSGun(swayX, swayY) {
       const w = WEAPONS[player.weaponId];
+      const armor = getEquippedArmor();
       const muzzle = getGunMuzzleScreenPos();
 
       ctx.save();
       ctx.translate(muzzle.gx, muzzle.gy);
       ctx.scale(muzzle.scale, muzzle.scale);
 
-      // --- DARK ARMORED TACTICAL GLOVE & FOREARM GRIPPING PISTOL GRIP ---
-      fillPoly([[50, 44], [86, 36], [116, 126], [56, 126]], "#090c12");
-      fillPoly([[54, 46], [82, 40], [104, 126], [60, 126]], "#1b212c");
-      fillPoly([[60, 48], [80, 44], [86, 72], [64, 74]], "#343e4f");
+      // --- DARK ARMORED TACTICAL GLOVE & FOREARM GRIPPING PISTOL GRIP (Armor-Matched!) ---
+      fillPoly([[50, 44], [86, 36], [116, 126], [56, 126]], armor.dk);
+      fillPoly([[54, 46], [82, 40], [104, 126], [60, 126]], armor.mid);
+      fillPoly([[60, 48], [80, 44], [86, 72], [64, 74]], armor.lt);
+      ctx.fillStyle = armor.glow;
+      ctx.fillRect(66, 74, 14, 2);
       fillPoly([[38, 40], [56, 38], [58, 54], [40, 54]], "#121620");
       ctx.fillStyle = "#3f4b5e";
       ctx.fillRect(41, 42, 12, 2);
@@ -4057,6 +5141,25 @@
         fillPoly([[4, -12], [36, 4], [32, 12], [0, -4]], "#0f131c");
         fillPoly([[8, -10], [34, 3], [32, 7], [6, -6]], "#2a3342");
         ctx.fillStyle = "#ffe44d"; ctx.fillRect(10, -8, 3, 4);
+      } else if (w.id === "viper") {
+        // K-77 TWIN VIPER RAPID PDW (Sleek carbon-black twin over-under barrels ending at -30,-22)
+        fillPoly([[-32, -25], [-17, -31], [66, 20], [56, 46], [20, 38], [-32, -10]], "#07090e");
+        // Upper dark fluted barrel
+        fillPoly([[-30, -23], [-21, -27], [16, -6], [7, -1]], "#262d3b");
+        fillPoly([[-28, -23], [-22, -26], [13, -6], [8, -3]], "#526078");
+        // Parallel lower barrel
+        fillPoly([[-29, -15], [-20, -19], [14, 1], [5, 6]], "#1a202c");
+        fillPoly([[-27, -15], [-21, -18], [11, 1], [6, 3]], "#3b465c");
+        // Compact angular PDW receiver & magenta plasma cooling vents
+        fillPoly([[8, -8], [62, 18], [54, 44], [4, 18]], "#151924");
+        fillPoly([[12, -6], [56, 16], [52, 25], [8, 3]], "#2b3344");
+        ctx.fillStyle = "#ff4794";
+        for (let k = 0; k < 4; k++) ctx.fillRect(-10 + k * 8, -12 + k * 4, 4, 2);
+        // Compact reflex sight & magenta ammo strip
+        fillPoly([[16, -15], [32, -7], [30, 0], [14, -8]], "#0d111a");
+        ctx.fillStyle = "#ff4794"; ctx.fillRect(21, -9, 3, 2);
+        ctx.fillStyle = "#ff4794"; ctx.fillRect(32, 22, 16, 3);
+        ctx.fillStyle = "#ffd6ec"; ctx.fillRect(34, 23, 10, 1);
       } else if (w.id === "flak") {
         // FLAK-12 TACTICAL COMBAT SCATTERGUN (Gritty matte-black double-bore shotgun ending at -24,-17)
         fillPoly([[-26, -21], [-8, -28], [68, 20], [56, 46], [16, 36], [-26, -5]], "#07090e");
@@ -4133,13 +5236,14 @@
     }
 
     function drawFuturisticBallisticShield(swayX, swayY) {
-      // Realistic futuristic tactical ballistic riot/ram shield scaled for 270x480 portrait!
+      // Realistic futuristic tactical ballistic riot/ram shield styled with equipped Armor & raised above mobile Shield button!
+      const armor = getEquippedArmor();
       const d = player.shieldDeploy;
       const imp = Math.round(player.shieldImpact * 11);
       const cx = Math.round(44 + d * (CX - 44) + swayX * (1 - d * 0.65));
-      const cy = Math.round((H - 36) - d * (H - 36 - (CY + 24)) + swayY * (1 - d * 0.65) + imp);
-      const scale = 0.54 + d * 0.44;
-      const glow = player.shieldImpact > 0.2 ? "#ffffff" : (player.shieldEnergy < 22 ? "#ff4558" : "#3cf2ff");
+      const cy = Math.round((H - 58) - d * (H - 58 - (CY + 24)) + swayY * (1 - d * 0.65) + imp);
+      const scale = 0.52 + d * 0.46;
+      const glow = player.shieldImpact > 0.2 ? "#ffffff" : (player.shieldEnergy < 22 ? "#ff4558" : armor.glow);
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -4158,14 +5262,14 @@
       fillPoly([
         [-38 - wingOut, -72], [-72 - wingOut, -54], [-80 - wingOut, 32],
         [-52 - wingOut, 74], [-30 - wingOut, 74], [-30 - wingOut, -72]
-      ], "#090d1a");
+      ], armor.dk);
       fillPoly([
         [-36 - wingOut, -68], [-68 - wingOut, -51], [-75 - wingOut, 30],
         [-49 - wingOut, 69], [-32 - wingOut, 69], [-32 - wingOut, -68]
-      ], "#27334d");
-      fillPoly([[-36 - wingOut, -65], [-64 - wingOut, -49], [-67 - wingOut, -18], [-36 - wingOut, -18]], "#cfd9e8");
-      fillPoly([[-36 - wingOut, 20], [-71 - wingOut, 20], [-50 - wingOut, 65], [-36 - wingOut, 65]], "#b2c2db");
-      ctx.fillStyle = "#ff9d2e";
+      ], armor.mid);
+      fillPoly([[-36 - wingOut, -65], [-64 - wingOut, -49], [-67 - wingOut, -18], [-36 - wingOut, -18]], armor.lt);
+      fillPoly([[-36 - wingOut, 20], [-71 - wingOut, 20], [-50 - wingOut, 65], [-36 - wingOut, 65]], armor.lt);
+      ctx.fillStyle = armor.trim;
       ctx.fillRect(-62 - wingOut, -46, 14, 4);
       ctx.fillRect(-56 - wingOut, 54, 14, 4);
       ctx.fillStyle = glow;
@@ -4175,29 +5279,29 @@
       fillPoly([
         [38 + wingOut, -72], [72 + wingOut, -54], [80 + wingOut, 32],
         [52 + wingOut, 74], [30 + wingOut, 74], [30 + wingOut, -72]
-      ], "#090d1a");
+      ], armor.dk);
       fillPoly([
         [36 + wingOut, -68], [68 + wingOut, -51], [75 + wingOut, 30],
         [49 + wingOut, 69], [32 + wingOut, 69], [32 + wingOut, -68]
-      ], "#27334d");
-      fillPoly([[36 + wingOut, -65], [64 + wingOut, -49], [67 + wingOut, -18], [36 + wingOut, -18]], "#cfd9e8");
-      fillPoly([[36 + wingOut, 20], [71 + wingOut, 20], [50 + wingOut, 65], [36 + wingOut, 65]], "#b2c2db");
-      ctx.fillStyle = "#ff9d2e";
+      ], armor.mid);
+      fillPoly([[36 + wingOut, -65], [64 + wingOut, -49], [67 + wingOut, -18], [36 + wingOut, -18]], armor.lt);
+      fillPoly([[36 + wingOut, 20], [71 + wingOut, 20], [50 + wingOut, 65], [36 + wingOut, 65]], armor.lt);
+      ctx.fillStyle = armor.trim;
       ctx.fillRect(48 + wingOut, -46, 14, 4);
       ctx.fillRect(42 + wingOut, 54, 14, 4);
       ctx.fillStyle = glow;
       ctx.fillRect(70 + wingOut, -42, 5, 68);
 
       // Top & bottom ballistic bumper plates
-      fillPoly([[-42 - wingOut, -76], [42 + wingOut, -76], [36 + wingOut, -46], [-36 - wingOut, -46]], "#090d1a");
-      fillPoly([[-38 - wingOut, -72], [38 + wingOut, -72], [33 + wingOut, -49], [-33 - wingOut, -49]], "#344463");
-      fillPoly([[-30 - wingOut, -70], [30 + wingOut, -70], [28 + wingOut, -62], [-28 - wingOut, -62]], "#dfe8f5");
+      fillPoly([[-42 - wingOut, -76], [42 + wingOut, -76], [36 + wingOut, -46], [-36 - wingOut, -46]], armor.dk);
+      fillPoly([[-38 - wingOut, -72], [38 + wingOut, -72], [33 + wingOut, -49], [-33 - wingOut, -49]], armor.mid);
+      fillPoly([[-30 - wingOut, -70], [30 + wingOut, -70], [28 + wingOut, -62], [-28 - wingOut, -62]], armor.hi);
 
-      fillPoly([[-42 - wingOut, 34], [42 + wingOut, 34], [34 + wingOut, 78], [-34 - wingOut, 78]], "#090d1a");
-      fillPoly([[-38 - wingOut, 38], [38 + wingOut, 38], [31 + wingOut, 74], [-31 - wingOut, 74]], "#2a3754");
-      fillPoly([[-32 - wingOut, 41], [32 + wingOut, 41], [28 + wingOut, 52], [-28 - wingOut, 52]], "#b8c7de");
+      fillPoly([[-42 - wingOut, 34], [42 + wingOut, 34], [34 + wingOut, 78], [-34 - wingOut, 78]], armor.dk);
+      fillPoly([[-38 - wingOut, 38], [38 + wingOut, 38], [31 + wingOut, 74], [-31 - wingOut, 74]], armor.mid);
+      fillPoly([[-32 - wingOut, 41], [32 + wingOut, 41], [28 + wingOut, 52], [-28 - wingOut, 52]], armor.lt);
 
-      ctx.fillStyle = "#8ca2c4";
+      ctx.fillStyle = armor.hi;
       for (const rx of [-32 - wingOut, 29 + wingOut]) {
         ctx.fillRect(rx, -68, 3, 3);
         ctx.fillRect(rx, -54, 3, 3);
@@ -4220,7 +5324,7 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(-6, 59, 12, 2);
 
-      ctx.fillStyle = "#161d2e";
+      ctx.fillStyle = armor.dk;
       ctx.fillRect(-20, 74, 40, 10);
 
       ctx.restore();
@@ -4288,6 +5392,7 @@
     function drawEntities() {
       const renderList = [];
       for (const o of obstacles) renderList.push({ type: "obs", z: o.z, obj: o });
+      for (const lc of lonsdaleiteCrystals) renderList.push({ type: "lsd", z: lc.z, obj: lc });
       for (const c of corpses) renderList.push({ type: "corpse", z: c.z, obj: c });
       for (const g of gibs) renderList.push({ type: "gib", z: g.z, obj: g });
       for (const eb of enemyBolts) renderList.push({ type: "ebolt", z: eb.z, obj: eb });
@@ -4307,6 +5412,23 @@
           const sz = Math.max(1, Math.round(o.size * sc * 0.58));
           ctx.fillStyle = o.color;
           ctx.fillRect(sx - (sz >> 1), sy - (sz >> 1), sz, sz);
+          continue;
+        }
+
+        if (item.type === "lsd") {
+          const dw = Math.max(6, Math.round(SPRITES.lonsdaleite.width * sc * 0.92));
+          const dh = Math.max(7, Math.round(SPRITES.lonsdaleite.height * sc * 0.92));
+          if (sx + dw < -20 || sx - dw > W + 20 || sy + dh < -20 || sy - dh > H + 20) continue;
+          const pulse = 0.25 + Math.abs(Math.sin(elapsed * 14 + o.age * 8)) * 0.35;
+          ctx.save();
+          ctx.fillStyle = "rgba(94, 250, 255, " + pulse.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(4, Math.round(dw * 0.72)), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.translate(sx, sy);
+          ctx.rotate(Math.sin(elapsed * 8 + o.age * 10) * 0.32);
+          ctx.drawImage(SPRITES.lonsdaleite, -(dw >> 1), -(dh >> 1), dw, dh);
+          ctx.restore();
           continue;
         }
 
@@ -4338,6 +5460,38 @@
             ctx.drawImage(o.sprite1, -(dw1 >> 1), -(dh1 >> 1), dw1, dh1); ctx.restore();
             ctx.save(); ctx.translate(sx2, sy2); ctx.rotate(o.rot2);
             ctx.drawImage(o.sprite2, -(dw1 >> 1), -(dh1 >> 1), dw1, dh1); ctx.restore();
+          } else if (o.type === "disembowel") {
+            // Animated whipping rope of bloody intestines trailing from ripped-open torso!
+            const dw = Math.max(5, Math.round(o.sprite.width * sc * 0.86));
+            const dh = Math.max(5, Math.round(o.sprite.height * sc * 0.86));
+            for (let k = 1; k <= 8; k++) {
+              const gx = sx + Math.round(Math.sin((o.gutPhase || 0) - k * 0.65) * (3 + k * 1.4) * sc * 0.55);
+              const gy = sy + Math.round((dh * 0.25) + k * 4.2 * sc * 0.65);
+              const gsz = Math.max(2, Math.round((4.5 - k * 0.25) * sc * 0.52));
+              ctx.fillStyle = k % 2 === 0 ? "#ff7a94" : "#d90f2b";
+              ctx.fillRect(gx - (gsz >> 1), gy - (gsz >> 1), gsz, gsz);
+            }
+            ctx.save(); ctx.translate(sx, sy); ctx.rotate(o.rot);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh); ctx.restore();
+          } else if (o.type === "alien_boil") {
+            // Swelling pulsating green alien about to explode in neon bile!
+            const swell = 1.0 + Math.max(0, 0.42 - o.timer) * 1.45 + Math.sin(elapsed * 45) * 0.08;
+            const dw = Math.max(6, Math.round(o.sprite.width * sc * 0.85 * swell));
+            const dh = Math.max(6, Math.round(o.sprite.height * sc * 0.85 * swell));
+            ctx.save(); ctx.translate(sx, sy); ctx.rotate(o.rot);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh);
+            ctx.fillStyle = "rgba(180, 255, 50, 0.38)";
+            ctx.fillRect(-(dw >> 2), -(dh >> 2), dw >> 1, dh >> 1);
+            ctx.restore();
+          } else if (o.type === "skeleton") {
+            // Rattling bloody skeleton flashes bone-white & crimson before shattering!
+            const dw = Math.max(5, Math.round(o.sprite.width * sc * 0.88));
+            const dh = Math.max(5, Math.round(o.sprite.height * sc * 0.88));
+            const jx = Math.round((Math.random() - 0.5) * 3);
+            const jy = Math.round((Math.random() - 0.5) * 3);
+            ctx.save(); ctx.translate(sx + jx, sy + jy); ctx.rotate(o.rot);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh);
+            ctx.restore();
           } else {
             const dw = Math.max(4, Math.round(o.sprite.width * sc * 0.85));
             const dh = Math.max(4, Math.round(o.sprite.height * sc * 0.85));
@@ -4554,6 +5708,17 @@
         drawText("STAGE " + (zoneIdx + 1) + "/5", W - 7, 20, "#8fb2e6", 1, "right");
       }
 
+      // Sleek Lonsdaleite Currency Pill (top-right below visor bezel)
+      const lsdText = "^" + saveData.lonsdaleite + " LSD";
+      const pillW = Math.max(58, lsdText.length * 6 + 10);
+      ctx.fillStyle = "rgba(8, 16, 36, 0.82)";
+      ctx.fillRect(W - pillW - 6, 39, pillW, 13);
+      ctx.fillStyle = "#5efaff";
+      ctx.fillRect(W - pillW - 6, 39, pillW, 1);
+      ctx.fillStyle = "#b87cff";
+      ctx.fillRect(W - pillW - 6, 51, pillW, 1);
+      drawText(lsdText, W - 10, 42, "#8cf8ff", 1, "right");
+
       // Left-Edge Vertical Shield Charge Bar
       const gx = 7, gy = 148, gh = 110;
       ctx.fillStyle = "#0a1024"; ctx.fillRect(gx - 2, gy - 2, 10, gh + 4);
@@ -4563,9 +5728,9 @@
       ctx.fillRect(gx, gy + (gh - fillH), 6, fillH);
       drawText("SHD", 3, gy + gh + 6, player.shieldUp ? "#ffe84d" : "#7ea4de", 1, "left");
 
-      // Bottom-Right Equipped Weapon & Rare Ammo Readout (clear of bottom-left touch SHIELD button!)
+      // Bottom-Right Equipped Weapon & Rare Ammo Readout (clear of enlarged bottom-left SHIELD button!)
       const wDef = WEAPONS[player.weaponId];
-      const ammoStr = player.weaponId === "pulse" ? "INF" : String(player.weaponAmmo);
+      const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
       drawText(biome.name, W - 8, H - 34, biome.horizonGlow, 1, "right");
       ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
       ctx.fillRect(W - 134, H - 23, 128, 17);
@@ -4574,13 +5739,13 @@
       drawText(wDef.name + " [" + ammoStr + "]", W - 10, H - 18, wDef.color, 1, "right");
 
       if (player.shieldUp) {
-        drawText("AEGIS SHIELD ACTIVE", CX, 42, "#42fff0", 1, "center");
+        drawText("AEGIS SHIELD ACTIVE", CX, 58, "#42fff0", 1, "center");
       } else if (player.overdriveTimer > 0) {
-        drawText("OVERDRIVE!", CX, 42, "#ffe84d", 1, "center");
+        drawText("OVERDRIVE!", CX, 58, "#ffe84d", 1, "center");
       }
 
       if (zoneBannerTimer > 0 && gameState === STATE.PLAYING) {
-        const yOff = 60;
+        const yOff = 74;
         ctx.fillStyle = "rgba(8, 12, 28, 0.80)";
         ctx.fillRect(8, yOff - 5, W - 16, 28);
         ctx.fillStyle = biome.horizonGlow;
@@ -4597,39 +5762,59 @@
       ctx.fillStyle = "rgba(6, 9, 24, 0.56)";
       ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#38e8ff"; ctx.fillRect(22, 22, W - 44, 2);
-      ctx.fillStyle = "#ff2e4d"; ctx.fillRect(22, 26, W - 44, 1);
+      ctx.fillStyle = "#38e8ff"; ctx.fillRect(22, 18, W - 44, 2);
+      ctx.fillStyle = "#ff2e4d"; ctx.fillRect(22, 22, W - 44, 1);
 
-      drawText("FALLBREAKER", CX, 38, "#ffffff", 3, "center", "#172d6e");
-      drawText("ORBITAL MECH DESCENT", CX, 66, "#ffe84d", 1, "center");
-      drawText("TARGET: AETHEL-IX // 15000M", CX, 78, "#42fff0", 1, "center");
+      drawText("FALLBREAKER", CX, 32, "#ffffff", 3, "center", "#172d6e");
+      drawText("ORBITAL MECH DESCENT", CX, 60, "#ffe84d", 1, "center");
+      drawText("TARGET: AETHEL-IX // 15000M", CX, 72, "#42fff0", 1, "center");
 
-      // Heroic vertical centerpiece: Valkyrie-07 towering center stage!
-      drawHeroValkyrie(CX + 2, 214, 1.16, { visorClose: 0, wind: elapsed, pose: "stand" });
+      // Heroic vertical centerpiece: Feminine Valkyrie-07 in her currently equipped Armor!
+      drawHeroValkyrie(CX + 2, 202, 1.14, { visorClose: 0, wind: elapsed, pose: "stand" });
 
-      // Orbiting preview enemies, planet slab & rare weapon on upper flanks
+      // Orbiting preview enemies, planet slab, Lonsdaleite crystal & weapon on flanks
       const bob = Math.round(Math.sin(elapsed * 4) * 4);
       const af = (Math.floor(elapsed * 7)) & 1;
-      ctx.drawImage(SPRITES.planetChunks[0][2], 14, 102 + bob, 48, 34);
-      ctx.drawImage(SPRITES.trooper[af], 20, 262 - bob, 26, 30);
-      ctx.drawImage(SPRITES.alien[af], W - 52, 104 - bob, 36, 36);
-      ctx.drawImage(SPRITES.weaponDrops.railgun, W - 48, 268 + bob, 30, 22);
+      ctx.drawImage(SPRITES.planetChunks[0][2], 12, 98 + bob, 46, 32);
+      ctx.drawImage(SPRITES.trooper[af], 18, 254 - bob, 26, 30);
+      ctx.drawImage(SPRITES.alien[af], W - 50, 100 - bob, 34, 34);
+      ctx.drawImage(SPRITES.lonsdaleite, W - 42, 258 + bob, 22, 26);
 
-      drawText("SMASH PLANETS WITH YOUR SHIELD", CX, 344, "#7ef6ff", 1, "center");
-      drawText("LOOT RARE GUNS & REACH 0M!", CX, 358, "#d9ecff", 1, "center");
-      drawText("DRAG: STEER+FIRE  SHIELD: BLOCK", CX, 376, "#96b4e6", 1, "center");
+      // Lonsdaleite balance & active loadout
+      const eqArmor = getEquippedArmor();
+      const eqWeap = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
+      drawText("^" + saveData.lonsdaleite + " LONSDALEITE", CX, 326, "#8cf8ff", 1, "center");
+      drawText(eqArmor.name + " // " + eqWeap.name, CX, 340, "#ffe84d", 1, "center");
+      drawText("SMASH METEORS & PLANETS FOR ^LSD!", CX, 356, "#c8e4ff", 1, "center");
 
       if (((Math.floor(elapsed * 3.5)) & 1) === 0) {
         ctx.fillStyle = "#e01436";
-        ctx.fillRect(23, 396, 224, 28);
+        ctx.fillRect(23, 374, 224, 28);
         ctx.fillStyle = "#ffe84d";
-        ctx.fillRect(23, 396, 224, 2);
-        ctx.fillRect(23, 422, 224, 2);
-        drawText("TAP OR SPACE TO LAUNCH", CX, 406, "#ffffff", 1, "center");
+        ctx.fillRect(23, 374, 224, 2);
+        ctx.fillRect(23, 400, 224, 2);
+        drawText("TAP OR SPACE TO LAUNCH", CX, 384, "#ffffff", 1, "center");
+      } else {
+        ctx.fillStyle = "#9e0e28";
+        ctx.fillRect(23, 374, 224, 28);
+        ctx.fillStyle = "#ff9d2e";
+        ctx.fillRect(23, 374, 224, 1);
+        ctx.fillRect(23, 401, 224, 1);
+        drawText("TAP OR SPACE TO LAUNCH", CX, 384, "#ffe84d", 1, "center");
       }
 
+      // ARMORY STORE button (matches tap zone rawY 412..446!)
+      ctx.fillStyle = "#162044";
+      ctx.fillRect(23, 414, 224, 28);
+      ctx.strokeStyle = "#8cf8ff";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(23.5, 414.5, 223, 27);
+      ctx.fillStyle = "#c07cff";
+      ctx.fillRect(24, 415, 222, 2);
+      drawText("^ ARMORY STORE [B]", CX, 424, "#8cf8ff", 1, "center");
+
       if (highScore > 0) {
-        drawText("HIGH SCORE: " + String(highScore).padStart(7, "0"), CX, 442, "#42fff0", 1, "center");
+        drawText("HIGH SCORE: " + String(highScore).padStart(7, "0"), CX, 454, "#42fff0", 1, "center");
       }
     }
 
@@ -4648,37 +5833,62 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(34, 276, 202, 28);
       drawText("TAP HERE / R: RESTART", CX, 286, "#42f8ff", 1, "center");
+
+      // ARMORY STORE button (matches tap zone rawY 320..356!)
+      ctx.fillStyle = "#1b1d42";
+      ctx.fillRect(34, 324, 202, 28);
+      ctx.strokeStyle = "#b87cff";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(34.5, 324.5, 201, 27);
+      drawText("^ ARMORY STORE [B]", CX, 334, "#8cf8ff", 1, "center");
+
+      drawText("LONSDALEITE: ^" + saveData.lonsdaleite + " LSD", CX, 368, "#8cf8ff", 1, "center");
     }
 
     function drawGameOverOverlay() {
       ctx.fillStyle = "rgba(22, 4, 14, 0.85)";
       ctx.fillRect(0, 0, W, H);
 
-      drawText("FALLBREAKER", CX, 56, "#ff3352", 3, "center");
-      drawText("DOWN", CX, 86, "#ff3352", 3, "center");
-      drawText("SCORE: " + String(score).padStart(7, "0"), CX, 126, "#ffffff", 1, "center");
-      drawText("BEST : " + String(highScore).padStart(7, "0"), CX, 142, "#ffe84d", 1, "center");
+      drawText("FALLBREAKER", CX, 46, "#ff3352", 3, "center");
+      drawText("DOWN", CX, 76, "#ff3352", 3, "center");
+      drawText("SCORE: " + String(score).padStart(7, "0"), CX, 114, "#ffffff", 1, "center");
+      drawText("BEST : " + String(highScore).padStart(7, "0"), CX, 128, "#ffe84d", 1, "center");
 
       ctx.fillStyle = "rgba(12, 20, 46, 0.88)";
-      ctx.fillRect(16, 166, W - 32, 134);
+      ctx.fillRect(16, 148, W - 32, 152);
       ctx.fillStyle = "#38d9ff";
-      ctx.fillRect(16, 166, W - 32, 2);
+      ctx.fillRect(16, 148, W - 32, 2);
       ctx.fillRect(16, 298, W - 32, 2);
 
-      drawText("DROP DISTANCE : " + Math.round(totalDropped) + "M", CX, 180, "#9ef6ff", 1, "center");
-      drawText("ALTITUDE LEFT : " + Math.max(0, Math.round(altitude)) + "M", CX, 198, "#9ef6ff", 1, "center");
-      drawText("ENEMIES KILLED: " + enemiesDestroyed, CX, 216, "#ff6b86", 1, "center");
-      drawText("ROCKS SMASHED : " + rocksSmashed, CX, 234, "#47ff94", 1, "center");
-      drawText("SHIELD BLOCKS : " + shieldBlocks, CX, 252, "#42fff0", 1, "center");
-      drawText("RARE WEAPONS  : " + rareWeaponsFound, CX, 270, "#ffe84d", 1, "center");
+      drawText("DROP DISTANCE : " + Math.round(totalDropped) + "M", CX, 160, "#9ef6ff", 1, "center");
+      drawText("ALTITUDE LEFT : " + Math.max(0, Math.round(altitude)) + "M", CX, 178, "#9ef6ff", 1, "center");
+      drawText("ENEMIES KILLED: " + enemiesDestroyed, CX, 196, "#ff6b86", 1, "center");
+      drawText("ROCKS SMASHED : " + rocksSmashed, CX, 214, "#47ff94", 1, "center");
+      drawText("SHIELD BLOCKS : " + shieldBlocks, CX, 232, "#42fff0", 1, "center");
+      drawText("RARE WEAPONS  : " + rareWeaponsFound, CX, 250, "#ffe84d", 1, "center");
+      drawText("LONSDALEITE   : +" + runLonsdaleite + " (^" + saveData.lonsdaleite + ")", CX, 270, "#8cf8ff", 1, "center");
 
-      drawText("REACH 0M TO LAND ON AETHEL-IX!", CX, 314, "#ffe84d", 1, "center");
+      drawText("UPGRADE IN ARMORY OR DROP AGAIN!", CX, 314, "#ffe84d", 1, "center");
 
       if (((Math.floor(elapsed * 3.5)) & 1) === 0) {
         ctx.fillStyle = "#22a8ff";
         ctx.fillRect(25, 342, 220, 28);
         drawText("TAP OR SPACE TO DROP AGAIN", CX, 352, "#ffffff", 1, "center");
+      } else {
+        ctx.fillStyle = "#166bb0";
+        ctx.fillRect(25, 342, 220, 28);
+        drawText("TAP OR SPACE TO DROP AGAIN", CX, 352, "#d8f2ff", 1, "center");
       }
+
+      // ARMORY STORE button (matches tap zone rawY 384..418!)
+      ctx.fillStyle = "#1b1d42";
+      ctx.fillRect(25, 386, 220, 28);
+      ctx.strokeStyle = "#8cf8ff";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(25.5, 386.5, 219, 27);
+      ctx.fillStyle = "#c07cff";
+      ctx.fillRect(26, 387, 218, 2);
+      drawText("^ ARMORY STORE [B]", CX, 396, "#8cf8ff", 1, "center");
     }
 
     function render() {
