@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FALLBREAKER" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#050712" />
   <title>FALLBREAKER — Orbital Mech Descent</title>
-  <meta name="description" content="Vertical mobile-first hi-bit retro-futuristic orbital mech descent action game featuring a kinetic ballistic shield, rare enemy weapons, animated cutscenes, and 5 planetary atmospheres." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23070b1f'/%3E%3Crect x='2' y='1' width='4' height='2' fill='%2338f5ff'/%3E%3Crect x='1' y='3' width='6' height='3' fill='%23e01432'/%3E%3Crect x='2' y='6' width='4' height='1' fill='%23ffe84d'/%3E%3C/svg%3E" />
+  <meta name="description" content="Retro-futuristic orbital mech descent shooter featuring a kinetic ballistic shield, 15 planetary worlds, capital warships, Gunsmith armory, and ergonomic iPhone twin-thumb controls." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -33,6 +37,7 @@
       align-items: center;
       justify-content: center;
       overscroll-behavior: none;
+      touch-action: none;
     }
 
     #game-shell {
@@ -44,14 +49,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
-      gap: 6px;
+      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 5px;
     }
 
     #viewport-frame {
       position: relative;
-      width: min(calc(100vw - 12px), calc((100dvh - 40px) * 16 / 9));
-      height: min(calc(100dvh - 40px), calc((100vw - 12px) * 9 / 16));
+      width: min(calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc((100dvh - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));
+      height: min(calc(100dvh - 38px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc((100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)) * 9 / 16));
       aspect-ratio: 16 / 9;
       background: #070b1e;
       border: 2px solid #2b447d;
@@ -89,7 +94,7 @@
       opacity: 0;
     }
 
-    /* Enlarged Tactile Landscape On-Screen Shield, Breach & Execution Trigger */
+    /* Large Ergonomic Lower-Left Shield, Breach & Execution Trigger */
     #touch-shield-btn {
       position: absolute;
       left: 12px;
@@ -99,10 +104,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 118px;
-      height: 58px;
+      min-width: 126px;
+      height: 62px;
       padding: 6px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 2.5px solid #42f8ff;
       background: rgba(8, 24, 54, 0.84);
       color: #ffffff;
@@ -114,6 +119,15 @@
       box-shadow: 0 0 18px rgba(56, 245, 255, 0.38), inset 0 0 14px rgba(56, 245, 255, 0.2);
       cursor: pointer;
       touch-action: none;
+    }
+
+    body.touch-ui #touch-shield-btn:not(.breach-pulse) {
+      min-width: 138px;
+      height: 70px;
+      font-size: 15px;
+      border-width: 3px;
+      left: 12px;
+      bottom: 10px;
     }
 
     #touch-shield-btn .sub {
@@ -157,6 +171,107 @@
     @keyframes breachPulse {
       from { transform: translateX(-50%) scale(0.98); }
       to   { transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* Bottom-Right Mobile Aim & Shoot Virtual Joystick (keeps thumbs off center action!) */
+    #touch-joy-pad {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 6;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(66, 248, 255, 0.85);
+      background: radial-gradient(circle, rgba(16, 48, 98, 0.68) 0%, rgba(6, 18, 46, 0.82) 100%);
+      box-shadow: 0 0 20px rgba(56, 245, 255, 0.34), inset 0 0 18px rgba(56, 245, 255, 0.18);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    #touch-joy-pad.visible {
+      display: flex;
+    }
+
+    #touch-joy-pad.firing {
+      border-color: #ffe84d;
+      box-shadow: 0 0 26px rgba(255, 232, 77, 0.62), inset 0 0 20px rgba(66, 248, 255, 0.32);
+    }
+
+    #touch-joy-pad .joy-cross {
+      pointer-events: none;
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(94, 242, 255, 0.36);
+    }
+
+    #touch-joy-pad .joy-cross::before,
+    #touch-joy-pad .joy-cross::after {
+      content: "";
+      position: absolute;
+      background: rgba(94, 242, 255, 0.28);
+    }
+
+    #touch-joy-pad .joy-cross::before {
+      left: 50%;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      transform: translateX(-50%);
+    }
+
+    #touch-joy-pad .joy-cross::after {
+      top: 50%;
+      left: 4px;
+      right: 4px;
+      height: 1px;
+      transform: translateY(-50%);
+    }
+
+    #touch-joy-knob {
+      pointer-events: none;
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #42fff0;
+      background: radial-gradient(circle at 35% 35%, #5efaff 0%, #1c5b9e 58%, #0a1f47 100%);
+      box-shadow: 0 0 14px rgba(66, 255, 240, 0.65);
+      transform: translate(0px, 0px);
+      will-change: transform;
+    }
+
+    #touch-joy-pad.firing #touch-joy-knob {
+      border-color: #ffe84d;
+      background: radial-gradient(circle at 35% 35%, #fff59e 0%, #ff5c2b 58%, #5e1028 100%);
+      box-shadow: 0 0 18px rgba(255, 232, 77, 0.85);
+    }
+
+    #touch-joy-pad .joy-lbl {
+      pointer-events: none;
+      position: absolute;
+      bottom: 6px;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #a8f4ff;
+      text-shadow: 0 1px 3px #040712;
+    }
+
+    #touch-joy-pad.firing .joy-lbl {
+      color: #ffe84d;
+    }
+
+    @media (pointer: coarse), (max-width: 960px) {
+      .controls-hint { display: none !important; }
+      #control-bar { justify-content: flex-end; gap: 6px; }
+      #touch-joy-pad { width: 108px; height: 108px; right: 10px; bottom: 8px; }
+      #touch-joy-knob { width: 42px; height: 42px; }
     }
 
     /* In-Game Landscape Armory Store Overlay (2-Column Widescreen Layout) */
@@ -698,6 +813,11 @@
         <span class="lbl">SHIELD</span>
         <span class="sub">HOLD / SHIFT</span>
       </button>
+      <div id="touch-joy-pad" role="slider" aria-label="Aim and Shoot Virtual Joystick">
+        <div class="joy-cross"></div>
+        <div id="touch-joy-knob"></div>
+        <span class="joy-lbl">AIM + FIRE</span>
+      </div>
 
       <section id="store-overlay" aria-label="Armory Store">
         <div class="store-header">
@@ -741,6 +861,7 @@
         <span class="kbd-pill hide-sm"><span class="kbd">B</span> Armory</span>
       </div>
       <div class="bar-actions">
+        <button id="btn-touch-pad" class="pixel-btn" type="button" title="Toggle Mobile Joystick Controls">PAD</button>
         <button id="btn-store" class="pixel-btn store-btn" type="button">STORE</button>
         <button id="btn-audio" class="pixel-btn active" type="button">SFX</button>
         <button id="btn-crt" class="pixel-btn active" type="button">CRT</button>
@@ -769,11 +890,20 @@
     const ctx = canvas.getContext("2d", { alpha: false });
     ctx.imageSmoothingEnabled = false;
 
+    const VISOR_VIGNETTE_GRAD = ctx.createRadialGradient(CX, CY, H * 0.26, CX, CY, W * 0.62);
+    VISOR_VIGNETTE_GRAD.addColorStop(0, "rgba(28, 130, 255, 0.00)");
+    VISOR_VIGNETTE_GRAD.addColorStop(0.72, "rgba(18, 96, 215, 0.12)");
+    VISOR_VIGNETTE_GRAD.addColorStop(1, "rgba(6, 46, 128, 0.34)");
+    const ENTITY_RENDER_LIST = [];
+
     const frameEl = document.getElementById("viewport-frame");
     const scanlinesEl = document.getElementById("scanlines");
     const touchShieldBtn = document.getElementById("touch-shield-btn");
     const touchShieldLbl = touchShieldBtn.querySelector(".lbl");
     const touchShieldSub = touchShieldBtn.querySelector(".sub");
+    const touchJoyPad = document.getElementById("touch-joy-pad");
+    const touchJoyKnob = document.getElementById("touch-joy-knob");
+    const btnTouchPad = document.getElementById("btn-touch-pad");
     const storeOverlay = document.getElementById("store-overlay");
     const storeTitleText = document.getElementById("store-title-text");
     const btnHeroValkyrie = document.getElementById("btn-hero-valkyrie");
@@ -807,16 +937,6 @@
       for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
       g.closePath();
       g.fill();
-    }
-
-    function strokePoly(pts, color, lw = 1, g = ctx) {
-      g.strokeStyle = color;
-      g.lineWidth = lw;
-      g.beginPath();
-      g.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-      g.closePath();
-      g.stroke();
     }
 
     // =========================================================================
@@ -1128,7 +1248,6 @@
         sizeScale: 1.20
       }
     };
-    const HERO_ORDER = ["valkyrie", "titan"];
 
     const saveData = {
       lonsdaleite: 0,
@@ -2694,8 +2813,35 @@
       touchShieldDown: false,
       steerPointerId: null,
       shieldPointerId: null,
+      joyPointerId: null,
+      joyActive: false,
+      joyX: 0,
+      joyY: 0,
       controlMode: "mouse"
     };
+
+    let touchModeActive = (
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      ("ontouchstart" in window) ||
+      (navigator.maxTouchPoints > 0) ||
+      window.innerWidth <= 960
+    );
+    function setTouchMode(enabled) {
+      touchModeActive = !!enabled;
+      document.body.classList.toggle("touch-ui", touchModeActive);
+      btnTouchPad.classList.toggle("active", touchModeActive);
+      if (!touchModeActive && input.joyActive) {
+        input.joyPointerId = null;
+        input.joyActive = false;
+        input.joyX = 0;
+        input.joyY = 0;
+        touchJoyPad.classList.remove("firing");
+        touchJoyKnob.style.transform = "translate(0px, 0px)";
+      }
+      if (typeof syncTouchShieldUI === "function") syncTouchShieldUI();
+    }
+    document.body.classList.toggle("touch-ui", touchModeActive);
+    btnTouchPad.classList.toggle("active", touchModeActive);
 
     const STATE = {
       TITLE: 0,
@@ -2887,6 +3033,16 @@
       const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && (showTunnel || (breach.isShip && !breach.smashed));
       const showExec = !storeOpen && gameState === STATE.EXECUTION && !exec.imploded;
       const recharging = showDuringPlay && player.shieldBreakLock > 0;
+      const showJoy = showDuringPlay && touchModeActive;
+      touchJoyPad.classList.toggle("visible", showJoy);
+      if (!showJoy && input.joyActive) {
+        input.joyPointerId = null;
+        input.joyActive = false;
+        input.joyX = 0;
+        input.joyY = 0;
+        touchJoyPad.classList.remove("firing");
+        touchJoyKnob.style.transform = "translate(0px, 0px)";
+      }
       touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach || showExec);
       touchShieldBtn.classList.toggle("breach-pulse", showBreach || showExec);
       touchShieldBtn.classList.toggle("active", !showBreach && !showExec && !recharging && (player.shieldUp || input.touchShieldDown));
@@ -2897,19 +3053,19 @@
           exec.type === "visor_crush" ? "SMASH FIST!" :
           exec.type === "point_blank" ? "PULL TRIGGER!" :
                                         "CRUSH!";
-        touchShieldSub.textContent = "TAP / SPACE FAST";
+        touchShieldSub.textContent = touchModeActive ? "TAP FAST!" : "TAP / SPACE FAST";
       } else if (showTunnel && breach.phase === "tunnel") {
         touchShieldLbl.textContent = "DRILL CORE!";
-        touchShieldSub.textContent = "MASH SHIFT / TAP!";
+        touchShieldSub.textContent = touchModeActive ? "TAP FAST!" : "MASH SHIFT / TAP!";
       } else if (showBreach) {
         touchShieldLbl.textContent = breach.isShip ? "CRASH SHIP!" : "BREACH CRUST!";
-        touchShieldSub.textContent = "MASH SHIFT / TAP";
+        touchShieldSub.textContent = touchModeActive ? "TAP TO SMASH!" : "MASH SHIFT / TAP";
       } else if (recharging) {
         touchShieldLbl.textContent = "RECHARGING";
         touchShieldSub.textContent = Math.ceil(player.shieldBreakLock) + "S COOLDOWN";
       } else {
         touchShieldLbl.textContent = player.shieldUp ? "AEGIS ON" : "SHIELD";
-        touchShieldSub.textContent = "HOLD / SHIFT";
+        touchShieldSub.textContent = touchModeActive ? "HOLD TO BLOCK" : "HOLD / SHIFT";
       }
     }
 
@@ -3350,8 +3506,13 @@
       syncTouchShieldUI();
     }
 
+    let cachedCanvasRect = null;
+    const refreshCanvasRect = () => { cachedCanvasRect = canvas.getBoundingClientRect(); };
+    window.addEventListener("resize", () => { cachedCanvasRect = null; });
+    window.addEventListener("orientationchange", () => { cachedCanvasRect = null; });
+
     function getCanvasCoords(e, applyTouchOffset = false) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = cachedCanvasRect || (cachedCanvasRect = canvas.getBoundingClientRect());
       if (!rect.width || !rect.height) return { x: CX, y: CY, rawX: CX, rawY: CY };
       const rawX = ((e.clientX - rect.left) / rect.width) * W;
       const rawY = ((e.clientY - rect.top) / rect.height) * H;
@@ -3372,10 +3533,11 @@
       return pt;
     }
 
-    // Dedicated multi-touch Enlarged Shield / Planet-Smash / Core-Tunnel / Execution-Crush button
+    // Dedicated multi-touch Large Lower-Left Shield / Planet-Smash / Core-Tunnel / Execution-Crush button
     touchShieldBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       e.preventDefault();
+      if (e.pointerType === "touch" && !touchModeActive) setTouchMode(true);
       audio.unlock();
       if (gameState === STATE.EXECUTION) {
         tapExecutionStrike();
@@ -3400,9 +3562,76 @@
     touchShieldBtn.addEventListener("pointerup", releaseTouchShield);
     touchShieldBtn.addEventListener("pointercancel", releaseTouchShield);
 
+    // Dedicated multi-touch Bottom-Right Aim & Shoot Virtual Joystick (keeps fingers off center action!)
+    let cachedJoyRect = null;
+    const updateJoyFromEvent = (e) => {
+      const jr = cachedJoyRect || (cachedJoyRect = touchJoyPad.getBoundingClientRect());
+      if (!jr.width || !jr.height) return;
+      const cx = jr.left + jr.width * 0.5;
+      const cy = jr.top + jr.height * 0.5;
+      const maxR = Math.max(24, jr.width * 0.34);
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      touchJoyKnob.style.transform = "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px)";
+      const nx = dx / maxR;
+      const ny = dy / maxR;
+      const mag = Math.hypot(nx, ny);
+      if (mag < 0.06) {
+        input.joyX = 0;
+        input.joyY = 0;
+      } else {
+        input.joyX = Math.max(-1, Math.min(1, nx));
+        input.joyY = Math.max(-1, Math.min(1, ny));
+      }
+      input.controlMode = "joystick";
+    };
+
+    const releaseTouchJoy = (e) => {
+      if (input.joyPointerId !== null && e.pointerId !== input.joyPointerId) return;
+      input.joyPointerId = null;
+      input.joyActive = false;
+      input.joyX = 0;
+      input.joyY = 0;
+      cachedJoyRect = null;
+      touchJoyPad.classList.remove("firing");
+      touchJoyKnob.style.transform = "translate(0px, 0px)";
+    };
+
+    touchJoyPad.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.pointerType === "touch" && !touchModeActive) setTouchMode(true);
+      audio.unlock();
+      if (gameState !== STATE.PLAYING || storeOpen) return;
+      cachedJoyRect = touchJoyPad.getBoundingClientRect();
+      input.joyPointerId = e.pointerId;
+      input.joyActive = true;
+      touchJoyPad.classList.add("firing");
+      try { touchJoyPad.setPointerCapture(e.pointerId); } catch (_) {}
+      updateJoyFromEvent(e);
+    });
+    touchJoyPad.addEventListener("pointermove", (e) => {
+      if (input.joyPointerId === null || e.pointerId !== input.joyPointerId) return;
+      e.stopPropagation();
+      e.preventDefault();
+      updateJoyFromEvent(e);
+    });
+    touchJoyPad.addEventListener("pointerup", releaseTouchJoy);
+    touchJoyPad.addEventListener("pointercancel", releaseTouchJoy);
+
+    btnTouchPad.addEventListener("click", () => {
+      setTouchMode(!touchModeActive);
+    });
+
     frameEl.addEventListener("pointermove", (e) => {
       if (storeOpen) return;
-      if (e.pointerId === input.shieldPointerId) return;
+      if (e.pointerId === input.shieldPointerId || e.pointerId === input.joyPointerId) return;
+      if (input.joyActive) return;
       if (input.steerPointerId !== null && e.pointerId !== input.steerPointerId) return;
       updateMouseFromEvent(e);
     });
@@ -3410,6 +3639,9 @@
     frameEl.addEventListener("pointerdown", (e) => {
       if (storeOpen) return;
       if (e.target === touchShieldBtn || touchShieldBtn.contains(e.target)) return;
+      if (e.target === touchJoyPad || touchJoyPad.contains(e.target)) return;
+      if (e.pointerType === "touch" && !touchModeActive) setTouchMode(true);
+      refreshCanvasRect();
       audio.unlock();
       const pt = updateMouseFromEvent(e);
       if (gameState === STATE.EXECUTION) {
@@ -3482,6 +3714,8 @@
         }
         return;
       }
+      // On touch mode with joystick active, avoid accidental center-screen taps overriding joystick!
+      if (touchModeActive && e.pointerType === "touch") return;
       input.steerPointerId = e.pointerId;
       input.mouseDown = true;
     });
@@ -3489,6 +3723,10 @@
     const releaseSteerPointer = (e) => {
       if (e.pointerId === input.shieldPointerId) {
         releaseTouchShield(e);
+        return;
+      }
+      if (e.pointerId === input.joyPointerId) {
+        releaseTouchJoy(e);
         return;
       }
       if (e.button === 2) {
@@ -3662,6 +3900,7 @@
           maxLife: 0.8
         });
       }
+      if (particles.length > 220) particles.splice(0, particles.length - 220);
     }
 
     function addVisorBloodSplatter(count = 3, screenBiasX = CX, slime = false) {
@@ -3677,6 +3916,7 @@
         }
         visorSplatters.push({ x: sx, y: sy, r, dripY: 0, life: 3.4 + Math.random() * 1.6, maxLife: 5.0, drops, slime });
       }
+      if (visorSplatters.length > 18) visorSplatters.splice(0, visorSplatters.length - 18);
     }
 
     function spawnBloodAndGutsGibs(wx, wy, wz, count = 8, power = 1.0) {
@@ -4302,11 +4542,11 @@
 
     function spawnWave() {
       waveStep++;
-      // +6% enemy density & difficulty ramp per level (+1% higher than previous +5%/level!)
+      // +6% enemy density & difficulty ramp per level, boosted +25% overall difficulty!
       const enemyLevelScale = Math.pow(1.06, zoneIdx);
       // +1% asteroid spawn scaling per level!
       const asteroidLevelScale = Math.pow(1.01, zoneIdx);
-      const diff = 0.85 + Math.min(14, zoneIdx) * 0.08 + (sector - 1) * 0.35;
+      const diff = (0.85 + Math.min(14, zoneIdx) * 0.08 + (sector - 1) * 0.35) * 1.25;
       const roll = Math.random();
 
       if (waveStep % 12 === 0) {
@@ -4334,8 +4574,8 @@
           x: Math.max(-96, Math.min(96, player.x * 0.45 + (Math.random() - 0.5) * 86)),
           y: Math.max(-54, Math.min(54, player.y * 0.45 + (Math.random() - 0.5) * 48)),
           z: FAR_Z,
-          vx: (Math.random() - 0.5) * 18,
-          vy: (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 22,
+          vy: (Math.random() - 0.5) * 18,
           hitRx: 17,
           hitRy: 16,
           hp: 4,
@@ -4345,7 +4585,7 @@
           destructible: true,
           isEnemy: true,
           isAlien: true,
-          fireTimer: Math.max(0.68, 1.15 - zoneIdx * 0.03),
+          fireTimer: Math.max(0.54, (1.15 - zoneIdx * 0.03) * 0.80),
           hitFlash: 0,
           grazed: false,
           points: 850
@@ -4364,8 +4604,8 @@
           x: Math.max(-96, Math.min(96, player.x * 0.5 + (Math.random() - 0.5) * 82)),
           y: Math.max(-54, Math.min(54, player.y * 0.5 + (Math.random() - 0.5) * 46)),
           z: FAR_Z,
-          vx: (Math.random() - 0.5) * 22,
-          vy: (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 26,
+          vy: (Math.random() - 0.5) * 19,
           hitRx: 16,
           hitRy: 16,
           hp: 4,
@@ -4376,7 +4616,7 @@
           isEnemy: true,
           isAlien: true,
           isHybrid: true,
-          fireTimer: Math.max(0.62, 1.08 - zoneIdx * 0.025),
+          fireTimer: Math.max(0.50, (1.08 - zoneIdx * 0.025) * 0.80),
           hitFlash: 0,
           grazed: false,
           points: 720
@@ -4384,19 +4624,19 @@
         return;
       }
 
-      // Enemy wave share compounds +6% per level; asteroid wave share compounds +1% per level!
-      const enemyChance = Math.min(0.64, 0.30 * enemyLevelScale);
-      const asteroidChance = Math.min(0.24, 0.19 * asteroidLevelScale);
+      // +25% boosted enemy & asteroid spawn shares (compounding +6%/level enemies, +1%/level asteroids!)
+      const enemyChance = Math.min(0.70, 0.375 * enemyLevelScale);
+      const asteroidChance = Math.min(0.28, 0.238 * asteroidLevelScale);
       const nonEnemyRoll = 1.0 - enemyChance;
-      const planetCutoff = Math.max(alienChance + hybridChance + 0.06, nonEnemyRoll - asteroidChance);
+      const planetCutoff = Math.max(alienChance + hybridChance + 0.04, nonEnemyRoll - asteroidChance);
 
       if (roll < planetCutoff) {
-        // Pieces of planets (easier solo chunks early, pairs later)
-        const count = Math.random() < Math.min(0.50, 0.18 * enemyLevelScale) ? 2 : 1;
+        // Pieces of planets
+        const count = Math.random() < Math.min(0.58, 0.22 * enemyLevelScale) ? 2 : 1;
         for (let i = 0; i < count; i++) {
           const variant = Math.random() < 0.52 ? 2 : (Math.random() < 0.5 ? 0 : 1);
           const cracked = (variant === 2);
-          const nearPlayer = (i === 0 && Math.random() < 0.58);
+          const nearPlayer = (i === 0 && Math.random() < 0.62);
           const pxOff = nearPlayer ? player.x + (Math.random() - 0.5) * 72 : (Math.random() - 0.5) * 218;
           const pyOff = nearPlayer ? player.y + (Math.random() - 0.5) * 46 : (Math.random() - 0.5) * 114;
           obstacles.push({
@@ -4404,7 +4644,7 @@
             x: Math.max(-114, Math.min(114, pxOff)),
             y: Math.max(-62, Math.min(62, pyOff)),
             z: FAR_Z + i * 28,
-            vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 5,
+            vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 6,
             hitRx: 22, hitRy: 16,
             hp: cracked ? 3 : 999, maxHp: cracked ? 3 : 999,
             cracked,
@@ -4413,24 +4653,24 @@
           });
         }
       } else if (roll < nonEnemyRoll) {
-        // Asteroids (great LSD harvest targets — +1% more per level!)
-        const num = Math.random() < Math.min(0.42, 0.15 * asteroidLevelScale + zoneIdx * 0.01) ? 2 : 1;
+        // Asteroids (+25% higher density & frequency!)
+        const num = Math.random() < Math.min(0.56, 0.22 * asteroidLevelScale + zoneIdx * 0.014) ? 2 : 1;
         for (let i = 0; i < num; i++) {
           let mat = "rock";
           if (zoneIdx === 1 || zoneIdx === 4 || zoneIdx === 8 || zoneIdx === 14) mat = Math.random() < 0.6 ? "molten" : "rock";
-          else if (zoneIdx >= 2 && Math.random() < 0.32) mat = "iron";
-          else if (Math.random() < 0.25) mat = "molten";
+          else if (zoneIdx >= 2 && Math.random() < 0.34) mat = "iron";
+          else if (Math.random() < 0.26) mat = "molten";
           const sprites = SPRITES.asteroids[mat];
           const spr = sprites[Math.floor(Math.random() * sprites.length)];
-          const aimAtPlayer = (i === 0 && Math.random() < 0.50);
-          const ax = aimAtPlayer ? player.x + (Math.random() - 0.5) * 58 : (Math.random() - 0.5) * 218;
-          const ay = aimAtPlayer ? player.y + (Math.random() - 0.5) * 40 : (Math.random() - 0.5) * 116;
+          const aimAtPlayer = (i === 0 && Math.random() < 0.58);
+          const ax = aimAtPlayer ? player.x + (Math.random() - 0.5) * 54 : (Math.random() - 0.5) * 218;
+          const ay = aimAtPlayer ? player.y + (Math.random() - 0.5) * 38 : (Math.random() - 0.5) * 116;
           obstacles.push({
             kind: "asteroid", mat,
             x: Math.max(-114, Math.min(114, ax)),
             y: Math.max(-62, Math.min(62, ay)),
-            z: FAR_Z + i * 20,
-            vx: (Math.random() - 0.5) * 13 * diff, vy: (Math.random() - 0.5) * 10 * diff,
+            z: FAR_Z + i * 18,
+            vx: (Math.random() - 0.5) * 14 * diff, vy: (Math.random() - 0.5) * 11 * diff,
             hitRx: 13, hitRy: 13,
             hp: mat === "iron" ? 4 : 2, maxHp: mat === "iron" ? 4 : 2,
             sprite: spr, shootable: true, destructible: true, hitFlash: 0, grazed: false,
@@ -4438,13 +4678,13 @@
           });
         }
       } else {
-        // Human enemy troopers: lighter & mostly solo in Stage 1, scaling +6% per stage into fierce squads!
+        // Human enemy troopers (+25% higher squad pressure & 25% faster fire cadence!)
         // Stage 5+ (zoneIdx >= 4) unlocks the Jetpack Rocket Launcher Trooper!
         const enemyRoll = Math.random();
-        const rocketCutoff = zoneIdx >= 4 ? 0.78 : 1.01;
-        const heavyCutoff = zoneIdx >= 4 ? 0.62 : Math.max(0.72, 0.92 - zoneIdx * 0.014);
-        const gliderCutoff = zoneIdx >= 4 ? 0.44 : Math.max(0.48, 0.68 - zoneIdx * 0.012);
-        const baseFireDelay = Math.max(0.62, 1.24 - zoneIdx * 0.042);
+        const rocketCutoff = zoneIdx >= 4 ? 0.76 : 1.01;
+        const heavyCutoff = zoneIdx >= 4 ? 0.60 : Math.max(0.70, 0.90 - zoneIdx * 0.015);
+        const gliderCutoff = zoneIdx >= 4 ? 0.42 : Math.max(0.46, 0.66 - zoneIdx * 0.013);
+        const baseFireDelay = Math.max(0.48, (1.24 - zoneIdx * 0.042) * 0.80);
 
         if (enemyRoll >= rocketCutoff) {
           // STAGE 5+ JETPACK ROCKET LAUNCHER TROOPER: hovers, aims laser lock-on, and fires tracking rockets!
@@ -4454,8 +4694,8 @@
             x: Math.max(-98, Math.min(98, player.x * 0.45 + (Math.random() - 0.5) * 96)),
             y: Math.max(-52, Math.min(52, player.y * 0.45 + (Math.random() - 0.5) * 44)),
             z: FAR_Z,
-            vx: (Math.random() - 0.5) * 20,
-            vy: (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 24,
+            vy: (Math.random() - 0.5) * 16,
             hitRx: 15,
             hitRy: 15,
             hp: 3,
@@ -4467,26 +4707,26 @@
             isRocket: true,
             aiming: false,
             aimTime: 0,
-            fireTimer: 0.78,
+            fireTimer: 0.68,
             hitFlash: 0,
             grazed: false,
             points: 520
           });
         } else if (enemyRoll < gliderCutoff) {
-          const pairChance = Math.min(0.80, 0.16 * enemyLevelScale);
-          const pair = Math.random() < pairChance ? 2 : 1;
+          const pairChance = Math.min(0.88, 0.24 * enemyLevelScale);
+          const pair = Math.random() < pairChance ? (zoneIdx >= 5 && Math.random() < 0.28 ? 3 : 2) : 1;
           const baseX = (Math.random() - 0.5) * 160;
           const baseY = (Math.random() - 0.5) * 86;
           for (let i = 0; i < pair; i++) {
             obstacles.push({
               kind: "enemy_trooper",
-              x: Math.max(-108, Math.min(108, baseX + (i === 0 ? -18 : 18) * (pair > 1 ? 1 : 0))),
-              y: Math.max(-58, Math.min(58, baseY + (i * 10))),
-              z: FAR_Z + i * 16,
-              vx: (Math.random() - 0.5) * 13, vy: (Math.random() - 0.5) * 10,
+              x: Math.max(-108, Math.min(108, baseX + (i - (pair - 1) * 0.5) * 28)),
+              y: Math.max(-58, Math.min(58, baseY + (i * 9))),
+              z: FAR_Z + i * 14,
+              vx: (Math.random() - 0.5) * 16, vy: (Math.random() - 0.5) * 12,
               hitRx: 12, hitRy: 14, hp: 2, maxHp: 2,
               frames: SPRITES.trooper, shootable: true, destructible: true, isEnemy: true,
-              fireTimer: baseFireDelay + Math.random() * 0.55, hitFlash: 0, grazed: false, points: 250
+              fireTimer: baseFireDelay + Math.random() * 0.44, hitFlash: 0, grazed: false, points: 250
             });
           }
         } else if (enemyRoll < heavyCutoff) {
@@ -5499,7 +5739,17 @@
 
       const maxX = 114;
       const maxY = 62;
-      if (input.controlMode === "mouse") {
+      if (input.controlMode === "joystick") {
+        // Bottom-right mobile virtual joystick: full-screen analog aiming & mech steering while auto-firing!
+        const targetAimX = CX + input.joyX * (W * 0.45);
+        const targetAimY = CY + input.joyY * (H * 0.40);
+        player.aimX += (targetAimX - player.aimX) * Math.min(1, dt * 22);
+        player.aimY += (targetAimY - player.aimY) * Math.min(1, dt * 22);
+        const targetX = input.joyX * maxX;
+        const targetY = input.joyY * maxY;
+        player.vx = (targetX - player.x) * 8.8;
+        player.vy = (targetY - player.y) * 8.8;
+      } else if (input.controlMode === "mouse") {
         player.aimX += (input.mouseX - player.aimX) * Math.min(1, dt * 28);
         player.aimY += (input.mouseY - player.aimY) * Math.min(1, dt * 28);
         const targetX = ((input.mouseX - CX) / (W * 0.44)) * maxX;
@@ -5531,11 +5781,11 @@
         if (comboTimer <= 0) combo = 1;
       }
 
-      if ((input.mouseDown || input.keys["Space"]) && player.fireCd <= 0) {
+      if ((input.mouseDown || input.joyActive || input.keys["Space"]) && player.fireCd <= 0) {
         firePlayerWeapon();
       }
 
-      // Altitude & 15-World Stage Breach Trigger (2,000M per world, alternating Warship & Planet!)
+      // Altitude & 15-World Stage Breach Trigger (2,500M per world, alternating Warship & Planet!)
       const dropRate = previewSpeed * 0.92;
       altitude -= dropRate * dt;
       totalDropped += dropRate * dt;
@@ -5575,10 +5825,10 @@
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
         spawnWave();
-        // Easier early start + exact +6% faster enemy/wave pressure per level until Stage 15 endgame!
+        // +25% faster wave spawn cadence (0.80x interval) + 6% faster per stage until Stage 15 endgame!
         const levelScale = Math.pow(1.06, zoneIdx);
-        const baseCadence = Math.max(0.40, (1.14 / levelScale) - (sector - 1) * 0.06);
-        spawnTimer = baseCadence * (0.84 + Math.random() * 0.38);
+        const baseCadence = Math.max(0.32, (0.91 / levelScale) - (sector - 1) * 0.05);
+        spawnTimer = baseCadence * (0.82 + Math.random() * 0.36);
       }
 
       // Update Rail beams & shell casings
@@ -5702,13 +5952,13 @@
             if (o.fireTimer <= 0) {
               o.aiming = false;
               o.aimTime = 0;
-              o.fireTimer = Math.max(1.25, 1.85 - zoneIdx * 0.03) + Math.random() * 0.35;
-              const travel = (o.z - HIT_Z) / (previewSpeed * 1.48);
+              o.fireTimer = Math.max(1.00, 1.48 - zoneIdx * 0.025) + Math.random() * 0.28;
+              const travel = (o.z - HIT_Z) / (previewSpeed * 1.62);
               enemyBolts.push({
                 x: o.x + 8, y: o.y - 5, z: o.z - 8,
-                vx: (player.x - o.x) / Math.max(0.32, travel) * 0.92,
-                vy: (player.y - o.y) / Math.max(0.32, travel) * 0.92,
-                vz: -previewSpeed * 1.48,
+                vx: (player.x - o.x) / Math.max(0.28, travel) * 0.94,
+                vy: (player.y - o.y) / Math.max(0.28, travel) * 0.94,
+                vz: -previewSpeed * 1.62,
                 rocket: true
               });
               audio.playRocketLaunch();
@@ -5723,16 +5973,16 @@
             }
             o.fireTimer -= dt;
             if (o.fireTimer <= 0) {
-              o.fireTimer = Math.max(0.95, 1.85 - zoneIdx * 0.06) + Math.random() * 0.55;
-              const travel = (o.z - HIT_Z) / (previewSpeed * 1.35);
+              o.fireTimer = Math.max(0.75, 1.48 - zoneIdx * 0.05) + Math.random() * 0.44;
+              const travel = (o.z - HIT_Z) / (previewSpeed * 1.48);
               if (o.isHybrid) {
                 // Dual bio-plasma acid bolts!
                 for (const sOff of [-10, 10]) {
                   enemyBolts.push({
                     x: o.x + sOff * 0.4, y: o.y, z: o.z - 6,
-                    vx: (player.x + sOff - o.x) / Math.max(0.35, travel) * 0.88,
-                    vy: (player.y - o.y) / Math.max(0.35, travel) * 0.88,
-                    vz: -previewSpeed * 1.38,
+                    vx: (player.x + sOff - o.x) / Math.max(0.32, travel) * 0.90,
+                    vy: (player.y - o.y) / Math.max(0.32, travel) * 0.90,
+                    vz: -previewSpeed * 1.52,
                     acid: true,
                     hybrid: true
                   });
@@ -5741,9 +5991,9 @@
               } else {
                 enemyBolts.push({
                   x: o.x, y: o.y, z: o.z - 6,
-                  vx: (player.x - o.x) / Math.max(0.35, travel) * 0.85,
-                  vy: (player.y - o.y) / Math.max(0.35, travel) * 0.85,
-                  vz: -previewSpeed * 1.35,
+                  vx: (player.x - o.x) / Math.max(0.32, travel) * 0.88,
+                  vy: (player.y - o.y) / Math.max(0.32, travel) * 0.88,
+                  vz: -previewSpeed * 1.48,
                   acid: !!o.isAlien
                 });
                 audio.tone(o.isAlien ? 310 : 420, 0.07, "sawtooth", 0.04, o.isAlien ? 150 : 210);
@@ -8768,7 +9018,7 @@
     }
 
     // =========================================================================
-    // 13. MAIN GAMEPLAY RENDERER (270x480 PORTRAIT)
+    // 13. MAIN GAMEPLAY RENDERER (480x270 LANDSCAPE)
     // =========================================================================
     function drawBackdrop(biome) {
       const ox = Math.round(-32 - player.x * 0.25);
@@ -8827,7 +9077,8 @@
     }
 
     function drawEntities() {
-      const renderList = [];
+      const renderList = ENTITY_RENDER_LIST;
+      renderList.length = 0;
       for (const o of obstacles) renderList.push({ type: "obs", z: o.z, obj: o });
       for (const lc of lonsdaleiteCrystals) renderList.push({ type: "lsd", z: lc.z, obj: lc });
       for (const c of corpses) renderList.push({ type: "corpse", z: c.z, obj: c });
@@ -9272,14 +9523,10 @@
       // corner helmet bezels, dynamic pitch/roll arcs & unified visor HUD!
       // =====================================================================
       ctx.save();
-      // 1. Subtle slightly-blue visor glass tint across the entire screen
+      // 1. Subtle slightly-blue visor glass tint across the entire screen (pre-cached gradient)
       ctx.fillStyle = "rgba(34, 142, 255, 0.10)";
       ctx.fillRect(0, 0, W, H);
-      const vGrad = ctx.createRadialGradient(CX, CY, H * 0.26, CX, CY, W * 0.62);
-      vGrad.addColorStop(0, "rgba(28, 130, 255, 0.00)");
-      vGrad.addColorStop(0.72, "rgba(18, 96, 215, 0.12)");
-      vGrad.addColorStop(1, "rgba(6, 46, 128, 0.34)");
-      ctx.fillStyle = vGrad;
+      ctx.fillStyle = VISOR_VIGNETTE_GRAD;
       ctx.fillRect(0, 0, W, H);
 
       // 2. Subtle curved visor glass specular sheen along top-left & top-right optics
@@ -9438,8 +9685,8 @@
 
       // --- 4. BOTTOM-CENTER VISOR LIVE MESSAGING / TACTICAL COMMS FEED ---
       if (gameState === STATE.PLAYING) {
-        const cxBox = 104;
-        const cwBox = 194;
+        const cxBox = touchModeActive ? 132 : 104;
+        const cwBox = touchModeActive ? 202 : 194;
         const cyBox = H - 28;
         ctx.fillStyle = "rgba(6, 20, 50, 0.68)";
         ctx.fillRect(cxBox, cyBox, cwBox, 22);
@@ -9473,18 +9720,26 @@
         }
       }
 
-      // --- 5. BOTTOM-RIGHT BIOME & EQUIPPED WEAPON PILL (hidden during subterranean core tunneling) ---
+      // --- 5. EQUIPPED WEAPON & BIOME PILL (relocates to upper-right in mobile touch mode so bottom-right joystick stays 100% clear!) ---
       if (gameState !== STATE.PLANET_BREACH || breach.isShip || breach.phase !== "tunnel") {
         const wDef = WEAPONS[player.weaponId] || WEAPONS.pulse;
         const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
         const wLabel = wDef.name + " [" + ammoStr + "]";
-        const wPillW = Math.min(174, Math.max(132, wLabel.length * 6 + 12));
-        drawText(biome.name, W - 8, H - 32, biome.horizonGlow, 1, "right");
-        ctx.fillStyle = "rgba(6, 20, 50, 0.76)";
-        ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 16);
-        ctx.fillStyle = wDef.color;
-        ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 1);
-        drawText(wLabel, W - 10, H - 17, wDef.color, 1, "right");
+        const wPillW = Math.min(174, Math.max(122, wLabel.length * 6 + 10));
+        if (touchModeActive && gameState === STATE.PLAYING) {
+          ctx.fillStyle = "rgba(6, 20, 50, 0.72)";
+          ctx.fillRect(W - wPillW - 7, 53, wPillW, 14);
+          ctx.fillStyle = wDef.color;
+          ctx.fillRect(W - wPillW - 7, 53, wPillW, 1);
+          drawText(wLabel, W - 11, 56, wDef.color, 1, "right");
+        } else {
+          drawText(biome.name, W - 8, H - 32, biome.horizonGlow, 1, "right");
+          ctx.fillStyle = "rgba(6, 20, 50, 0.76)";
+          ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 16);
+          ctx.fillStyle = wDef.color;
+          ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 1);
+          drawText(wLabel, W - 10, H - 17, wDef.color, 1, "right");
+        }
       }
 
       if (gameState === STATE.PLAYING) {
@@ -9498,7 +9753,7 @@
       }
 
       if (zoneBannerTimer > 0 && gameState === STATE.PLAYING) {
-        const yOff = 44;
+        const yOff = touchModeActive ? 74 : 44;
         ctx.fillStyle = "rgba(6, 22, 54, 0.80)";
         ctx.fillRect(CX - 114, yOff - 4, 228, 26);
         ctx.fillStyle = "#42e8ff";
@@ -10409,6 +10664,12 @@
     }
 
     requestAnimationFrame(loop);
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   })();
   </script>
 </body>

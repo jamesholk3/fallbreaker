@@ -1,0 +1,25 @@
+{
+  "name": "FALLBREAKER — Orbital Mech Descent",
+  "short_name": "FALLBREAKER",
+  "description": "High-intensity retro-futuristic orbital mech descent shooter with kinetic ballistic shield, 15 worlds, capital warships, Gunsmith armory, and ergonomic mobile twin-thumb controls.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#04060f",
+  "theme_color": "#050712",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
