@@ -2470,9 +2470,7 @@
       shieldBreakLock: 0,
       overdriveTimer: 0,
       roll: 0,
-      pitch: 0,
-      vuNeedleVal: 1,
-      vuNeedleVel: 0
+      pitch: 0
     };
 
     let score = 0;
@@ -2959,8 +2957,6 @@
       flashTimer = 0;
       spawnTimer = 0.45;
       waveStep = 0;
-      player.vuNeedleVal = 1;
-      player.vuNeedleVel = 0;
 
       obstacles = [];
       lonsdaleiteCrystals = [];
@@ -4043,7 +4039,6 @@
     function damagePlayer(cause = "enemy_blast") {
       if (player.iFrames > 0) return;
       player.hp -= 1;
-      player.vuNeedleVel -= 2.2;
       player.iFrames = 1.35;
       combo = 1;
       comboTimer = 0;
@@ -4703,7 +4698,6 @@
               } else if (o.kind === "repair") {
                 audio.playPickup();
                 player.hp = Math.min(player.maxHp, player.hp + 1);
-                player.vuNeedleVel += 1.6;
                 addFloatText("ARMOR +1", CX, CY - 34, "#47ff94");
                 triggerFlash("#36ff8c", 0.18);
               } else {
@@ -5017,12 +5011,6 @@
         visorSplatters[i].dripY += 8 * dt;
         if (visorSplatters[i].life <= 0) visorSplatters.splice(i, 1);
       }
-
-      // Vintage analog VU health needle damped spring physics (smoothly sweeps & bounces on hits/heals)
-      const targetHpFrac = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
-      const vuForce = (targetHpFrac - player.vuNeedleVal) * 125 - player.vuNeedleVel * 13;
-      player.vuNeedleVel += vuForce * dt;
-      player.vuNeedleVal = Math.max(-0.04, Math.min(1.06, player.vuNeedleVal + player.vuNeedleVel * dt));
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -7414,182 +7402,22 @@
       }
     }
 
-    function drawVintageHealthVUMeter(x, y, w, h) {
-      // Vintage Hi-Fi analog audio VU meter mounted in top-left HUD to indicate armor/health!
-      const frac = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
-      const crit = player.hp <= 1;
-      const warn = player.hp <= 2;
-
-      ctx.save();
-      // 1. Recessed dark brushed-metal vintage audio housing bezel
-      ctx.fillStyle = "#07090f";
-      ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-      ctx.fillStyle = "#252a36";
-      ctx.fillRect(x, y, w, h);
-      // Brushed aluminum top bevel & dark bottom edge
-      ctx.fillStyle = "#4c5569";
-      ctx.fillRect(x, y, w, 1);
-      ctx.fillStyle = "#11141c";
-      ctx.fillRect(x, y + h - 1, w, 1);
-      // Four tiny metallic corner bezel screws
-      ctx.fillStyle = "#7a859c";
-      ctx.fillRect(x + 2, y + 2, 2, 2);
-      ctx.fillRect(x + w - 4, y + 2, 2, 2);
-      ctx.fillRect(x + 2, y + h - 4, 2, 2);
-      ctx.fillRect(x + w - 4, y + h - 4, 2, 2);
-
-      // 2. Warm incandescent backlit amber-cream vintage VU dial glass window
-      const wx = x + 5;
-      const wy = y + 4;
-      const ww = w - 10;
-      const wh = h - 11;
-      ctx.fillStyle = "#0b0d12";
-      ctx.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(wx, wy, ww, wh);
-      ctx.clip();
-
-      const critPulse = crit ? (0.5 + 0.5 * Math.sin(elapsed * 14)) : 0;
-      const dialGrad = ctx.createRadialGradient(wx + ww * 0.5, wy + 5, 4, wx + ww * 0.5, wy + wh * 0.65, ww * 0.72);
-      if (crit && critPulse > 0.45) {
-        dialGrad.addColorStop(0.0, "#ffe4c8");
-        dialGrad.addColorStop(0.55, "#f0a978");
-        dialGrad.addColorStop(1.0, "#a84e32");
-      } else {
-        dialGrad.addColorStop(0.0, "#fff4cf");
-        dialGrad.addColorStop(0.55, "#ecd088");
-        dialGrad.addColorStop(1.0, "#b8873c");
-      }
-      ctx.fillStyle = dialGrad;
-      ctx.fillRect(wx, wy, ww, wh);
-
-      // Subtle warm inner glass rim shadow
-      ctx.strokeStyle = "rgba(38, 22, 8, 0.42)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1);
-
-      // 3. Curved vintage VU graduated arc scale (left = 0 HP crimson danger zone, right = MAX HP)
-      const px = wx + ww * 0.5;
-      const py = wy + wh + 22;
-      const R = 42;
-      const halfSpan = 0.78;
-      const angMin = -Math.PI * 0.5 - halfSpan;
-      const angMax = -Math.PI * 0.5 + halfSpan;
-      const redEnd = angMin + (angMax - angMin) * 0.36;
-
-      // Low-health crimson danger arc on the left
-      ctx.strokeStyle = "#c91c22";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(px, py, R, angMin, redEnd);
-      ctx.stroke();
-
-      // Healthy matte-black precision scale arc on the right
-      ctx.strokeStyle = "#1c1814";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(px, py, R, redEnd, angMax);
-      ctx.stroke();
-
-      // Graduated major ticks per HP pip + finer intermediate sub-ticks
-      const steps = Math.max(4, player.maxHp);
-      for (let i = 0; i <= steps * 2; i++) {
-        const t = i / (steps * 2);
-        const a = angMin + t * (angMax - angMin);
-        const isMajor = (i % 2 === 0);
-        const isDanger = t <= 0.36;
-        const rIn = R - (isMajor ? 4.2 : 2.3);
-        const rOut = R + (isMajor ? 2.6 : 1.2);
-        ctx.strokeStyle = isDanger ? "#c91c22" : "#1c1814";
-        ctx.lineWidth = isMajor ? 1.2 : 0.8;
-        ctx.beginPath();
-        ctx.moveTo(px + Math.cos(a) * rIn, py + Math.sin(a) * rIn);
-        ctx.lineTo(px + Math.cos(a) * rOut, py + Math.sin(a) * rOut);
-        ctx.stroke();
-      }
-
-      // Vintage dial typography ("0", "50", "100" micro scale & iconic "VU" stamp!)
-      ctx.font = "bold 5px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#b81820";
-      ctx.fillText("LOW", wx + 13, wy + 7);
-      ctx.fillStyle = "#241d15";
-      ctx.fillText("MAX", wx + ww - 13, wy + 7);
-      ctx.font = "bold 8px Georgia, 'Times New Roman', serif";
-      ctx.fillStyle = "#261d14";
-      ctx.fillText("VU", px, wy + 18);
-
-      // 4. Physical moving-coil analog needle with shadow & micro-tremor when critical
-      const jitter = crit ? (Math.sin(elapsed * 42) * 0.018) : 0;
-      const needleFrac = Math.max(-0.03, Math.min(1.04, player.vuNeedleVal + jitter));
-      const nAng = angMin + needleFrac * (angMax - angMin);
-      const tipX = px + Math.cos(nAng) * (R + 3.5);
-      const tipY = py + Math.sin(nAng) * (R + 3.5);
-
-      // Soft cast shadow on dial face
-      ctx.strokeStyle = "rgba(38, 22, 10, 0.30)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(px + 1.5, py + 1.5);
-      ctx.lineTo(tipX + 1.5, tipY + 1.5);
-      ctx.stroke();
-
-      // Razor-crisp dark analog needle with crimson pointer tip
-      ctx.strokeStyle = "#141210";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(tipX, tipY);
-      ctx.stroke();
-      const midTipX = px + Math.cos(nAng) * (R - 5);
-      const midTipY = py + Math.sin(nAng) * (R - 5);
-      ctx.strokeStyle = "#d41e26";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(midTipX, midTipY);
-      ctx.lineTo(tipX, tipY);
-      ctx.stroke();
-
-      // Classic dark bakelite half-circle needle pivot hub at bottom center
-      ctx.fillStyle = "#14171f";
-      ctx.beginPath();
-      ctx.arc(px, wy + wh + 1, 8, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = "#485164";
-      ctx.beginPath();
-      ctx.arc(px, wy + wh + 1, 4, Math.PI, 0);
-      ctx.fill();
-
-      // Subtle diagonal vintage glass reflection sheen
-      fillPoly([[wx, wy], [wx + 32, wy], [wx + 12, wy + wh], [wx, wy + wh]], "rgba(255, 255, 255, 0.14)");
-      ctx.restore();
-
-      // 5. Lower bezel chassis faceplate: "HEALTH" + exact numeric HP + blinking low-HP peak LED!
-      ctx.font = "bold 5px monospace";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#aeb8cc";
-      ctx.fillText("ARMOR VU", wx + 1, y + h - 3.5);
-      ctx.textAlign = "right";
-      ctx.fillStyle = crit ? "#ff3b52" : (warn ? "#ffb84d" : "#f5dc98");
-      ctx.fillText(player.hp + "/" + player.maxHp, wx + ww - 8, y + h - 3.5);
-
-      // Tiny recessed warning PEAK LED on bottom-right bezel
-      const ledOn = crit ? (((Math.floor(elapsed * 10)) & 1) === 0) : warn;
-      ctx.fillStyle = "#0a0c12";
-      ctx.fillRect(wx + ww - 5, y + h - 5.5, 4, 4);
-      ctx.fillStyle = ledOn ? "#ff263d" : (frac >= 0.99 ? "#36e888" : "#442028");
-      ctx.fillRect(wx + ww - 4, y + h - 4.5, 2, 2);
-
-      ctx.restore();
-    }
-
     function drawHUD(biome) {
-      // Vintage Analog Audio VU Health Meter in top-left HUD (replaces armor squares!)
-      drawVintageHealthVUMeter(6, 2, 106, 39);
+      // Single-row compact widescreen top HUD (y = 7)
+      drawText("ARMOR", 6, 7, "#92b4e8", 1, "left");
+      const pipStep = player.maxHp > 6 ? 9 : 11;
+      const pipW = player.maxHp > 6 ? 7 : 9;
+      for (let i = 0; i < player.maxHp; i++) {
+        const px = 40 + i * pipStep;
+        ctx.fillStyle = "#1c284a";
+        ctx.fillRect(px, 7, pipW, 8);
+        if (i < player.hp) {
+          ctx.fillStyle = player.hp <= 1 ? "#ff2e4d" : (player.hp === 2 ? "#ffaa24" : "#36ff8c");
+          ctx.fillRect(px + 1, 8, pipW - 2, 6);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(px + 1, 8, 2, 2);
+        }
+      }
 
       const altStr = Math.max(0, Math.round(altitude)) + "M";
       drawText((endlessMode ? "S" + sector : "OMEGA") + " // " + altStr, 200, 7, biome.horizonGlow, 1, "center");
