@@ -2428,16 +2428,28 @@
     ];
 
     const BREACH_SMASH_DUR = 2.45;
+    const PLANET_APPROACH_MAX = 1.15;
+    const PLANET_TUNNEL_MAX = 4.65;
+    const PLANET_EXIT_DUR = 1.35;
     const breach = {
       targetZone: 1,
       isShip: false,
       shipName: "",
+      phase: "approach", // "approach" | "tunnel" | "exit" (planets) or approach/smashed (warships)
       timer: 0,
       maxWait: 3.2,
       smashed: false,
       manualSmash: true,
       mantleDetonated: false,
       smashAnim: 0,
+      tunnelTime: 0,
+      drillProgress: 0,
+      drillSpeed: 0,
+      mashCount: 0,
+      mashBonus: 0,
+      ramPunch: 0,
+      tunnelScroll: 0,
+      tunnelRings: [],
       shards: [],
       embers: []
     };
@@ -2550,7 +2562,8 @@
 
     function syncTouchShieldUI() {
       const showDuringPlay = !storeOpen && gameState === STATE.PLAYING;
-      const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && !breach.smashed;
+      const showTunnel = !storeOpen && gameState === STATE.PLANET_BREACH && !breach.isShip && (breach.phase === "approach" || breach.phase === "tunnel");
+      const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && (showTunnel || (breach.isShip && !breach.smashed));
       const showExec = !storeOpen && gameState === STATE.EXECUTION && !exec.imploded;
       touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach || showExec);
       touchShieldBtn.classList.toggle("breach-pulse", showBreach || showExec);
@@ -2558,9 +2571,12 @@
       if (showExec) {
         touchShieldLbl.textContent = "CRUSH!";
         touchShieldSub.textContent = "TAP / SPACE FAST";
+      } else if (showTunnel && breach.phase === "tunnel") {
+        touchShieldLbl.textContent = "DRILL CORE!";
+        touchShieldSub.textContent = "MASH SHIFT / TAP!";
       } else if (showBreach) {
-        touchShieldLbl.textContent = breach.isShip ? "CRASH SHIP!" : "SMASH PLANET!";
-        touchShieldSub.textContent = "TAP OR PRESS SHIFT";
+        touchShieldLbl.textContent = breach.isShip ? "CRASH SHIP!" : "BREACH CRUST!";
+        touchShieldSub.textContent = "MASH SHIFT / TAP";
       } else {
         touchShieldLbl.textContent = player.shieldUp ? "AEGIS ON" : "SHIELD";
         touchShieldSub.textContent = "HOLD / SHIFT";
@@ -3002,13 +3018,17 @@
       return pt;
     }
 
-    // Dedicated multi-touch Enlarged Shield / Planet-Smash / Execution-Crush button
+    // Dedicated multi-touch Enlarged Shield / Planet-Smash / Core-Tunnel / Execution-Crush button
     touchShieldBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
       e.preventDefault();
       audio.unlock();
       if (gameState === STATE.EXECUTION) {
         tapExecutionStrike();
+        return;
+      }
+      if (gameState === STATE.PLANET_BREACH && !breach.isShip) {
+        mashPlanetTunnel();
         return;
       }
       input.shieldPointerId = e.pointerId;
@@ -3043,6 +3063,10 @@
         return;
       }
       if (e.button === 2) {
+        if (gameState === STATE.PLANET_BREACH && !breach.isShip) {
+          mashPlanetTunnel();
+          return;
+        }
         input.rightDown = true;
         return;
       }
@@ -3131,6 +3155,13 @@
       if (gameState === STATE.EXECUTION) {
         if (!e.repeat && (code === "Space" || code === "Enter" || code === "ShiftLeft" || code === "ShiftRight" || code === "KeyE")) {
           tapExecutionStrike();
+        }
+        return;
+      }
+
+      if (gameState === STATE.PLANET_BREACH && !breach.isShip) {
+        if (!e.repeat && (code === "ShiftLeft" || code === "ShiftRight")) {
+          mashPlanetTunnel();
         }
         return;
       }
@@ -4079,17 +4110,46 @@
     // =========================================================================
     // 9. UPDATE LOOP
     // =========================================================================
+    function initPlanetTunnelRings() {
+      breach.tunnelRings = [];
+      for (let i = 0; i < 16; i++) {
+        const verts = [];
+        const segs = 12;
+        for (let s = 0; s < segs; s++) {
+          const ang = (s / segs) * Math.PI * 2;
+          verts.push({ ang, jag: 0.78 + Math.random() * 0.42 });
+        }
+        breach.tunnelRings.push({
+          z: 18 + (i / 16) * 260,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.85,
+          verts,
+          layer: 0 // 0=crust, 1=mantle, 2=core
+        });
+      }
+    }
+
     function startPlanetBreach(targetZone) {
       breach.targetZone = targetZone;
       // Alternate between FULL-SIZE CAPITAL SPACESHIPS (odd transitions) and PLANETS (even transitions)!
       breach.isShip = (targetZone % 2 === 1);
       breach.shipName = WARSHIP_NAMES[Math.floor(targetZone / 2) % WARSHIP_NAMES.length];
+      breach.phase = "approach";
       breach.timer = 0;
-      breach.maxWait = 3.2;
+      breach.maxWait = breach.isShip ? 3.2 : PLANET_APPROACH_MAX;
       breach.smashed = false;
       breach.manualSmash = true;
       breach.mantleDetonated = false;
+      breach.coreReached = false;
       breach.smashAnim = 0;
+      breach.tunnelTime = 0;
+      breach.drillProgress = 0;
+      breach.drillSpeed = 0.8;
+      breach.mashCount = 0;
+      breach.mashBonus = 0;
+      breach.ramPunch = 0;
+      breach.tunnelScroll = 0;
+      breach.tunnelRings = [];
       breach.shards = [];
       breach.embers = [];
       enemyBolts = [];
@@ -4100,6 +4160,137 @@
       syncTouchShieldUI();
       audio.tone(breach.isShip ? 180 : 240, 0.3, "sawtooth", 0.08, 95);
       audio.noise(0.35, 0.09, 320);
+    }
+
+    function beginPlanetCoreTunnel(withShift) {
+      if (breach.phase !== "approach" || breach.isShip) return;
+      breach.phase = "tunnel";
+      breach.tunnelTime = 0;
+      breach.drillProgress = withShift ? 0.08 : 0.02;
+      breach.drillSpeed = withShift ? 2.4 : 1.1;
+      breach.ramPunch = withShift ? 1.0 : 0.45;
+      breach.mashCount = withShift ? 1 : 0;
+      breach.mashBonus = withShift ? 75 : 0;
+      breach.mantleDetonated = false;
+      breach.coreReached = false;
+      breach.shards = [];
+      breach.embers = [];
+      initPlanetTunnelRings();
+
+      const nb = BIOMES[breach.targetZone];
+      player.shieldUp = true;
+      player.shieldDeploy = 1;
+      player.shieldImpact = 1.0;
+      spawnBreachShardBurst(nb, 34, 1.05, false);
+      audio.playPlanetBreachSmash();
+      triggerShake(13, 0.55);
+      triggerFlash("#42fff0", 0.28);
+      hitstopTimer = 0.055;
+      syncTouchShieldUI();
+    }
+
+    function mashPlanetTunnel() {
+      if (gameState !== STATE.PLANET_BREACH || breach.isShip) return;
+      if (breach.phase === "approach") {
+        if (breach.timer > 0.12) beginPlanetCoreTunnel(true);
+        return;
+      }
+      if (breach.phase !== "tunnel") return;
+
+      const nb = BIOMES[breach.targetZone];
+      breach.mashCount++;
+      breach.drillProgress = Math.min(1.0, breach.drillProgress + 0.062);
+      breach.drillSpeed = Math.min(5.2, breach.drillSpeed + 1.65);
+      breach.ramPunch = 1.0;
+      player.shieldImpact = 0.92;
+      breach.mashBonus += 75;
+      score += 75;
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+      }
+
+      // Kinetic drill-ram seismic audio thump rising in pitch as you break into the core!
+      const p = breach.drillProgress;
+      audio.tone(92 + p * 230, 0.11, "sawtooth", 0.11, 52 + p * 95);
+      audio.noise(0.11, 0.10, 420 + p * 650);
+      triggerShake(6.5 + p * 5.5, 0.16);
+      triggerFlash(p > 0.72 ? "#8cf8ff" : (p > 0.34 ? "#ff9224" : "#42fff0"), 0.10);
+
+      // Erupt layer-matched rock / molten magma / Lonsdaleite diamond core chunks on every Shift mash!
+      const isCore = p >= 0.72;
+      const isMantle = p >= 0.34 && !isCore;
+      for (let i = 0; i < 8; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 140 + Math.random() * 240;
+        breach.shards.push({
+          x: CX + Math.cos(ang) * (24 + Math.random() * 34),
+          y: CY + Math.sin(ang) * (18 + Math.random() * 24),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          w: 10 + Math.random() * 22,
+          h: 8 + Math.random() * 16,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 16,
+          col: isCore ? (i % 2 === 0 ? "#8cf8ff" : "#ffe84d") : (isMantle ? (i % 2 === 0 ? "#ff5224" : "#3a1618") : nb.crustMid),
+          vein: isCore ? "#ffffff" : (isMantle ? "#ffe84d" : nb.vein),
+          burning: isMantle || isCore
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 180 + Math.random() * 290;
+        breach.embers.push({
+          x: CX + (Math.random() - 0.5) * 60,
+          y: CY + (Math.random() - 0.5) * 40,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          sz: 2 + Math.random() * 4,
+          col: isCore ? (i % 2 === 0 ? "#ffffff" : "#5efaff") : (i % 2 === 0 ? "#ffe84d" : "#ff4226"),
+          life: 0.35 + Math.random() * 0.45
+        });
+      }
+
+      if (breach.drillProgress >= 1.0) {
+        finishPlanetCoreTunnel(true);
+      }
+    }
+
+    function finishPlanetCoreTunnel(succeeded) {
+      if (breach.phase === "exit") return;
+      breach.phase = "exit";
+      breach.smashed = true;
+      breach.manualSmash = succeeded;
+      breach.smashAnim = 0;
+      const nb = BIOMES[breach.targetZone];
+      spawnBreachShardBurst(nb, 54, 1.38, true);
+      syncTouchShieldUI();
+
+      if (succeeded) {
+        player.shieldUp = true;
+        player.shieldDeploy = 1;
+        player.shieldImpact = 1.0;
+        player.shieldEnergy = 100;
+        shieldBlocks++;
+        rocksSmashed += 12;
+        score += 1200;
+        awardLonsdaleite(48, CX, 76, true);
+        if (score > highScore) {
+          highScore = score;
+          try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+        }
+        audio.playMantleDetonation();
+        audio.playPlanetBreachSmash();
+        triggerShake(18, 0.95);
+        triggerFlash("#ffffff", 0.44);
+        hitstopTimer = 0.085;
+      } else {
+        awardLonsdaleite(18, CX, 76, true);
+        damagePlayer("planet_crush");
+        audio.playExplode(true);
+        triggerShake(14, 0.85);
+        triggerFlash("#ff334b", 0.36);
+      }
     }
 
     function spawnBreachShardBurst(nb, count, speedMult = 1.0, burning = false) {
@@ -4146,7 +4337,7 @@
       breach.embers = [];
       const nb = BIOMES[breach.targetZone];
 
-      // Wave 1: Violent initial crust/hull impact explosion!
+      // Wave 1: Violent initial hull impact explosion!
       spawnBreachShardBurst(nb, 46, 0.95, false);
       syncTouchShieldUI();
 
@@ -4169,7 +4360,7 @@
         triggerFlash(breach.isShip ? "#ffe84d" : "#42fff0", 0.36);
         hitstopTimer = 0.085;
       } else {
-        // Missed Shift/Shield window: brutal unshielded hull/crust crash!
+        // Missed Shift/Shield window: brutal unshielded hull crash!
         awardLonsdaleite(18, CX, 76, true);
         damagePlayer(breach.isShip ? "ship_wreck" : "planet_crush");
         audio.playExplode(true);
@@ -4345,9 +4536,128 @@
 
       if (gameState === STATE.PLANET_BREACH) {
         if (player.shieldImpact > 0) player.shieldImpact = Math.max(0, player.shieldImpact - dt * 2.4);
+        const nb = BIOMES[breach.targetZone];
+
+        if (!breach.isShip) {
+          // --- 6-SECOND INTERACTIVE SHIFT-MASH PLANET CORE TUNNELING CUTSCENE! ---
+          if (breach.phase === "approach") {
+            breach.timer += dt;
+            player.shieldDeploy += (0.25 - player.shieldDeploy) * Math.min(1, dt * 8);
+            if (breach.timer >= breach.maxWait) {
+              beginPlanetCoreTunnel(false);
+            }
+          } else if (breach.phase === "tunnel") {
+            breach.tunnelTime += dt;
+            breach.ramPunch = Math.max(0, breach.ramPunch - dt * 5.2);
+            breach.drillSpeed = Math.max(0.55, breach.drillSpeed - dt * 2.1);
+            breach.drillProgress = Math.min(1.0, breach.drillProgress + dt * 0.032);
+            breach.tunnelScroll += breach.drillSpeed * dt;
+            player.shieldDeploy += (1 - player.shieldDeploy) * Math.min(1, dt * 22);
+
+            // Continuous seismic rumble during subterranean core tunneling
+            if (shakeTimer < 0.08) {
+              triggerShake(2.8 + breach.drillSpeed * 1.4, 0.14);
+            }
+
+            // Advance concentric 3D subterranean tunnel rings toward camera!
+            const curLayer = breach.drillProgress >= 0.72 ? 2 : (breach.drillProgress >= 0.34 ? 1 : 0);
+            const ringSpd = 120 + breach.drillSpeed * 128;
+            for (const r of breach.tunnelRings) {
+              r.z -= ringSpd * dt;
+              r.rot += r.vrot * (0.6 + breach.drillSpeed * 0.35) * dt;
+              if (r.z <= 8) {
+                r.z += 260;
+                r.layer = curLayer;
+                r.rot = Math.random() * Math.PI * 2;
+              }
+            }
+
+            // Dramatic layer-transition seismic shockwaves (Mantle @ 34%, Planetary Core @ 72%)!
+            if (breach.drillProgress >= 0.34 && !breach.mantleDetonated) {
+              breach.mantleDetonated = true;
+              audio.playMantleDetonation();
+              spawnBreachShardBurst(nb, 24, 1.15, true);
+              triggerShake(14, 0.5);
+              triggerFlash("#ff7c29", 0.32);
+            }
+            if (breach.drillProgress >= 0.72 && !breach.coreReached) {
+              breach.coreReached = true;
+              audio.playPlanetBreachSmash();
+              spawnBreachShardBurst(nb, 28, 1.25, true);
+              triggerShake(16, 0.55);
+              triggerFlash("#8cf8ff", 0.34);
+            }
+
+            // Ambient subterranean sparks & magma embers whipping off the tunnel walls
+            if (Math.random() < dt * (24 + breach.drillSpeed * 16)) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 150 + Math.random() * 240;
+              breach.embers.push({
+                x: CX + Math.cos(ang) * (20 + Math.random() * 34),
+                y: CY + Math.sin(ang) * (14 + Math.random() * 24),
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                sz: 2 + Math.random() * 3.5,
+                col: curLayer === 2 ? (Math.random() < 0.5 ? "#8cf8ff" : "#ffffff")
+                  : (curLayer === 1 ? (Math.random() < 0.5 ? "#ffe84d" : "#ff4226") : nb.vein),
+                life: 0.35 + Math.random() * 0.45
+              });
+            }
+
+            for (let i = breach.shards.length - 1; i >= 0; i--) {
+              const sh = breach.shards[i];
+              sh.x += sh.vx * dt;
+              sh.y += sh.vy * dt;
+              sh.rot += sh.vrot * dt;
+              if (sh.x < -80 || sh.x > W + 80 || sh.y < -80 || sh.y > H + 80) breach.shards.splice(i, 1);
+            }
+            for (let i = breach.embers.length - 1; i >= 0; i--) {
+              const em = breach.embers[i];
+              em.x += em.vx * dt;
+              em.y += em.vy * dt;
+              em.life -= dt;
+              if (em.life <= 0) breach.embers.splice(i, 1);
+            }
+
+            if (breach.drillProgress >= 1.0) {
+              finishPlanetCoreTunnel(true);
+            } else if (breach.tunnelTime >= PLANET_TUNNEL_MAX) {
+              finishPlanetCoreTunnel(false);
+            }
+          } else {
+            // Exit eruption phase (1.35s): bursting out the far side of the shattered planet!
+            breach.smashAnim += dt;
+            player.shieldDeploy += (0.85 - player.shieldDeploy) * Math.min(1, dt * 8);
+            for (const sh of breach.shards) {
+              sh.x += sh.vx * dt;
+              sh.y += sh.vy * dt;
+              sh.rot += sh.vrot * dt;
+            }
+            for (let i = breach.embers.length - 1; i >= 0; i--) {
+              const em = breach.embers[i];
+              em.x += em.vx * dt;
+              em.y += em.vy * dt;
+              em.life -= dt;
+              if (em.life <= 0) breach.embers.splice(i, 1);
+            }
+            if (breach.smashAnim >= PLANET_EXIT_DUR) {
+              zoneIdx = breach.targetZone;
+              zoneBannerTimer = 3.2;
+              zoneBannerText = "STAGE " + (zoneIdx + 1) + " // " + BIOMES[zoneIdx].name;
+              zoneBannerSub = BIOMES[zoneIdx].sub;
+              audio.playZoneShift();
+              if (gameState === STATE.PLANET_BREACH) {
+                gameState = STATE.PLAYING;
+                syncTouchShieldUI();
+              }
+            }
+          }
+          return;
+        }
+
+        // --- FULL-SIZE CAPITAL WARSHIP BREACH ---
         if (!breach.smashed) {
           breach.timer += dt;
-          // Player manually presses SHIFT, Right Click, or taps SHIELD/SMASH button!
           const pressedSmash = input.keys["ShiftLeft"] || input.keys["ShiftRight"] || input.rightDown || input.touchShieldDown;
           if (pressedSmash && breach.timer > 0.2) {
             executePlanetBreachSmash(true);
@@ -4359,9 +4669,7 @@
         } else {
           breach.smashAnim += dt;
           player.shieldDeploy += (1 - player.shieldDeploy) * Math.min(1, dt * 22);
-          const nb = BIOMES[breach.targetZone];
 
-          // Violent ongoing mantle tremor & secondary cataclysmic core detonation at t = 0.82s!
           if (breach.smashAnim < 1.95 && shakeTimer < 0.12) {
             triggerShake(breach.smashAnim < 1.5 ? 10 : 6, 0.22);
           }
@@ -4375,7 +4683,6 @@
             hitstopTimer = 0.065;
           }
 
-          // Continuous fiery debris sparks during violent planetary tunneling
           if (breach.smashAnim < 1.9 && Math.random() < dt * 52) {
             const ang = Math.random() * Math.PI * 2;
             const spd = 180 + Math.random() * 260;
@@ -6303,29 +6610,22 @@
         ctx.translate(Math.round((Math.random() - 0.5) * 2 * shakeMag), Math.round((Math.random() - 0.5) * 2 * shakeMag));
       }
 
-      if (!breach.smashed) {
-        // --- APPROACHING MASSIVE WARSHIP HULL OR PLANET CRUST! PRESS SHIFT OR TAP SHIELD TO SMASH! ---
-        const prog = Math.min(1, breach.timer / breach.maxWait);
-        drawBackdrop(curBiome);
+      if (!isShip) {
+        // =====================================================================
+        // 6-SECOND INTERACTIVE SHIFT-MASH PLANET CORE TUNNELING CUTSCENE!
+        // =====================================================================
+        if (breach.phase === "approach") {
+          const prog = Math.min(1, breach.timer / breach.maxWait);
+          drawBackdrop(curBiome);
 
-        if (isShip) {
-          // Full-size enemy capital warship rushing straight into the widescreen viewport!
-          const sScale = 0.48 + prog * prog * 1.15;
-          drawCapitalWarship(CX, CY + 4, sScale, 0);
-          // Flashing red warship defense laser sweeps & target lock box
-          const lockR = Math.round(32 + (1 - prog) * 44);
-          ctx.strokeStyle = ((Math.floor(elapsed * 16)) & 1) ? "#ffe84d" : "#ff2e4d";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(CX - lockR, CY - Math.round(lockR * 0.55), lockR * 2, Math.round(lockR * 1.1));
-        } else {
-          // Giant incoming planet expanding dramatically across 480x270!
-          const pScale = 0.92 + prog * prog * 2.55;
+          // Giant incoming planet expanding violently toward viewport
+          const pScale = 1.05 + prog * prog * 2.65;
           const pSize = Math.round(148 * pScale);
           ctx.drawImage(PLANET_SPRITES[breach.targetZone], Math.round(CX - pSize / 2), Math.round(CY - pSize / 2), pSize, pSize);
 
           ctx.strokeStyle = nb.vein;
-          ctx.lineWidth = Math.max(2, Math.round(2 + prog * 5));
-          const cr = 36 + prog * 195;
+          ctx.lineWidth = Math.max(2, Math.round(2 + prog * 6));
+          const cr = 36 + prog * 205;
           const cracks = [[-1.3,-0.6],[1.2,-0.7],[1.3,0.5],[-1.2,0.7],[0.15,-0.9],[-0.2,0.9]];
           for (const [dx, dy] of cracks) {
             ctx.beginPath();
@@ -6334,12 +6634,281 @@
             ctx.lineTo(CX + dx * cr, CY + dy * cr);
             ctx.stroke();
           }
+
+          drawMechCockpitAndArms(curBiome);
+          drawHUD(curBiome);
+
+          const flash = ((Math.floor(elapsed * 16)) & 1);
+          ctx.fillStyle = "rgba(6, 10, 26, 0.90)";
+          ctx.fillRect(CX - 154, CY - 40, 308, 56);
+          ctx.fillStyle = flash ? "#ffe84d" : "#ff3352";
+          ctx.fillRect(CX - 154, CY - 40, 308, 2);
+          ctx.fillRect(CX - 154, CY + 14, 308, 2);
+          drawText("PLANET BARRIER // " + nb.name, CX, CY - 32, nb.horizonGlow, 1, "center");
+          drawText("MASH [SHIFT] TO TUNNEL THROUGH CORE!", CX, CY - 18, flash ? "#ffffff" : "#ffe84d", 1, "center");
+          drawText("CRUST IMPACT IMMINENT — BRACE SHIELD!", CX, CY - 4, "#42fff0", 1, "center");
+        } else if (breach.phase === "tunnel") {
+          // --- BRAND-NEW 3D SUBTERRANEAN CORE-TUNNELING ANIMATION! ---
+          const p = breach.drillProgress;
+          const isCore = p >= 0.72;
+          const isMantle = p >= 0.34 && !isCore;
+          const ramOff = Math.round(breach.ramPunch * 8);
+
+          // 1. Deep subterranean cavern darkness + blinding incandescent core vanishing point!
+          ctx.fillStyle = isCore ? "#0b1a2e" : (isMantle ? "#1f0708" : "#0b0914");
+          ctx.fillRect(0, 0, W, H);
+
+          const coreR = Math.round(48 + p * 96 + breach.ramPunch * 28);
+          const coreGrad = ctx.createRadialGradient(CX, CY, 4, CX, CY, coreR);
+          if (isCore) {
+            coreGrad.addColorStop(0.0, "#ffffff");
+            coreGrad.addColorStop(0.28, "#8cf8ff");
+            coreGrad.addColorStop(0.62, "#ffe84d");
+            coreGrad.addColorStop(1.0, "rgba(10, 24, 48, 0)");
+          } else if (isMantle) {
+            coreGrad.addColorStop(0.0, "#fff2a8");
+            coreGrad.addColorStop(0.32, "#ff7c24");
+            coreGrad.addColorStop(0.68, "#b8141a");
+            coreGrad.addColorStop(1.0, "rgba(31, 7, 8, 0)");
+          } else {
+            coreGrad.addColorStop(0.0, "#ffe84d");
+            coreGrad.addColorStop(0.34, nb.vein);
+            coreGrad.addColorStop(0.72, nb.crustMid);
+            coreGrad.addColorStop(1.0, "rgba(11, 9, 20, 0)");
+          }
+          ctx.fillStyle = coreGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 2. Concentric jagged 3D subterranean rock / magma / crystal tunnel rings hurtling toward camera!
+          const sortedRings = breach.tunnelRings.slice().sort((a, b) => b.z - a.z);
+          for (const r of sortedRings) {
+            const sc = FOCAL / Math.max(r.z, 6);
+            const innerR = 46 * sc;
+            const outerR = innerR * 1.62 + 34;
+            if (innerR > 420) continue;
+
+            const depthShade = Math.max(0.22, Math.min(1, 1 - r.z / 290));
+            const ringWallCol = r.layer === 2 ? (r.z < 95 ? "#1b365e" : "#11223d")
+              : (r.layer === 1 ? (r.z < 95 ? "#381214" : "#220a0c") : (r.z < 95 ? nb.crustMid : nb.crustDark));
+            const ringEdgeCol = r.layer === 2 ? "#8cf8ff" : (r.layer === 1 ? "#ff6424" : nb.crustTop);
+            const ringVeinCol = r.layer === 2 ? "#ffffff" : (r.layer === 1 ? "#ffe84d" : nb.vein);
+
+            // Solid jagged subterranean rock annulus (outer square/ring minus jagged inner bore hole!)
+            ctx.save();
+            ctx.globalAlpha = depthShade;
+            ctx.fillStyle = ringWallCol;
+            ctx.beginPath();
+            for (let s = 0; s < r.verts.length; s++) {
+              const v = r.verts[s];
+              const a = v.ang + r.rot;
+              const ox = CX + Math.cos(a) * outerR * 1.18;
+              const oy = CY + Math.sin(a) * outerR * 0.86;
+              if (s === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
+            }
+            ctx.closePath();
+            for (let s = r.verts.length - 1; s >= 0; s--) {
+              const v = r.verts[s];
+              const a = v.ang + r.rot;
+              const ix = CX + Math.cos(a) * innerR * v.jag * 1.18;
+              const iy = CY + Math.sin(a) * innerR * v.jag * 0.84;
+              if (s === r.verts.length - 1) ctx.moveTo(ix, iy); else ctx.lineTo(ix, iy);
+            }
+            ctx.closePath();
+            ctx.fill("evenodd");
+
+            // Glowing molten magma / diamond crystal fracture rim lining the inner bore!
+            ctx.strokeStyle = ringEdgeCol;
+            ctx.lineWidth = Math.max(1.5, Math.min(5, sc * 1.6));
+            ctx.beginPath();
+            for (let s = 0; s <= r.verts.length; s++) {
+              const v = r.verts[s % r.verts.length];
+              const a = v.ang + r.rot;
+              const ix = CX + Math.cos(a) * innerR * v.jag * 1.18;
+              const iy = CY + Math.sin(a) * innerR * v.jag * 0.84;
+              if (s === 0) ctx.moveTo(ix, iy); else ctx.lineTo(ix, iy);
+            }
+            ctx.stroke();
+
+            // Glowing seismic magma/crystal veins radiating outward into the rock wall!
+            ctx.strokeStyle = ringVeinCol;
+            ctx.lineWidth = Math.max(1, sc * 0.9);
+            for (let s = 0; s < r.verts.length; s += 3) {
+              const v = r.verts[s];
+              const a = v.ang + r.rot;
+              const ix = CX + Math.cos(a) * innerR * v.jag * 1.18;
+              const iy = CY + Math.sin(a) * innerR * v.jag * 0.84;
+              const ox = CX + Math.cos(a + 0.08) * outerR * 1.12;
+              const oy = CY + Math.sin(a + 0.08) * outerR * 0.80;
+              ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ox, oy); ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 3. Roaring speed-streaks & seismic kinetic shock-waves radiating from the shield drill!
+          const streakCount = 26;
+          for (let k = 0; k < streakCount; k++) {
+            const a = (k / streakCount) * Math.PI * 2 + breach.tunnelScroll * 0.35;
+            const r1 = 22 + ((breach.tunnelScroll * 160 + k * 23) % 130);
+            const r2 = r1 + 32 + breach.drillSpeed * 18;
+            ctx.strokeStyle = isCore ? (k % 2 === 0 ? "#ffffff" : "#42fff0")
+              : (isMantle ? (k % 2 === 0 ? "#ffe84d" : "#ff4426") : (k % 2 === 0 ? "#ffe84d" : nb.vein));
+            ctx.lineWidth = k % 3 === 0 ? 3 : 1.5;
+            ctx.beginPath();
+            ctx.moveTo(CX + Math.cos(a) * r1 * 1.15, CY + Math.sin(a) * r1 * 0.82);
+            ctx.lineTo(CX + Math.cos(a) * r2 * 1.15, CY + Math.sin(a) * r2 * 0.82);
+            ctx.stroke();
+          }
+
+          // Kinetic plasma drill shockwave ring bursting outward on every Shift mash!
+          if (breach.ramPunch > 0.05) {
+            const shockR = 32 + (1 - breach.ramPunch) * 210;
+            ctx.strokeStyle = isCore ? "#8cf8ff" : "#ffe84d";
+            ctx.lineWidth = Math.max(2, Math.round(9 * breach.ramPunch));
+            ctx.beginPath(); ctx.arc(CX, CY, shockR, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Flying subterranean rock / magma / crystal shards & embers!
+          for (const em of breach.embers) {
+            ctx.fillStyle = em.col;
+            const sz = Math.round(em.sz);
+            ctx.fillRect(Math.round(em.x) - (sz >> 1), Math.round(em.y) - (sz >> 1), sz, sz);
+          }
+          for (const sh of breach.shards) {
+            ctx.save();
+            ctx.translate(Math.round(sh.x), Math.round(sh.y));
+            ctx.rotate(sh.rot);
+            ctx.fillStyle = sh.burning ? "#ff9224" : "#080a14";
+            ctx.fillRect(-(sh.w >> 1) - 1, -(sh.h >> 1) - 1, sh.w + 2, sh.h + 2);
+            ctx.fillStyle = sh.col;
+            ctx.fillRect(-(sh.w >> 1), -(sh.h >> 1), sh.w, sh.h);
+            ctx.fillStyle = sh.vein;
+            ctx.fillRect(-(sh.w >> 2), -2, sh.w >> 1, 3);
+            ctx.restore();
+          }
+
+          // 4. Superheated plasma friction glow around deployed Aegis Shield acting as planetary drill!
+          ctx.save();
+          ctx.translate(0, -ramOff);
+          const drillGlow = ctx.createRadialGradient(CX, CY + 4, 24, CX, CY + 4, 155);
+          drillGlow.addColorStop(0, "rgba(255, 255, 255, " + (0.14 + breach.ramPunch * 0.22).toFixed(2) + ")");
+          drillGlow.addColorStop(0.55, isCore ? "rgba(66, 255, 240, 0.20)" : "rgba(255, 110, 32, 0.22)");
+          drillGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = drillGlow;
+          ctx.fillRect(0, 0, W, H);
+          drawMechCockpitAndArms(nb);
+          ctx.restore();
+
+          // Peripheral superheated wall friction flames
+          for (let i = 0; i < 18; i++) {
+            const side = i & 1;
+            const fy = ((i * 23 + Math.floor(elapsed * (180 + breach.drillSpeed * 55))) % H);
+            const fw = 8 + ((i * 9 + Math.floor(elapsed * 45)) % 14);
+            ctx.fillStyle = isCore ? (i % 2 === 0 ? "#8cf8ff" : "#ffffff") : (i % 2 === 0 ? "#ffe84d" : "#ff4226");
+            ctx.fillRect(side === 0 ? 0 : W - fw, fy, fw, 5);
+          }
+
+          drawHUD(nb);
+
+          // 5. Compact Unified Top Interactive Shift-Mash Core-Tunneling HUD (100% clear of viewport & bottom button!)
+          const layerLabel = isCore ? "LAYER 3/3: PLANETARY CORE!!" : (isMantle ? "LAYER 2/3: MOLTEN MANTLE!!" : "LAYER 1/3: OUTER CRUST");
+          const layerCol = isCore ? "#8cf8ff" : (isMantle ? "#ff8826" : "#ffe84d");
+          const flash = ((Math.floor(elapsed * 16)) & 1);
+          const bx = CX - 134;
+          const bw = 268;
+          const by = 27;
+
+          ctx.fillStyle = "rgba(6, 10, 24, 0.90)";
+          ctx.fillRect(bx - 8, by, bw + 16, 38);
+          ctx.fillStyle = flash ? layerCol : "#ff3352";
+          ctx.fillRect(bx - 8, by, bw + 16, 1.5);
+          ctx.fillRect(bx - 8, by + 36.5, bw + 16, 1.5);
+
+          drawText(layerLabel, CX, by + 4, layerCol, 1, "center");
+
+          // Core depth progress bar with CRUST | MANTLE | CORE dividers
+          ctx.fillStyle = "#182038";
+          ctx.fillRect(bx, by + 14, bw, 12);
+          const fillW = Math.round(bw * p);
+          ctx.fillStyle = isCore ? "#26c9e0" : (isMantle ? "#e66418" : "#d4a822");
+          ctx.fillRect(bx, by + 14, fillW, 12);
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.fillRect(bx, by + 14, fillW, 3);
+          ctx.fillStyle = "#060914";
+          ctx.fillRect(bx + Math.round(bw * 0.34), by + 13, 2, 14);
+          ctx.fillRect(bx + Math.round(bw * 0.72), by + 13, 2, 14);
+          drawText("DEPTH " + Math.round(p * 100) + "%  //  MASHES: " + breach.mashCount, CX, by + 17, "#ffffff", 1, "center", "#060914");
+
+          // Remaining core-pressure countdown strip
+          const timeRem = Math.max(0, 1 - breach.tunnelTime / PLANET_TUNNEL_MAX);
+          ctx.fillStyle = "#1b1424";
+          ctx.fillRect(bx, by + 29, bw, 4);
+          ctx.fillStyle = timeRem < 0.28 ? "#ff2e4d" : "#42fff0";
+          ctx.fillRect(bx, by + 29, Math.round(bw * timeRem), 4);
+        } else {
+          // --- PHASE 3: EXPLOSIVE PLANETARY CORE EXIT INTO NEXT WORLD (1.35s)! ---
+          const p3 = Math.min(1, breach.smashAnim / PLANET_EXIT_DUR);
+          ctx.drawImage(BACKDROPS[breach.targetZone], -32, -32);
+          ctx.drawImage(PLANET_SPRITES[breach.targetZone], CX - 56, CY - 56, 112, 112);
+
+          // Blinding core exit shockwave rings expanding across the new sky!
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(1, Math.round(10 * (1 - p3)));
+          ctx.beginPath(); ctx.arc(CX, CY, 26 + p3 * 250, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#ffe84d";
+          ctx.lineWidth = Math.max(1, Math.round(6 * (1 - p3)));
+          ctx.beginPath(); ctx.arc(CX, CY, 16 + p3 * 195, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.strokeStyle = nb.horizonGlow;
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 22; k++) {
+            const a = (k / 22) * Math.PI * 2;
+            const r1 = 36 + p3 * 200;
+            const r2 = r1 + 78;
+            ctx.beginPath();
+            ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
+            ctx.lineTo(CX + Math.cos(a) * r2, CY + Math.sin(a) * r2);
+            ctx.stroke();
+          }
+
+          for (const em of breach.embers) {
+            ctx.fillStyle = em.col;
+            const sz = Math.round(em.sz);
+            ctx.fillRect(Math.round(em.x) - (sz >> 1), Math.round(em.y) - (sz >> 1), sz, sz);
+          }
+          for (const sh of breach.shards) {
+            ctx.save();
+            ctx.translate(Math.round(sh.x), Math.round(sh.y));
+            ctx.rotate(sh.rot);
+            ctx.fillStyle = sh.burning ? "#ff9224" : "#080a14";
+            ctx.fillRect(-(sh.w >> 1) - 1, -(sh.h >> 1) - 1, sh.w + 2, sh.h + 2);
+            ctx.fillStyle = sh.col;
+            ctx.fillRect(-(sh.w >> 1), -(sh.h >> 1), sh.w, sh.h);
+            ctx.fillStyle = sh.vein;
+            ctx.fillRect(-(sh.w >> 2), -2, sh.w >> 1, 3);
+            ctx.restore();
+          }
+
+          drawMechCockpitAndArms(nb);
+          drawHUD(nb);
+
+          drawText(breach.manualSmash ? "PLANET CORE OBLITERATED!!" : "EMERGENCY CORE EJECTION!", CX, 34, breach.manualSmash ? "#ffe84d" : "#ff3352", 2, "center");
+          drawText((breach.manualSmash ? ("+" + (1200 + breach.mashBonus) + " // ") : "-1 ARMOR // ") + "STAGE " + (breach.targetZone + 1) + ": " + nb.name, CX, 54, nb.horizonGlow, 1, "center");
         }
+      } else if (!breach.smashed) {
+        // --- APPROACHING FULL-SIZE CAPITAL WARSHIP HULL! PRESS SHIFT OR TAP SHIELD TO SMASH! ---
+        const prog = Math.min(1, breach.timer / breach.maxWait);
+        drawBackdrop(curBiome);
+
+        const sScale = 0.48 + prog * prog * 1.15;
+        drawCapitalWarship(CX, CY + 4, sScale, 0);
+        const lockR = Math.round(32 + (1 - prog) * 44);
+        ctx.strokeStyle = ((Math.floor(elapsed * 16)) & 1) ? "#ffe84d" : "#ff2e4d";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(CX - lockR, CY - Math.round(lockR * 0.55), lockR * 2, Math.round(lockR * 1.1));
 
         drawMechCockpitAndArms(curBiome);
         drawHUD(curBiome);
 
-        // Urgent pulsing manual SHIFT / SHIELD breach prompt + countdown impact bar
         const flash = ((Math.floor(elapsed * 14)) & 1);
         ctx.fillStyle = "rgba(6, 10, 26, 0.90)";
         ctx.fillRect(CX - 148, CY - 44, 296, 66);
@@ -6347,34 +6916,22 @@
         ctx.fillRect(CX - 148, CY - 44, 296, 2);
         ctx.fillRect(CX - 148, CY + 20, 296, 2);
 
-        if (isShip) {
-          drawText("WARSHIP BARRIER // " + breach.shipName, CX, CY - 36, "#ff5c72", 1, "center");
-          drawText("PRESS [SHIFT] OR TAP CRASH SHIP!", CX, CY - 22, flash ? "#ffffff" : "#ffe84d", 1, "center");
-          drawText("SMASH THROUGH TO STAGE " + (breach.targetZone + 1) + "/" + BIOMES.length + "!", CX, CY - 10, "#42fff0", 1, "center");
-        } else {
-          drawText("PLANET BARRIER // STAGE " + (breach.targetZone + 1) + "/" + BIOMES.length, CX, CY - 36, nb.horizonGlow, 1, "center");
-          drawText("PRESS [SHIFT] OR TAP SHIELD", CX, CY - 22, flash ? "#ffffff" : "#ffe84d", 1, "center");
-          drawText("TO SMASH THROUGH " + nb.name + "!", CX, CY - 10, "#42fff0", 1, "center");
-        }
+        drawText("WARSHIP BARRIER // " + breach.shipName, CX, CY - 36, "#ff5c72", 1, "center");
+        drawText("PRESS [SHIFT] OR TAP CRASH SHIP!", CX, CY - 22, flash ? "#ffffff" : "#ffe84d", 1, "center");
+        drawText("SMASH THROUGH TO STAGE " + (breach.targetZone + 1) + "/" + BIOMES.length + "!", CX, CY - 10, "#42fff0", 1, "center");
 
         const barW = 248;
         const rem = Math.max(0, 1 - prog);
         ctx.fillStyle = "#192547";
         ctx.fillRect(CX - barW / 2, CY + 3, barW, 10);
-        ctx.fillStyle = rem < 0.3 ? "#ff334b" : (isShip ? "#ffe84d" : "#42fff0");
+        ctx.fillStyle = rem < 0.3 ? "#ff334b" : "#ffe84d";
         ctx.fillRect(CX - barW / 2, CY + 3, Math.round(barW * rem), 10);
       } else {
-        // --- DOUBLE-LENGTH VIOLENT 3-PHASE WARSHIP / PLANET OBLITERATION CUTSCENE (2.45s)! ---
+        // --- VIOLENT 3-PHASE CAPITAL WARSHIP OBLITERATION CUTSCENE (2.45s)! ---
         if (breach.smashAnim < 0.82) {
-          // PHASE 1: HULL DECK OR CRUST IMPACT!
           const p1 = breach.smashAnim / 0.82;
           ctx.drawImage(BACKDROPS[zoneIdx], -32, -32);
-          if (isShip) {
-            drawCapitalWarship(CX, CY, 1.58 + p1 * 0.65, Math.round(p1 * 38));
-          } else {
-            const pSize = Math.round(480 + p1 * 180);
-            ctx.drawImage(PLANET_SPRITES[breach.targetZone], Math.round(CX - pSize / 2), Math.round(CY - pSize / 2), pSize, pSize);
-          }
+          drawCapitalWarship(CX, CY, 1.58 + p1 * 0.65, Math.round(p1 * 38));
 
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = Math.round(5 + p1 * 8);
@@ -6386,7 +6943,7 @@
             ctx.lineTo(CX + fx, CY + fy);
             ctx.stroke();
           }
-          ctx.strokeStyle = isShip ? "#ffe84d" : "#ff6a24";
+          ctx.strokeStyle = "#ffe84d";
           ctx.lineWidth = 3;
           for (const [fx, fy] of fRays) {
             ctx.beginPath();
@@ -6398,31 +6955,25 @@
           ctx.lineWidth = Math.max(2, Math.round(10 * (1 - p1)));
           ctx.beginPath(); ctx.arc(CX, CY, 24 + p1 * 230, 0, Math.PI * 2); ctx.stroke();
         } else if (breach.smashAnim < 1.72) {
-          // PHASE 2: VIOLENT REACTOR CORE / MANTLE TUNNELING & DETONATION!
           const p2 = (breach.smashAnim - 0.82) / 0.90;
           ctx.drawImage(BACKDROPS[breach.targetZone], -32, -32);
-          ctx.fillStyle = isShip
-            ? "rgba(255, 160, 36, " + (0.48 * (1 - p2 * 0.65)).toFixed(2) + ")"
-            : "rgba(255, 72, 24, " + (0.48 * (1 - p2 * 0.65)).toFixed(2) + ")";
+          ctx.fillStyle = "rgba(255, 160, 36, " + (0.48 * (1 - p2 * 0.65)).toFixed(2) + ")";
           ctx.fillRect(0, 0, W, H);
 
-          if (isShip) {
-            // Rushing internal steel bulkhead ribs flying past camera as reactor explodes!
-            for (let r = 0; r < 5; r++) {
-              const rp = (p2 * 2.4 + r * 0.22) % 1;
-              const rw = Math.round(40 + rp * 250);
-              const rh = Math.round(24 + rp * 150);
-              ctx.strokeStyle = r % 2 === 0 ? "#495a7d" : "#ff9d2e";
-              ctx.lineWidth = 4;
-              ctx.strokeRect(CX - rw, CY - rh, rw * 2, rh * 2);
-            }
+          for (let r = 0; r < 5; r++) {
+            const rp = (p2 * 2.4 + r * 0.22) % 1;
+            const rw = Math.round(40 + rp * 250);
+            const rh = Math.round(24 + rp * 150);
+            ctx.strokeStyle = r % 2 === 0 ? "#495a7d" : "#ff9d2e";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(CX - rw, CY - rh, rw * 2, rh * 2);
           }
 
           for (let k = 0; k < 24; k++) {
             const a = (k / 24) * Math.PI * 2 + p2 * 0.8;
             const r1 = 18 + p2 * 95;
             const r2 = r1 + 145;
-            ctx.strokeStyle = k % 3 === 0 ? "#ffffff" : (k % 2 === 0 ? "#ffe84d" : (isShip ? "#42fff0" : "#ff4426"));
+            ctx.strokeStyle = k % 3 === 0 ? "#ffffff" : (k % 2 === 0 ? "#ffe84d" : "#42fff0");
             ctx.lineWidth = k % 3 === 0 ? 4 : 2;
             ctx.beginPath();
             ctx.moveTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1);
@@ -6436,15 +6987,10 @@
           ctx.lineWidth = Math.max(1, Math.round(6 * (1 - p2)));
           ctx.beginPath(); ctx.arc(CX, CY, 16 + p2 * 190, 0, Math.PI * 2); ctx.stroke();
         } else {
-          // PHASE 3: EXPLOSIVE EXIT BREACH INTO THE NEW PLANETARY ATMOSPHERE!
           const p3 = (breach.smashAnim - 1.72) / (BREACH_SMASH_DUR - 1.72);
           ctx.drawImage(BACKDROPS[breach.targetZone], -32, -32);
           ctx.drawImage(PLANET_SPRITES[breach.targetZone], CX - 56, CY - 56, 112, 112);
-
-          if (isShip) {
-            // Snapped-in-half burning Dreadnought wreckage drifting apart behind you!
-            drawCapitalWarship(CX, CY, 0.95 - p3 * 0.25, Math.round(46 + p3 * 130));
-          }
+          drawCapitalWarship(CX, CY, 0.95 - p3 * 0.25, Math.round(46 + p3 * 130));
 
           ctx.strokeStyle = nb.horizonGlow;
           ctx.lineWidth = 2;
@@ -6491,15 +7037,14 @@
         drawMechCockpitAndArms(nb);
         drawHUD(nb);
 
-        // Dynamic violent phase callouts!
         if (breach.smashAnim < 0.82) {
-          drawText(isShip ? "HULL IMPACT!!" : "CRUST IMPACT!!", CX, 36, "#42fff0", 2, "center");
-          drawText(breach.manualSmash ? (isShip ? "SHEARING WARSHIP DECK!" : "AEGIS SHIELD OVERCHARGE!") : "UNSHIELDED CRASH! -1 ARMOR", CX, 56, breach.manualSmash ? "#ffe84d" : "#ff3352", 1, "center");
+          drawText("HULL IMPACT!!", CX, 36, "#42fff0", 2, "center");
+          drawText(breach.manualSmash ? "SHEARING WARSHIP DECK!" : "UNSHIELDED CRASH! -1 ARMOR", CX, 56, breach.manualSmash ? "#ffe84d" : "#ff3352", 1, "center");
         } else if (breach.smashAnim < 1.72) {
-          drawText(isShip ? "REACTOR DETONATED!!" : "MANTLE SHATTER!!", CX, 36, "#ffe84d", 2, "center");
-          drawText(isShip ? "SPLITTING " + breach.shipName + " IN HALF!" : "TEARING THROUGH PLANETARY CORE!", CX, 56, "#ff6b38", 1, "center");
+          drawText("REACTOR DETONATED!!", CX, 36, "#ffe84d", 2, "center");
+          drawText("SPLITTING " + breach.shipName + " IN HALF!", CX, 56, "#ff6b38", 1, "center");
         } else {
-          drawText(isShip ? "WARSHIP OBLITERATED!" : "PLANET OBLITERATED!", CX, 34, "#ffe84d", 2, "center");
+          drawText("WARSHIP OBLITERATED!", CX, 34, "#ffe84d", 2, "center");
           drawText((breach.manualSmash ? "+1000 // " : "") + "STAGE " + (breach.targetZone + 1) + ": " + nb.name, CX, 54, nb.horizonGlow, 1, "center");
         }
       }
@@ -6856,11 +7401,153 @@
       const vy = -62;
       const vw = 208 + wingOut * 2;
       const vh = 102;
-      ctx.fillStyle = player.shieldImpact > 0.25 ? "rgba(255, 255, 255, 0.34)" : "rgba(48, 225, 255, 0.09)";
+      const shieldDmg = player.shieldBreakLock > 0 ? 1.0 : Math.max(0, Math.min(1, 1 - player.shieldEnergy / 100));
+      const isRepairing = !player.shieldUp && player.shieldEnergy < 99.2 && player.shieldBreakLock <= 0;
+
+      // Subtle frosted damage haze tint on glass as fractures accumulate
+      if (player.shieldImpact > 0.25) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      } else if (shieldDmg > 0.78) {
+        ctx.fillStyle = "rgba(255, 58, 86, 0.16)";
+      } else if (shieldDmg > 0.45) {
+        ctx.fillStyle = "rgba(175, 224, 245, 0.14)";
+      } else {
+        ctx.fillStyle = "rgba(48, 225, 255, 0.09)";
+      }
       ctx.fillRect(vx, vy, vw, vh);
+
       // Angled glass reflections
       fillPoly([[vx + 22, vy], [vx + 46, vy], [vx + 10, vy + vh], [vx, vy + vh]], "rgba(220, 248, 255, 0.11)");
       fillPoly([[vx + 68, vy], [vx + 80, vy], [vx + 40, vy + vh], [vx + 28, vy + vh]], "rgba(220, 248, 255, 0.07)");
+
+      // --- PROGRESSIVE PHYSICAL GLASS CRACKING (REPLACES LEFT-SIDE SHIELD BAR!) ---
+      // Cracks creep & shatter further across the glass as shield takes damage, then seal back up as it repairs!
+      if (shieldDmg > 0.08) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(vx + 1, vy + 1, vw - 2, vh - 2);
+        ctx.clip();
+
+        const lwScale = 1 / Math.max(0.58, scale);
+        const critMode = shieldDmg > 0.78 || player.shieldBreakLock > 0;
+        const crackDark = critMode ? "rgba(62, 6, 18, 0.90)" : "rgba(6, 14, 28, 0.88)";
+        const crackHi = critMode ? "rgba(255, 130, 148, 0.95)" : (isRepairing ? "rgba(110, 255, 248, 0.95)" : "rgba(232, 250, 255, 0.92)");
+
+        const drawCrackChain = (pts, prog, widthMul = 1.0) => {
+          if (prog <= 0.01) return;
+          const totalSegs = pts.length - 1;
+          const reach = Math.min(totalSegs, prog * totalSegs);
+          const fullSegs = Math.floor(reach);
+          const frac = reach - fullSegs;
+
+          const trace = (ox, oy) => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0] + ox, pts[0][1] + oy);
+            for (let i = 0; i < fullSegs; i++) {
+              ctx.lineTo(pts[i + 1][0] + ox, pts[i + 1][1] + oy);
+            }
+            let tipX = pts[Math.min(totalSegs, fullSegs)][0];
+            let tipY = pts[Math.min(totalSegs, fullSegs)][1];
+            if (frac > 0.001 && fullSegs < totalSegs) {
+              const a = pts[fullSegs], b = pts[fullSegs + 1];
+              tipX = a[0] + (b[0] - a[0]) * frac;
+              tipY = a[1] + (b[1] - a[1]) * frac;
+              ctx.lineTo(tipX + ox, tipY + oy);
+            }
+            ctx.stroke();
+            return [tipX, tipY];
+          };
+
+          // Dark internal fracture shadow + bright glass refractive highlight edge
+          ctx.strokeStyle = crackDark;
+          ctx.lineWidth = 2.5 * widthMul * lwScale;
+          trace(1.1, 1.1);
+          ctx.strokeStyle = crackHi;
+          ctx.lineWidth = 1.3 * widthMul * lwScale;
+          const tip = trace(0, 0);
+
+          // Glowing cyan nano-repair spark visibly knitting the receding crack tip when repairing!
+          if (isRepairing && prog < 0.98) {
+            ctx.fillStyle = "#42fff0";
+            ctx.fillRect(tip[0] - 2.2 * lwScale, tip[1] - 2.2 * lwScale, 4.4 * lwScale, 4.4 * lwScale);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(tip[0] - 1.0 * lwScale, tip[1] - 1.0 * lwScale, 2.0 * lwScale, 2.0 * lwScale);
+          }
+        };
+
+        // STAGE 1 (dmg > 8%): Upper-left impact star & branching hairline stress fractures
+        const p1 = Math.min(1, (shieldDmg - 0.08) / 0.26);
+        drawCrackChain([[-74, -38], [-58, -28], [-38, -32], [-22, -18]], p1, 1.0);
+        drawCrackChain([[-74, -38], [-88, -50], [-104, -58]], p1, 0.95);
+        drawCrackChain([[-74, -38], [-84, -18], [-76, 4], [-94, 20]], p1, 0.95);
+        drawCrackChain([[-74, -38], [-54, -48], [-32, -62]], p1, 0.85);
+        drawCrackChain([[-58, -28], [-48, -10], [-60, 8]], Math.max(0, (p1 - 0.25) / 0.75), 0.8);
+        // Tiny impact star point
+        ctx.fillStyle = crackHi;
+        ctx.fillRect(-76, -40, 4, 4);
+
+        // STAGE 2 (dmg > 28%): Lower-right impact bullseye & spreading diagonal glass faults
+        if (shieldDmg > 0.28) {
+          const p2 = Math.min(1, (shieldDmg - 0.28) / 0.26);
+          drawCrackChain([[64, 14], [44, 4], [22, 10], [2, -4]], p2, 1.05);
+          drawCrackChain([[64, 14], [84, 24], [104, 34]], p2, 1.0);
+          drawCrackChain([[64, 14], [78, -8], [96, -24], [108, -42]], p2, 0.95);
+          drawCrackChain([[64, 14], [50, 28], [32, 40]], p2, 0.9);
+          drawCrackChain([[44, 4], [38, -18], [52, -38]], Math.max(0, (p2 - 0.2) / 0.8), 0.85);
+          // Frosted corner chip wedge
+          if (p2 > 0.45) {
+            fillPoly([[64, 14], [75, 19], [71, 6]], "rgba(220, 248, 255, 0.34)");
+          }
+          ctx.fillStyle = crackHi;
+          ctx.fillRect(62, 12, 4, 4);
+        }
+
+        // STAGE 3 (dmg > 52%): Heavy central spiderweb fracture & concentric stress rings!
+        if (shieldDmg > 0.52) {
+          const p3 = Math.min(1, (shieldDmg - 0.52) / 0.26);
+          drawCrackChain([[-6, -20], [-26, -16], [-48, -10], [-74, -38]], p3, 1.15);
+          drawCrackChain([[-6, -20], [18, -28], [44, -22], [74, -36]], p3, 1.1);
+          drawCrackChain([[-6, -20], [6, 2], [22, 10], [64, 14]], p3, 1.1);
+          drawCrackChain([[-6, -20], [-14, -44], [-4, -62]], p3, 1.0);
+          drawCrackChain([[-6, -20], [-22, 6], [-10, 28], [-24, 40]], p3, 1.0);
+          // Concentric broken-glass spiderweb rings around central impact!
+          ctx.strokeStyle = crackDark;
+          ctx.lineWidth = 2.0 * lwScale;
+          ctx.beginPath(); ctx.arc(-6, -20, 14 * p3, 0.2, Math.PI * 1.75); ctx.stroke();
+          ctx.strokeStyle = crackHi;
+          ctx.lineWidth = 1.1 * lwScale;
+          ctx.beginPath(); ctx.arc(-6, -20, 14 * p3, 0.2, Math.PI * 1.75); ctx.stroke();
+          if (p3 > 0.45) {
+            ctx.strokeStyle = crackHi;
+            ctx.beginPath(); ctx.arc(-6, -20, 29 * p3, 0.8, Math.PI * 1.55); ctx.stroke();
+            fillPoly([[-6, -20], [6, -16], [1, -7]], "rgba(220, 248, 255, 0.36)");
+          }
+        }
+
+        // STAGE 4 (dmg > 75% or Shield Break): Critical full-pane shatter web, chipped holes & crimson stress glow!
+        if (shieldDmg > 0.75) {
+          const p4 = Math.min(1, (shieldDmg - 0.75) / 0.25);
+          drawCrackChain([[-46, 18], [-22, 6], [8, 24], [36, 18], [58, 38]], p4, 1.2);
+          drawCrackChain([[26, -46], [18, -28], [38, -18], [58, -8], [94, 10]], p4, 1.15);
+          drawCrackChain([[-92, -6], [-60, 8], [-36, 26], [-10, 28]], p4, 1.1);
+          // Dark missing chipped glass shards & crimson fracture warning flash!
+          fillPoly([[-74, -38], [-64, -31], [-70, -23]], "rgba(8, 12, 22, 0.72)");
+          fillPoly([[-6, -20], [-16, -14], [-8, -6]], "rgba(8, 12, 22, 0.76)");
+          fillPoly([[64, 14], [55, 9], [60, 22]], "rgba(8, 12, 22, 0.70)");
+          if (((Math.floor(elapsed * 14)) & 1) === 0) {
+            ctx.strokeStyle = "rgba(255, 46, 77, 0.72)";
+            ctx.lineWidth = 2.6 * lwScale;
+            ctx.strokeRect(vx + 2, vy + 2, vw - 4, vh - 4);
+          }
+        }
+
+        // Subtle sweeping nano-repair pulse bar across the glass while shield is regenerating!
+        if (isRepairing) {
+          const sweepX = vx + ((elapsed * 150) % (vw + 40)) - 20;
+          fillPoly([[sweepX, vy], [sweepX + 14, vy], [sweepX - 6, vy + vh], [sweepX - 20, vy + vh]], "rgba(66, 255, 240, 0.14)");
+        }
+        ctx.restore();
+      }
 
       ctx.strokeStyle = glow;
       ctx.lineWidth = 2;
@@ -7439,31 +8126,28 @@
       ctx.fillRect(W - pillW - 6, 39, pillW, 1);
       drawText(lsdText, W - 10, 30, "#8cf8ff", 1, "right");
 
-      // Left-Edge Vertical Shield Charge Bar (clear of VU meter above and shield button below!)
-      const gx = 8, gy = 50, gh = 112;
-      ctx.fillStyle = "#0a1024"; ctx.fillRect(gx - 2, gy - 2, 10, gh + 4);
-      ctx.fillStyle = "#22345e"; ctx.fillRect(gx, gy, 6, gh);
-      const fillH = Math.round((player.shieldEnergy / 100) * gh);
-      ctx.fillStyle = player.shieldBreakLock > 0 ? "#ff334b" : (player.shieldUp ? "#ffe84d" : "#38f5ff");
-      ctx.fillRect(gx, gy + (gh - fillH), 6, fillH);
-      drawText("SHD", 4, gy + gh + 6, player.shieldUp ? "#ffe84d" : "#7ea4de", 1, "left");
+      // Shield integrity is now shown directly via physical cracking & self-repair on the ballistic shield window!
 
-      // Bottom-Right Biome & Equipped Weapon Pill
-      const wDef = WEAPONS[player.weaponId] || WEAPONS.pulse;
-      const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
-      const wLabel = wDef.name + " [" + ammoStr + "]";
-      const wPillW = Math.min(182, Math.max(132, wLabel.length * 6 + 12));
-      drawText(biome.name, W - 8, H - 32, biome.horizonGlow, 1, "right");
-      ctx.fillStyle = "rgba(8, 12, 28, 0.84)";
-      ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 16);
-      ctx.fillStyle = wDef.color;
-      ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 1);
-      drawText(wLabel, W - 10, H - 17, wDef.color, 1, "right");
+      // Bottom-Right Biome & Equipped Weapon Pill (hidden during subterranean core tunneling)
+      if (gameState !== STATE.PLANET_BREACH || breach.isShip || breach.phase !== "tunnel") {
+        const wDef = WEAPONS[player.weaponId] || WEAPONS.pulse;
+        const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
+        const wLabel = wDef.name + " [" + ammoStr + "]";
+        const wPillW = Math.min(182, Math.max(132, wLabel.length * 6 + 12));
+        drawText(biome.name, W - 8, H - 32, biome.horizonGlow, 1, "right");
+        ctx.fillStyle = "rgba(8, 12, 28, 0.84)";
+        ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 16);
+        ctx.fillStyle = wDef.color;
+        ctx.fillRect(W - wPillW - 6, H - 22, wPillW, 1);
+        drawText(wLabel, W - 10, H - 17, wDef.color, 1, "right");
+      }
 
-      if (player.shieldUp) {
-        drawText("AEGIS SHIELD ACTIVE", CX, 30, "#42fff0", 1, "center");
-      } else if (player.overdriveTimer > 0) {
-        drawText("OVERDRIVE!", CX, 30, "#ffe84d", 1, "center");
+      if (gameState === STATE.PLAYING) {
+        if (player.shieldUp) {
+          drawText("AEGIS SHIELD ACTIVE", CX, 30, "#42fff0", 1, "center");
+        } else if (player.overdriveTimer > 0) {
+          drawText("OVERDRIVE!", CX, 30, "#ffe84d", 1, "center");
+        }
       }
 
       if (zoneBannerTimer > 0 && gameState === STATE.PLAYING) {
