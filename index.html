@@ -722,53 +722,63 @@
     const WEAPONS = {
       pulse: {
         id: "pulse",
-        name: "VX-9 PULSE",
+        name: "VX-9 PULSE PISTOL",
         color: "#42f8ff",
         accent: "#b5fbff",
-        cd: 0.135,
+        cd: 0.14,
         ammoMax: Infinity,
         cost: 0,
-        perk: "Balanced tactical pulse carbine (Default)"
+        perk: "Balanced one-handed tactical energy sidearm (Default)"
       },
-      viper: {
-        id: "viper",
-        name: "K-77 TWIN VIPER",
-        color: "#ff4794",
-        accent: "#ffd6ec",
-        cd: 0.105,
-        ammoMax: Infinity,
-        cost: 75,
-        perk: "Twin-barrel rapid PDW firing dual bolts!"
+      magnum: {
+        id: "magnum",
+        name: "R-44 REVOLVER",
+        color: "#ffae33",
+        accent: "#fff0b3",
+        cd: 0.27,
+        ammoMax: 24,
+        cost: 2400,
+        perk: "One-handed .50-cal smart revolver • 3x impact damage!"
       },
-      flak: {
-        id: "flak",
-        name: "FLAK-12 SHOTGUN",
+      smg: {
+        id: "smg",
+        name: "K-9 MICRO SMG",
+        color: "#3bff9c",
+        accent: "#d9ffed",
+        cd: 0.068,
+        ammoMax: 70,
+        cost: 4200,
+        perk: "One-handed tactical machine pistol • Blistering fire rate!"
+      },
+      breacher: {
+        id: "breacher",
+        name: "M3 BREACHER",
         color: "#ff5c2b",
         accent: "#ffe66b",
         cd: 0.34,
         ammoMax: 16,
-        cost: 135,
-        perk: "Permanent infinite-ammo 6-pellet scattergun!"
+        cost: 6000,
+        perk: "One-handed compact 5-pellet scatter-pistol!"
       },
-      vulcan: {
-        id: "vulcan",
-        name: "VULCAN MINIGUN",
-        color: "#3bff9c",
-        accent: "#d9ffed",
-        cd: 0.062,
-        ammoMax: 75,
-        cost: 200,
-        perk: "Permanent infinite-ammo 6-barrel gatling!"
-      },
-      railgun: {
-        id: "railgun",
-        name: "M90 RAILGUN",
+      railpistol: {
+        id: "railpistol",
+        name: "ARC-7 RAIL PISTOL",
         color: "#ffe44d",
         accent: "#ffffff",
         cd: 0.42,
         ammoMax: 12,
-        cost: 320,
-        perk: "Permanent infinite-ammo piercing railgun!"
+        cost: 9600,
+        perk: "One-handed electromagnetic rail-pistol • Pierces targets!"
+      },
+      deagle: {
+        id: "deagle",
+        name: "S-12 PLASMA DEAGLE",
+        color: "#d978ff",
+        accent: "#8cf8ff",
+        cd: 0.24,
+        ammoMax: 20,
+        cost: 13500,
+        perk: "Heavy one-handed titanium hand-cannon • 4x explosive blast!"
       }
     };
 
@@ -791,7 +801,7 @@
       seraph: {
         id: "seraph",
         name: "CRIMSON SERAPH",
-        cost: 60,
+        cost: 1800,
         swatch: "#e01c3f",
         perk: "+1 Max Armor (6 HP) • +15% Shield Regen",
         maxHp: 6,
@@ -806,7 +816,7 @@
       phantom: {
         id: "phantom",
         name: "OBSIDIAN PHANTOM",
-        cost: 110,
+        cost: 3300,
         swatch: "#9c4dff",
         perk: "+20% Fire Rate • +25% Lonsdaleite Drops",
         maxHp: 5,
@@ -821,7 +831,7 @@
       empress: {
         id: "empress",
         name: "SOLAR EMPRESS",
-        cost: 180,
+        cost: 5400,
         swatch: "#ffd24d",
         perk: "+2 Max Armor (7 HP) • -25% Shield Drain",
         maxHp: 7,
@@ -836,7 +846,7 @@
       lonsdaleite: {
         id: "lonsdaleite",
         name: "LONSDALEITE AEGIS",
-        cost: 280,
+        cost: 8400,
         swatch: "#5efaff",
         perk: "7 HP • +20% Fire Rate • +35% Shield Regen & Yield",
         maxHp: 7,
@@ -847,11 +857,41 @@
         dk: "#0c1b2e", mid: "#1c4875", lt: "#7ceeff", hi: "#ffffff",
         trim: "#d978ff", glow: "#5effec", crest: "#d978ff",
         hairDk: "#151a38", hairHi: "#528cff", eye: "#5effec"
+      },
+      nova: {
+        id: "nova",
+        name: "NOVA VALKYRIE",
+        cost: 12600,
+        swatch: "#ff70c8",
+        perk: "8 HP • +25% Fire Rate • -30% Shield Drain • +40% LSD",
+        maxHp: 8,
+        fireMult: 0.75,
+        shieldDrainMult: 0.70,
+        shieldRegenMult: 1.35,
+        lsdMult: 1.40,
+        dk: "#231029", mid: "#5c2463", lt: "#f2c2eb", hi: "#fff5fd",
+        trim: "#ffd466", glow: "#ff66d9", crest: "#ffe875",
+        hairDk: "#2e102b", hairHi: "#c94ca6", eye: "#ff80e5"
+      },
+      eclipse: {
+        id: "eclipse",
+        name: "ECLIPSE SOVEREIGN",
+        cost: 18000,
+        swatch: "#ff3352",
+        perk: "8 HP • +30% Fire Rate • -35% Shield Drain • +50% Regen & LSD",
+        maxHp: 8,
+        fireMult: 0.70,
+        shieldDrainMult: 0.65,
+        shieldRegenMult: 1.50,
+        lsdMult: 1.50,
+        dk: "#0b0812", mid: "#2b1224", lt: "#5e1832", hi: "#ff4769",
+        trim: "#ffe047", glow: "#ff3352", crest: "#ffe047",
+        hairDk: "#140914", hairHi: "#9e1c42", eye: "#ffe047"
       }
     };
 
-    const ARMOR_ORDER = ["valkyrie", "seraph", "phantom", "empress", "lonsdaleite"];
-    const WEAPON_ORDER = ["pulse", "viper", "flak", "vulcan", "railgun"];
+    const ARMOR_ORDER = ["valkyrie", "seraph", "phantom", "empress", "lonsdaleite", "nova", "eclipse"];
+    const WEAPON_ORDER = ["pulse", "magnum", "smg", "breacher", "railpistol", "deagle"];
 
     const saveData = {
       lonsdaleite: 0,
@@ -961,25 +1001,40 @@
       }
 
       playWeaponFire(id) {
-        if (id === "railgun") {
-          this.tone(1800, 0.24, "sawtooth", 0.1, 140);
-          this.tone(440, 0.28, "square", 0.08, 65, 0.02);
-          this.noise(0.22, 0.13, 900);
-        } else if (id === "flak") {
-          this.noise(0.18, 0.15, 360);
-          this.tone(180, 0.15, "sawtooth", 0.1, 52);
-          this.tone(420, 0.07, "square", 0.05, 130);
-        } else if (id === "vulcan") {
-          this.tone(620 + Math.random() * 140, 0.04, "sawtooth", 0.05, 220);
-          this.noise(0.032, 0.045, 1800);
-        } else if (id === "viper") {
-          this.tone(1180, 0.05, "square", 0.05, 380);
-          this.tone(860, 0.055, "sawtooth", 0.045, 290, 0.018);
-          this.noise(0.03, 0.035, 2100);
+        if (id === "railpistol") {
+          this.tone(1850, 0.22, "sawtooth", 0.095, 160);
+          this.tone(480, 0.24, "square", 0.075, 75, 0.02);
+          this.noise(0.18, 0.12, 960);
+        } else if (id === "deagle") {
+          this.noise(0.20, 0.16, 420);
+          this.tone(240, 0.18, "sawtooth", 0.11, 58);
+          this.tone(980, 0.11, "square", 0.06, 260, 0.015);
+        } else if (id === "breacher") {
+          this.noise(0.17, 0.15, 390);
+          this.tone(195, 0.14, "sawtooth", 0.095, 56);
+          this.tone(440, 0.065, "square", 0.05, 140);
+        } else if (id === "smg") {
+          this.tone(740 + Math.random() * 140, 0.038, "sawtooth", 0.05, 250);
+          this.noise(0.03, 0.042, 1950);
+        } else if (id === "magnum") {
+          this.noise(0.14, 0.14, 520);
+          this.tone(310, 0.13, "sawtooth", 0.095, 78);
+          this.tone(720, 0.07, "square", 0.05, 190);
         } else {
-          this.tone(920, 0.06, "square", 0.055, 260);
-          this.noise(0.035, 0.04, 1500);
+          this.tone(960, 0.055, "square", 0.055, 280);
+          this.noise(0.032, 0.038, 1600);
         }
+      }
+
+      playCutsceneKlaxon() {
+        this.tone(280, 0.24, "sawtooth", 0.06, 220);
+        this.tone(210, 0.26, "square", 0.045, 170, 0.28);
+      }
+
+      playCutsceneCharge() {
+        this.tone(140, 0.75, "sawtooth", 0.07, 920);
+        this.tone(280, 0.65, "triangle", 0.06, 1440, 0.1);
+        this.noise(0.55, 0.06, 700, 0.15);
       }
 
       playHit() {
@@ -1824,7 +1879,7 @@
         ], { G:"#4e7323", L:"#b8ff3b", p:"#75265c" }))
       };
 
-      // --- RARE ENEMY WEAPON DROP SPRITES ---
+      // --- RARE ONE-HANDED ENEMY WEAPON DROP SPRITES ---
       const makeWeaponPickup = (accent, body, tag) => {
         const { c, g } = createSpriteCanvas(22, 16);
         g.fillStyle = "#182138";
@@ -1833,37 +1888,45 @@
         g.fillRect(1, 2, 20, 2);
         g.fillRect(1, 12, 20, 2);
         g.fillStyle = body;
-        if (tag === "railgun") {
-          g.fillRect(3, 6, 16, 2);
-          g.fillRect(3, 9, 14, 2);
-          g.fillStyle = "#ffffff";
-          g.fillRect(7, 7, 10, 2);
-        } else if (tag === "flak") {
-          g.fillRect(4, 5, 14, 5);
-          g.fillRect(4, 10, 5, 2);
-          g.fillStyle = "#ffe84d";
-          g.fillRect(14, 6, 4, 3);
-        } else if (tag === "viper") {
+        if (tag === "railpistol") {
           g.fillRect(4, 5, 14, 2);
-          g.fillRect(4, 8, 14, 2);
-          g.fillStyle = "#ff4794";
-          g.fillRect(7, 7, 8, 1);
-        } else {
-          g.fillRect(3, 5, 7, 6);
-          g.fillRect(10, 5, 9, 1);
-          g.fillRect(10, 7, 9, 2);
-          g.fillRect(10, 10, 9, 1);
+          g.fillRect(4, 8, 12, 2);
+          g.fillRect(5, 9, 4, 3);
           g.fillStyle = "#ffffff";
-          g.fillRect(15, 6, 2, 4);
+          g.fillRect(8, 6, 9, 2);
+        } else if (tag === "deagle") {
+          g.fillRect(4, 5, 14, 4);
+          g.fillRect(5, 9, 4, 3);
+          g.fillStyle = "#8cf8ff";
+          g.fillRect(7, 6, 9, 2);
+        } else if (tag === "breacher") {
+          g.fillRect(4, 5, 12, 4);
+          g.fillRect(5, 9, 4, 3);
+          g.fillStyle = "#ffe84d";
+          g.fillRect(13, 5, 3, 3);
+        } else if (tag === "magnum") {
+          g.fillRect(5, 5, 13, 2);
+          g.fillRect(7, 7, 5, 3);
+          g.fillRect(5, 9, 3, 3);
+          g.fillStyle = "#ffae33";
+          g.fillRect(8, 7, 3, 2);
+        } else {
+          // smg compact machine pistol
+          g.fillRect(4, 5, 13, 3);
+          g.fillRect(6, 8, 3, 4);
+          g.fillRect(11, 8, 2, 4);
+          g.fillStyle = "#3bff9c";
+          g.fillRect(6, 6, 8, 1);
         }
         return addOutline(c);
       };
 
       SPRITES.weaponDrops = {
-        railgun: makeWeaponPickup("#ffe44d", "#d8e4f5", "railgun"),
-        flak: makeWeaponPickup("#ff5c2b", "#cbd8ed", "flak"),
-        vulcan: makeWeaponPickup("#3bff9c", "#cbd8ed", "vulcan"),
-        viper: makeWeaponPickup("#ff4794", "#cbd8ed", "viper")
+        magnum: makeWeaponPickup("#ffae33", "#cbd8ed", "magnum"),
+        smg: makeWeaponPickup("#3bff9c", "#cbd8ed", "smg"),
+        breacher: makeWeaponPickup("#ff5c2b", "#cbd8ed", "breacher"),
+        railpistol: makeWeaponPickup("#ffe44d", "#d8e4f5", "railpistol"),
+        deagle: makeWeaponPickup("#d978ff", "#d8e4f5", "deagle")
       };
 
       // --- LONSDALEITE CRYSTAL (Hexagonal Shock-Diamond Currency!) ---
@@ -2088,9 +2151,12 @@
     let zoneBannerText = "";
     let zoneBannerSub = "";
     let cutsceneTime = 0;
-    const CUTSCENE_DUR = 6.2;
+    const CUTSCENE_DUR = 10.2;
+    let cutsceneKlaxonPlayed = false;
+    let cutsceneChargePlayed = false;
     let cutsceneDoorSmashed = false;
     let cutsceneDoorShards = [];
+    let cutsceneInterceptors = [];
     let deathTime = 0;
     const DEATH_DUR = 2.65;
     let victoryTime = 0;
@@ -2174,7 +2240,7 @@
     }
 
     function renderStoreUI() {
-      storeLsdVal.textContent = String(saveData.lonsdaleite);
+      storeLsdVal.textContent = saveData.lonsdaleite.toLocaleString();
       const eqArmor = getEquippedArmor();
       const eqWeapon = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
       storeEqArmorEl.textContent = eqArmor.name;
@@ -2216,7 +2282,7 @@
             });
           } else {
             btn.className = "store-action-btn buy" + (canAfford ? "" : " locked");
-            btn.textContent = "\u25C6 " + a.cost;
+            btn.textContent = "\u25C6 " + a.cost.toLocaleString();
             btn.disabled = !canAfford;
             btn.addEventListener("click", (ev) => {
               ev.stopPropagation();
@@ -2265,7 +2331,7 @@
             });
           } else {
             btn.className = "store-action-btn buy" + (canAfford ? "" : " locked");
-            btn.textContent = "\u25C6 " + w.cost;
+            btn.textContent = "\u25C6 " + w.cost.toLocaleString();
             btn.disabled = !canAfford;
             btn.addEventListener("click", (ev) => {
               ev.stopPropagation();
@@ -2378,8 +2444,15 @@
       zoneBannerText = startEndless ? "ENDLESS SECTOR " + sector : BIOMES[0].name;
       zoneBannerSub = BIOMES[0].sub;
       cutsceneTime = 0;
+      cutsceneKlaxonPlayed = false;
+      cutsceneChargePlayed = false;
       cutsceneDoorSmashed = false;
       cutsceneDoorShards = [];
+      cutsceneInterceptors = [
+        { x: -30, y: 120, vx: 135, vy: -35, col: "#ff385c" },
+        { x: W + 35, y: 195, vx: -150, vy: -45, col: "#ff9d2e" },
+        { x: -24, y: 270, vx: 170, vy: -55, col: "#ff385c" }
+      ];
       deathTime = 0;
       victoryTime = 0;
       hitstopTimer = 0;
@@ -2744,7 +2817,7 @@
       if (Math.random() > chance) return;
 
       const wr = Math.random();
-      const wId = wr < 0.30 ? "viper" : (wr < 0.58 ? "flak" : (wr < 0.82 ? "vulcan" : "railgun"));
+      const wId = wr < 0.28 ? "magnum" : (wr < 0.54 ? "smg" : (wr < 0.76 ? "breacher" : (wr < 0.91 ? "railpistol" : "deagle")));
       obstacles.push({
         kind: "weapon_drop",
         weaponId: wId,
@@ -2821,7 +2894,8 @@
       // 5: 4-Way Dismemberment -> Limbs & Head Blast Off Leaving Spinning Bleeding Stump!
       // 6: Cranial Head-Pop -> Massive Skull/Brain Mist & Heavy Visor Blood Splatter!
       let deathRoll = Math.floor(Math.random() * 7);
-      if (cause === "railgun") deathRoll = Math.random() < 0.55 ? 4 : 2;
+      if (cause === "railpistol") deathRoll = Math.random() < 0.55 ? 4 : 2;
+      else if (cause === "deagle") deathRoll = Math.random() < 0.5 ? 5 : 6;
       else if (player.overdriveTimer > 0 && Math.random() < 0.4) deathRoll = 5;
 
       audio.playGoreSplat(deathRoll >= 2);
@@ -3101,7 +3175,7 @@
       }
     }
 
-    // Exact live screen coordinates of the equipped gun's physical barrel muzzle (portrait 0.85x scale)!
+    // Exact live screen coordinates of the equipped one-handed gun's physical barrel muzzle!
     function getGunMuzzleScreenPos() {
       const scale = 0.85;
       const swayX = Math.round(-player.roll * 8);
@@ -3110,16 +3184,17 @@
       const kickY = Math.round(player.recoilR * 5);
       const gx = W - 56 + swayX + (rec >> 1);
       const gy = H - 82 + swayY + kickY;
-      const tip = player.weaponId === "railgun" ? { x: -42, y: -27 } :
-                  player.weaponId === "flak"    ? { x: -24, y: -17 } :
-                  player.weaponId === "vulcan"  ? { x: -34, y: -20 } :
-                  player.weaponId === "viper"   ? { x: -30, y: -22 } :
-                                                  { x: -33, y: -24 };
+      const tip = player.weaponId === "railpistol" ? { x: -34, y: -24 } :
+                  player.weaponId === "deagle"     ? { x: -32, y: -23 } :
+                  player.weaponId === "magnum"     ? { x: -31, y: -22 } :
+                  player.weaponId === "breacher"   ? { x: -23, y: -18 } :
+                  player.weaponId === "smg"        ? { x: -28, y: -20 } :
+                                                     { x: -26, y: -21 };
       return { x: gx + tip.x * scale, y: gy + tip.y * scale, gx, gy, tipX: tip.x, tipY: tip.y, scale };
     }
 
     function firePlayerWeapon() {
-      const w = WEAPONS[player.weaponId];
+      const w = WEAPONS[player.weaponId] || WEAPONS.pulse;
       const armor = getEquippedArmor();
       const overdrive = player.overdriveTimer > 0;
       const slowWhileShield = player.shieldUp ? 1.38 : 1.0;
@@ -3127,7 +3202,7 @@
 
       // Capture exact muzzle tip screen position BEFORE recoil kick so projectiles leave directly from barrel!
       const muzzle = getGunMuzzleScreenPos();
-      player.recoilR = w.id === "railgun" ? 1.5 : (w.id === "flak" ? 1.35 : 1.0);
+      player.recoilR = w.id === "railpistol" ? 1.45 : (w.id === "deagle" ? 1.4 : (w.id === "breacher" || w.id === "magnum" ? 1.25 : 0.95));
       audio.playWeaponFire(w.id);
 
       // Eject brass/energy casing from the receiver ejection port
@@ -3135,7 +3210,7 @@
         x: muzzle.gx + 22 * muzzle.scale, y: muzzle.gy + 6 * muzzle.scale,
         vx: 48 + Math.random() * 34,
         vy: -72 - Math.random() * 42,
-        col: w.id === "railgun" ? "#ffe84d" : (w.id === "flak" ? "#ff4538" : (w.id === "viper" ? "#ff70b8" : "#d9b452")),
+        col: w.id === "railpistol" ? "#ffe84d" : (w.id === "deagle" ? "#d978ff" : (w.id === "breacher" ? "#ff4538" : "#d9b452")),
         life: 0.55
       });
 
@@ -3147,8 +3222,8 @@
       const aimWorldX = player.x + ((player.aimX - CX) / FOCAL) * targetZ;
       const aimWorldY = player.y + ((player.aimY - CY) / FOCAL) * targetZ;
 
-      if (w.id === "railgun") {
-        triggerShake(4.8, 0.16);
+      if (w.id === "railpistol") {
+        triggerShake(4.5, 0.15);
         railBeams.push({
           x1: muzzle.x, y1: muzzle.y,
           x2: player.aimX, y2: player.aimY,
@@ -3165,25 +3240,40 @@
           if (Math.hypot(osx - player.aimX, osy - player.aimY) < hitRad) {
             if (o.isEnemy) {
               enemiesDestroyed++;
-              triggerEnemyDeath(o, "railgun");
+              triggerEnemyDeath(o, "railpistol");
               bumpCombo(o.points + 100, osx, osy, o.isAlien ? "XENO PIERCE!" : "RAIL PIERCE!", "#ffe84d");
             } else {
               rocksSmashed++;
               const isPlanet = (o.kind === "planet_chunk");
               spawnExplosion(o.x, o.y, o.z, ["#ffffff", "#ffe84d", biome.crustTop, biome.vein], 30, 75);
-              spawnLonsdaleiteDrop(o.x, o.y, o.z, isPlanet ? 14 : 5, isPlanet ? 4 : 2);
+              if (Math.random() < 0.5) spawnLonsdaleiteDrop(o.x, o.y, o.z, isPlanet ? 12 : 5, isPlanet ? 3 : 2);
               audio.playExplode(true);
               bumpCombo(o.points + 120, osx, osy, "RAIL SHATTER!", "#ffe84d");
             }
             obstacles.splice(j, 1);
           }
         }
-      } else if (w.id === "flak") {
-        triggerShake(3.2, 0.12);
+      } else if (w.id === "deagle") {
+        // S-12 Plasma Deagle: heavy explosive 4-damage hyper-velocity hand-cannon slug!
+        triggerShake(3.8, 0.13);
+        const travelTime = (targetZ - startZ) / 480;
+        playerBolts.push({
+          x: startX, y: startY, z: startZ, startZ,
+          vx: (aimWorldX - startX) / travelTime,
+          vy: (aimWorldY - startY) / travelTime,
+          vz: 480,
+          dmg: 4,
+          cause: "deagle",
+          explosive: true,
+          col: overdrive ? "#ffe84d" : "#d978ff"
+        });
+      } else if (w.id === "breacher") {
+        // M3 Breacher Pistol: compact 5-pellet one-handed scatter blast!
+        triggerShake(3.0, 0.12);
         const travelTime = (targetZ - startZ) / 390;
-        for (let k = 0; k < 6; k++) {
-          const spreadX = (Math.random() - 0.5) * 34;
-          const spreadY = (Math.random() - 0.5) * 36;
+        for (let k = 0; k < 5; k++) {
+          const spreadX = (Math.random() - 0.5) * 32;
+          const spreadY = (Math.random() - 0.5) * 34;
           playerBolts.push({
             x: startX, y: startY, z: startZ, startZ,
             vx: (aimWorldX + spreadX - startX) / travelTime,
@@ -3193,10 +3283,23 @@
             col: k & 1 ? "#ff5c2b" : "#ffe84d"
           });
         }
-      } else if (w.id === "vulcan") {
+      } else if (w.id === "magnum") {
+        // R-44 Revolver: heavy .50-cal smart magnum slug (3x damage!)
+        triggerShake(2.6, 0.10);
+        const travelTime = (targetZ - startZ) / 470;
+        playerBolts.push({
+          x: startX, y: startY, z: startZ, startZ,
+          vx: (aimWorldX - startX) / travelTime,
+          vy: (aimWorldY - startY) / travelTime,
+          vz: 470,
+          dmg: 3,
+          col: overdrive ? "#ffffff" : "#ffae33"
+        });
+      } else if (w.id === "smg") {
+        // K-9 Micro SMG: rapid-fire one-handed machine pistol stream!
         const travelTime = (targetZ - startZ) / 460;
-        const jitterX = (Math.random() - 0.5) * 12;
-        const jitterY = (Math.random() - 0.5) * 12;
+        const jitterX = (Math.random() - 0.5) * 11;
+        const jitterY = (Math.random() - 0.5) * 11;
         playerBolts.push({
           x: startX, y: startY, z: startZ, startZ,
           vx: (aimWorldX + jitterX - startX) / travelTime,
@@ -3205,20 +3308,8 @@
           dmg: 1,
           col: "#3bff9c"
         });
-      } else if (w.id === "viper") {
-        // K-77 Twin Viper: fires 2 blazing parallel bolts out of its twin barrels!
-        const travelTime = (targetZ - startZ) / 470;
-        for (const off of [-2.4, 2.4]) {
-          playerBolts.push({
-            x: startX + off, y: startY, z: startZ, startZ,
-            vx: (aimWorldX + off * 1.6 - (startX + off)) / travelTime,
-            vy: (aimWorldY - startY) / travelTime,
-            vz: 470,
-            dmg: 1,
-            col: overdrive ? "#ffe84d" : "#ff4794"
-          });
-        }
       } else {
+        // VX-9 Pulse Pistol: crisp balanced energy sidearm
         const travelTime = (targetZ - startZ) / 440;
         const offsets = overdrive ? [-1.5, 1.5] : [0];
         for (const off of offsets) {
@@ -3344,7 +3435,7 @@
         shieldBlocks++;
         rocksSmashed += 8;
         score += 1000;
-        awardLonsdaleite(50, CX, 108, true);
+        awardLonsdaleite(25, CX, 108, true);
         if (score > highScore) {
           highScore = score;
           try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
@@ -3355,7 +3446,7 @@
         hitstopTimer = 0.085;
       } else {
         // Missed Shift/Shield window: brutal unshielded crust crash (-1 armor, smaller crystal salvage)
-        awardLonsdaleite(18, CX, 108, true);
+        awardLonsdaleite(9, CX, 108, true);
         damagePlayer();
         audio.playExplode(true);
         triggerShake(13, 0.85);
@@ -3380,7 +3471,7 @@
 
       const biome = BIOMES[zoneIdx];
       const previewSpeed = (gameState === STATE.TITLE) ? 72 :
-        (gameState === STATE.CUTSCENE) ? (cutsceneTime > 3.4 ? 175 : 32) :
+        (gameState === STATE.CUTSCENE) ? (cutsceneTime > 6.4 ? 210 : (cutsceneTime > 5.05 ? 140 : 28)) :
         (gameState === STATE.PLANET_BREACH) ? (breach.smashed ? 260 : 145) :
         (gameState === STATE.DYING) ? 160 :
         (gameState === STATE.VICTORY) ? (victoryTime < 1.45 ? 120 : 12) :
@@ -3407,25 +3498,40 @@
 
       if (gameState === STATE.CUTSCENE) {
         cutsceneTime += dt;
-        // At t = 2.34s, Valkyrie-07 SMASHES STRAIGHT THROUGH THE LOCKED STEEL BLAST DOOR!
-        if (cutsceneTime >= 2.34 && !cutsceneDoorSmashed) {
+        // Beat 1: Hangar red alert klaxon & dreadnought cannon tremor
+        if (cutsceneTime >= 0.45 && !cutsceneKlaxonPlayed) {
+          cutsceneKlaxonPlayed = true;
+          audio.playCutsceneKlaxon();
+          triggerShake(3.2, 0.45);
+        }
+        // Beat 2: Visor lock & Aegis kinetic reactor power surge!
+        if (cutsceneTime >= 2.55 && !cutsceneChargePlayed) {
+          cutsceneChargePlayed = true;
+          audio.playCutsceneCharge();
+          triggerFlash("#42f8ff", 0.22);
+          triggerShake(4.8, 0.65);
+        }
+        // Beat 3: At t = 5.05s, Valkyrie-07 OBLITERATES THE 400MM TITANIUM BLAST DOOR!
+        if (cutsceneTime >= 5.05 && !cutsceneDoorSmashed) {
           cutsceneDoorSmashed = true;
-          triggerShake(12, 0.58);
-          triggerFlash("#ffe84d", 0.26);
+          audio.playPlanetBreachSmash();
+          triggerShake(16, 0.85);
+          triggerFlash("#ffe84d", 0.36);
+          hitstopTimer = 0.085;
           cutsceneDoorShards = [];
-          for (let i = 0; i < 32; i++) {
-            const ang = (i / 32) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-            const spd = 120 + Math.random() * 240;
+          for (let i = 0; i < 46; i++) {
+            const ang = (i / 46) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
+            const spd = 115 + Math.random() * 270;
             cutsceneDoorShards.push({
-              x: CX + Math.cos(ang) * 18,
-              y: CY + Math.sin(ang) * 28,
+              x: CX + Math.cos(ang) * 16,
+              y: CY + Math.sin(ang) * 26,
               vx: Math.cos(ang) * spd,
               vy: Math.sin(ang) * spd,
-              w: 10 + Math.random() * 24,
-              h: 8 + Math.random() * 18,
+              w: 10 + Math.random() * 28,
+              h: 8 + Math.random() * 20,
               rot: Math.random() * Math.PI * 2,
-              vrot: (Math.random() - 0.5) * 16,
-              col: i % 3 === 0 ? "#ff9d2e" : (i % 3 === 1 ? "#394869" : "#1c253b")
+              vrot: (Math.random() - 0.5) * 18,
+              col: i % 4 === 0 ? "#ff6a24" : (i % 3 === 0 ? "#ff9d2e" : (i % 2 === 0 ? "#394869" : "#1c253b"))
             });
           }
         }
@@ -3434,10 +3540,20 @@
           ds.y += ds.vy * dt;
           ds.rot += ds.vrot * dt;
         }
+        // Beat 4: Enemy orbital interceptors streaking past during fiery re-entry plunge!
+        if (cutsceneTime >= 6.4 && cutsceneTime < 8.8) {
+          for (const ic of cutsceneInterceptors) {
+            ic.x += ic.vx * dt;
+            ic.y += ic.vy * dt;
+            if (ic.x < -55) ic.x = W + 45;
+            if (ic.x > W + 55) ic.x = -45;
+            if (ic.y < -30) ic.y = H - 80;
+          }
+        }
         if (cutsceneTime >= CUTSCENE_DUR) {
           gameState = STATE.PLAYING;
-          triggerFlash("#42f8ff", 0.22);
-          triggerShake(5, 0.28);
+          triggerFlash("#42f8ff", 0.24);
+          triggerShake(5.5, 0.30);
           syncTouchShieldUI();
         }
         return;
@@ -3596,9 +3712,6 @@
       if (player.fireCd > 0) player.fireCd = Math.max(0, player.fireCd - dt);
       if (player.recoilR > 0) player.recoilR = Math.max(0, player.recoilR - dt * 7.5);
       if (player.overdriveTimer > 0) player.overdriveTimer = Math.max(0, player.overdriveTimer - dt);
-      if (player.weaponId === "vulcan" && (input.mouseDown || input.keys["Space"])) {
-        player.barrelSpin += dt * 32;
-      }
       if (comboTimer > 0) {
         comboTimer -= dt;
         if (comboTimer <= 0) combo = 1;
@@ -3685,8 +3798,9 @@
             if (Math.abs(b.x - o.x) < o.hitRx * hitScale + 5 && Math.abs(b.y - o.y) < o.hitRy * hitScale + 5) {
               consumed = true;
               o.hitFlash = 0.1;
+              if (b.explosive) spawnExplosion(b.x, b.y, b.z, ["#ffffff", "#d978ff", "#5efaff"], 16, 56);
               if (o.isEnemy) spawnExplosion(b.x, b.y, b.z, ["#e8102c", "#ff3b5c", "#8a0619"], 7, 30);
-              if (o.destructible) {
+              if (o.destructible || b.explosive) {
                 o.hp -= (b.dmg || 1);
                 if (o.hp <= 0) {
                   const sc = FOCAL / Math.max(o.z, 8);
@@ -3694,7 +3808,7 @@
                   const sy = CY + (o.y - player.y) * sc;
                   if (o.isEnemy) {
                     enemiesDestroyed++;
-                    triggerEnemyDeath(o, "plasma");
+                    triggerEnemyDeath(o, b.cause || "plasma");
                     bumpCombo(o.points, sx, sy, "+" + (o.points * combo), "#ff4f6e");
                   } else {
                     rocksSmashed++;
@@ -3703,7 +3817,8 @@
                       ? ["#ffffff", biome.vein, biome.crustTop, biome.crustMid]
                       : ["#ffffff", "#ffe84d", "#ff7c29", "#c95b38"];
                     spawnExplosion(o.x, o.y, o.z, expCols, isBig ? 28 : 16, isBig ? 68 : 48);
-                    spawnLonsdaleiteDrop(o.x, o.y, o.z, isBig ? 12 : 5, isBig ? 4 : 2);
+                    // Lonsdaleite is 2x rarer: 50% crystal vein chance on shattered meteors/planets!
+                    if (Math.random() < 0.5) spawnLonsdaleiteDrop(o.x, o.y, o.z, isBig ? 12 : 5, isBig ? 3 : 2);
                     audio.playExplode(isBig);
                     if (isBig) triggerShake(3.6, 0.18);
                     bumpCombo(o.points, sx, sy, "+" + (o.points * combo));
@@ -3832,7 +3947,8 @@
                   ? ["#ffffff", "#42f8ff", biome.vein, biome.crustTop, biome.crustMid]
                   : ["#ffffff", "#42f8ff", "#ffe84d", "#ff7c29"];
                 spawnExplosion(o.x, o.y, Math.max(22, o.z), cols, isPlanet ? 42 : 26, isPlanet ? 92 : 68);
-                spawnLonsdaleiteDrop(o.x, o.y, Math.max(24, o.z), isPlanet ? 18 : 9, isPlanet ? 5 : 3);
+                // Lonsdaleite is 2x rarer: 50% chance on shield-smashed meteors & planet slabs!
+                if (Math.random() < 0.5) spawnLonsdaleiteDrop(o.x, o.y, Math.max(24, o.z), isPlanet ? 18 : 9, isPlanet ? 4 : 2);
                 audio.playShieldSmash(isPlanet);
                 triggerShake(isPlanet ? 8.5 : 5.5, isPlanet ? 0.3 : 0.2);
                 triggerFlash("#42f8ff", 0.16);
@@ -4353,13 +4469,14 @@
       g.fillRect(-31, -39 + crouchY, 9, 2);
       g.fillRect(22, -39 + crouchY, 9, 2);
 
-      // Sleek Armored Forearms + Tactical Carbine (Right) + Ballistic Aegis Shield (Left)
+      // Sleek Armored Forearms + One-Handed Sidearm Pistol (Right) + Ballistic Aegis Shield (Left)
       fillPoly([[20, -18 + crouchY], [30, -18 + crouchY], [32, 11 + crouchY], [22, 11 + crouchY]], armorMid, g);
       fillPoly([[22, -16 + crouchY], [28, -16 + crouchY], [29, 2 + crouchY], [23, 2 + crouchY]], armorLt, g);
-      fillPoly([[26, 4 + crouchY], [35, 4 + crouchY], [39, 46 + crouchY], [28, 46 + crouchY]], armorDk, g);
-      fillPoly([[29, 8 + crouchY], [34, 8 + crouchY], [36, 35 + crouchY], [30, 35 + crouchY]], "#475675", g);
+      // Compact one-handed futuristic tactical pistol in right hand
+      fillPoly([[25, 5 + crouchY], [34, 5 + crouchY], [36, 26 + crouchY], [27, 26 + crouchY]], armorDk, g);
+      fillPoly([[27, 8 + crouchY], [33, 8 + crouchY], [34, 21 + crouchY], [28, 21 + crouchY]], "#475675", g);
       g.fillStyle = cyanGlow;
-      g.fillRect(31.5, 12 + crouchY, 2, 18);
+      g.fillRect(29.5, 10 + crouchY, 2, 10);
 
       fillPoly([[-30, -18 + crouchY], [-20, -18 + crouchY], [-22, 11 + crouchY], [-32, 11 + crouchY]], armorMid, g);
       if (showShield) {
@@ -4414,25 +4531,20 @@
       fillPoly([[9.5, hy + 17], [11, hy + 17], [12, hy + 26], [11, hy + 31]], armor.hairHi, g);
 
       // Large luminous feminine eyes with winged upper lashes, glowing iris & specular catchlights!
-      // Curved dark upper lash line with subtle outer wing
       fillPoly([[-9, hy + 17.5], [-3, hy + 17.5], [-2.5, hy + 19], [-8, hy + 19]], "#12131f", g);
       fillPoly([[3, hy + 17.5], [9, hy + 17.5], [8, hy + 19], [2.5, hy + 19]], "#12131f", g);
-      // Crisp sclera
       g.fillStyle = "#ffffff";
       g.fillRect(-7.5, hy + 18.8, 5, 3.2);
       g.fillRect(2.5, hy + 18.8, 5, 3.2);
-      // Luminous colored iris
       g.fillStyle = armor.eye;
       g.fillRect(-6.2, hy + 19, 3, 3);
       g.fillRect(3.2, hy + 19, 3, 3);
-      // Deep pupil + bright white anime catchlight sparkle
       g.fillStyle = "#0e1324";
       g.fillRect(-5.3, hy + 19.7, 1.4, 1.6);
       g.fillRect(4.0, hy + 19.7, 1.4, 1.6);
       g.fillStyle = "#ffffff";
       g.fillRect(-6.0, hy + 19.1, 1.2, 1.2);
       g.fillRect(3.4, hy + 19.1, 1.2, 1.2);
-      // Delicate arched eyebrows
       g.fillStyle = armor.hairDk;
       g.fillRect(-7.5, hy + 15.8, 4.5, 1);
       g.fillRect(3, hy + 15.8, 4.5, 1);
@@ -4468,26 +4580,47 @@
     }
 
     // =========================================================================
-    // 11. GRAND OPENING CUTSCENE, DEATH ANIMATION & FINAL PLANET ENDING (270x480)
+    // 11. DRAMATIC 5-BEAT OPENING CUTSCENE (10.2s), DEATH & FINAL ENDING
     // =========================================================================
     function drawOpeningCutscene() {
       const t = cutsceneTime;
+      const armor = getEquippedArmor();
 
       ctx.save();
       if (shakeTimer > 0) {
         ctx.translate(Math.round((Math.random() - 0.5) * 2 * shakeMag), Math.round((Math.random() - 0.5) * 2 * shakeMag));
       }
 
-      if (t < 1.8) {
-        // --- BEAT 1: COLOSSAL ORBITAL DREADNOUGHT BAY — GRAND MACHO POWER STANCE ---
+      if (t < 2.2) {
+        // --- BEAT 1: BURNING ORBITAL DREADNOUGHT HANGAR — RED ALERT REVEAL ---
+        const b1 = t / 2.2;
         ctx.drawImage(BACKDROPS[0], -32, -48);
-        ctx.drawImage(PLANET_SPRITES[0], CX - 86, 54, 172, 172);
+        ctx.drawImage(PLANET_SPRITES[0], CX - 92, 46, 184, 184);
 
-        // Towering vertical starship gantry pillars & hazard rails
-        ctx.fillStyle = "#0e1426";
+        // Distant orbital flak explosions & anti-air laser fire outside the bay!
+        for (let k = 0; k < 4; k++) {
+          const phase = (t * 2.4 + k * 0.7) % 1.4;
+          if (phase < 0.45) {
+            const fx = 55 + ((k * 53) % 160);
+            const fy = 66 + ((k * 37) % 90);
+            const fr = Math.round(6 + phase * 26);
+            ctx.fillStyle = "rgba(255, 130, 48, " + (0.45 - phase * 0.9).toFixed(2) + ")";
+            ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff4a8";
+            ctx.fillRect(fx - 2, fy - 2, 4, 4);
+          }
+        }
+        // Streaking crimson orbital cannon tracers across the stars
+        ctx.strokeStyle = "rgba(255, 58, 92, 0.75)";
+        ctx.lineWidth = 2;
+        const lx = Math.round(((t * 320) % (W + 120)) - 60);
+        ctx.beginPath(); ctx.moveTo(lx, 180); ctx.lineTo(lx + 42, 138); ctx.stroke();
+
+        // Towering dreadnought bay gantry pillars & warning lights
+        ctx.fillStyle = "#0b1020";
         ctx.fillRect(0, 0, 34, H);
         ctx.fillRect(W - 34, 0, 34, H);
-        ctx.fillStyle = "#1d2947";
+        ctx.fillStyle = "#1a2542";
         for (let y = 32; y < H; y += 26) {
           ctx.fillRect(4, y, 26, 12);
           ctx.fillRect(W - 30, y, 26, 12);
@@ -4497,113 +4630,156 @@
           ctx.fillRect(30, y, 4, 9);
           ctx.fillRect(W - 34, y, 4, 9);
         }
-        // Overhead industrial steel arch & roaring exhaust vents
-        fillPoly([[0, 24], [W, 24], [W - 24, 62], [24, 62]], "#121a30");
-        const ventAlpha = 0.2 + Math.abs(Math.sin(t * 7)) * 0.25;
-        ctx.fillStyle = "rgba(66, 248, 255, " + ventAlpha.toFixed(2) + ")";
-        fillPoly([[38, 62], [86, 62], [68, 210], [26, 210]], "rgba(66, 248, 255, 0.14)");
-        fillPoly([[W - 86, 62], [W - 38, 62], [W - 26, 210], [W - 68, 210]], "rgba(66, 248, 255, 0.14)");
+        fillPoly([[0, 24], [W, 24], [W - 24, 62], [24, 62]], "#10172b");
+        fillPoly([[38, 62], [86, 62], [68, 220], [26, 220]], "rgba(255, 72, 92, 0.14)");
+        fillPoly([[W - 86, 62], [W - 38, 62], [W - 26, 220], [W - 68, 220]], "rgba(66, 248, 255, 0.14)");
 
-        // Dramatic pulsing spotlight & heroic energy halo behind Valkyrie-07!
-        const pulse = 1 + Math.sin(t * 9) * 0.06;
-        ctx.fillStyle = "rgba(66, 248, 255, 0.16)";
-        ctx.beginPath(); ctx.arc(CX, 248, Math.round(78 * pulse), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255, 180, 48, 0.12)";
-        ctx.beginPath(); ctx.arc(CX, 248, Math.round(54 * pulse), 0, Math.PI * 2); ctx.fill();
-
-        // Heavy reinforced launch ramp deck
+        // Reinforced drop ramp deck
         fillPoly([[22, 366], [W - 22, 366], [W, H], [0, H]], "#182038");
         ctx.fillStyle = "#3c5280";
         ctx.fillRect(24, 366, W - 48, 4);
         ctx.fillStyle = "#ff9d2e";
         for (let x = 36; x < W - 42; x += 26) ctx.fillRect(x, 376, 14, 5);
 
-        // Tall, imposing Valkyrie-07 standing strong & commanding center-screen!
-        const visorClose = Math.max(0, Math.min(1, (t - 1.32) / 0.25));
-        const zoom = 1.34 + (t / 1.8) * 0.14;
-        drawHeroValkyrie(CX + 4, 258, zoom, { visorClose, wind: t * 1.4, pose: "stand" });
+        // Slow dramatic camera push-in onto Valkyrie-07 stepping forward
+        const zoom = 1.16 + b1 * 0.24;
+        const heroY = Math.round(274 - b1 * 16);
+        ctx.fillStyle = "rgba(66, 248, 255, 0.15)";
+        ctx.beginPath(); ctx.arc(CX, heroY - 12, Math.round(68 + b1 * 16), 0, Math.PI * 2); ctx.fill();
+        drawHeroValkyrie(CX + 4, heroY, zoom, { visorClose: 0, wind: t * 1.3, pose: "stand" });
 
-        // Red orbital drop warning strobe
-        if ((Math.floor(t * 8)) & 1) {
-          ctx.fillStyle = "rgba(255, 62, 46, 0.10)";
-          ctx.fillRect(0, 0, W, H);
-        }
+        // Pulsing emergency klaxon strobe
+        const redPulse = 0.06 + Math.abs(Math.sin(t * 6.5)) * 0.12;
+        ctx.fillStyle = "rgba(255, 38, 62, " + redPulse.toFixed(2) + ")";
+        ctx.fillRect(0, 0, W, H);
 
-        // Cinema bars & macho hero telemetry
         ctx.fillStyle = "#050712";
         ctx.fillRect(0, 0, W, 24);
-        ctx.fillRect(0, H - 48, W, 48);
-        ctx.fillStyle = "#38d9ff";
+        ctx.fillRect(0, H - 52, W, 52);
+        ctx.fillStyle = "#ff3858";
         ctx.fillRect(0, 24, W, 1);
-        ctx.fillRect(0, H - 49, W, 1);
-
-        drawText("VALKYRIE-07 // APEX UNIT", 10, 9, "#42f8ff", 1, "left");
+        ctx.fillRect(0, H - 53, W, 1);
+        drawText("HYPERION // ORBITAL BAY 01", 10, 9, "#ff6b86", 1, "left");
         drawText("SKIP [TAP]", W - 10, 9, "#88a4d4", 1, "right");
-        if (t < 1.0) {
-          drawText("NO DROP POD. NO PARACHUTE.", CX, H - 36, "#ffffff", 1, "center");
-          drawText("PURE ARMOR & KINETIC FORCE.", CX, H - 22, "#ffe84d", 1, "center");
+        if (t < 1.15) {
+          drawText("RED ALERT: ALL DROP PODS LOST!", CX, H - 39, "#ff5c72", 1, "center");
+          drawText("ORBITAL BLOCKADE CLOSING IN...", CX, H - 23, "#d4e6ff", 1, "center");
         } else {
-          drawText("VISOR LOCKED // AEGIS CHARGED", CX, H - 36, "#ffe84d", 1, "center");
-          drawText("AIRLOCK SEALED? WATCH THIS.", CX, H - 22, "#42fff0", 1, "center");
+          drawText("VALKYRIE-07: NO POD NEEDED.", CX, H - 39, "#ffffff", 1, "center");
+          drawText("I AM THE BREACHING CHARGE.", CX, H - 23, "#ffe84d", 1, "center");
         }
-      } else if (t < 3.4) {
-        // --- BEAT 2: RAW STRENGTH SHOWCASE — SMASHING THROUGH THE LOCKED STEEL BLAST DOOR! ---
-        const bt = (t - 1.8) / 1.6;
+      } else if (t < 4.2) {
+        // --- BEAT 2: DRAMATIC HERO CLOSE-UP — VISOR LOCK & AEGIS OVERCHARGE ---
+        const b2 = (t - 2.2) / 2.0;
         ctx.drawImage(BACKDROPS[0], -32, -48);
-        ctx.drawImage(PLANET_SPRITES[0], CX - 90, 120, 180, 180);
+        ctx.fillStyle = "rgba(8, 14, 34, 0.55)";
+        ctx.fillRect(0, 0, W, H);
 
-        if (t < 2.34) {
-          // Massive armored titanium blast bulkhead blocking the drop bay!
-          const charge = (t - 1.8) / 0.54;
-          ctx.fillStyle = "#182034";
-          ctx.fillRect(18, 28, W - 36, H - 76);
-          ctx.fillStyle = "#2b3754";
-          ctx.fillRect(28, 40, W - 56, H - 100);
-          // Heavy riveted steel cross-beams & red LOCKED warning stripes
-          ctx.fillStyle = "#101626";
-          ctx.fillRect(18, CY - 16, W - 36, 32);
-          ctx.fillRect(CX - 10, 28, 20, H - 76);
-          ctx.fillStyle = "#ff2e4d";
-          ctx.fillRect(36, 76, W - 72, 16);
-          drawText("BLAST DOOR // LOCKED", CX, 80, "#ffffff", 1, "center");
-          // Amber hazard bars
-          ctx.fillStyle = "#ff9d2e";
-          for (let x = 28; x < W - 36; x += 22) {
-            ctx.fillRect(x, 380, 12, 8);
-            ctx.fillRect(x, 52, 12, 8);
-          }
-          // Glowing cyan plasma shock-aura as Valkyrie-07 charges straight into the steel wall!
-          const scale = 1.05 + charge * charge * 0.95;
-          ctx.fillStyle = "rgba(66, 248, 255, " + (0.18 + charge * 0.35).toFixed(2) + ")";
-          ctx.beginPath(); ctx.arc(CX, CY + 24, Math.round(48 + charge * 58), 0, Math.PI * 2); ctx.fill();
-          drawHeroValkyrie(CX, Math.round(CY + 60 - charge * 34), scale, { visorClose: 1, wind: t * 3, pose: "stand" });
-        } else {
-          // BOOM!! SOLID TITANIUM BULKHEAD OBLITERATED INTO TORN STEEL SHARDS!
-          const st = (t - 2.34) / 1.06;
-          // Jagged torn-open steel bulkhead frame around screen edges
-          ctx.fillStyle = "#151c2e";
-          fillPoly([[0,0],[W,0],[W,78],[216,56],[168,84],[110,48],[52,82],[0,62]], "#151c2e");
-          fillPoly([[0,H],[W,H],[W,396],[222,418],[156,386],[94,422],[42,390],[0,408]], "#151c2e");
-          // Glowing molten torn edges
-          ctx.strokeStyle = "#ff8526";
-          ctx.lineWidth = 3;
+        // Blazing radial anime speed-lines & reactor energy halo behind her!
+        for (let k = 0; k < 20; k++) {
+          const a = (k / 20) * Math.PI * 2 + t * 0.45;
+          ctx.strokeStyle = k % 2 === 0 ? armor.glow : "#ffe84d";
+          ctx.globalAlpha = 0.22 + b2 * 0.28;
+          ctx.lineWidth = k % 3 === 0 ? 2 : 1;
           ctx.beginPath();
-          ctx.moveTo(0, 62); ctx.lineTo(52, 82); ctx.lineTo(110, 48); ctx.lineTo(168, 84); ctx.lineTo(216, 56); ctx.lineTo(W, 78);
+          ctx.moveTo(CX + Math.cos(a) * 52, CY - 16 + Math.sin(a) * 52);
+          ctx.lineTo(CX + Math.cos(a) * 230, CY - 16 + Math.sin(a) * 230);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Dramatic close-up zoom onto Valkyrie-07 as her visor snaps shut!
+        const visorClose = Math.max(0, Math.min(1, (t - 2.55) / 0.34));
+        const zoom = 1.62 + b2 * 0.34;
+        drawHeroValkyrie(CX + 4, Math.round(318 + b2 * 24), zoom, { visorClose, wind: t * 2.4, pose: "stand" });
+
+        // Crackling kinetic plasma lightning arcs dancing across her armor & shield!
+        if (b2 > 0.22) {
+          ctx.strokeStyle = armor.glow;
+          ctx.lineWidth = 2;
+          for (let bolt = 0; bolt < 3; bolt++) {
+            const bx = CX + (Math.sin(t * 24 + bolt * 2.1) * 56);
+            const by = 120 + bolt * 74;
+            ctx.beginPath();
+            ctx.moveTo(bx - 16, by);
+            ctx.lineTo(bx + (Math.random() - 0.5) * 26, by + 22);
+            ctx.lineTo(bx + 18, by + 44);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, 24);
+        ctx.fillRect(0, H - 52, W, 52);
+        ctx.fillStyle = armor.glow;
+        ctx.fillRect(0, 24, W, 1);
+        ctx.fillRect(0, H - 53, W, 1);
+        drawText("VALKYRIE-07 // " + armor.name, 10, 9, armor.glow, 1, "left");
+        drawText("SKIP [TAP]", W - 10, 9, "#88a4d4", 1, "right");
+        if (t < 3.2) {
+          drawText("VISOR LOCKED // REACTOR 200%", CX, H - 39, "#ffe84d", 1, "center");
+          drawText("AEGIS BALLISTIC SHIELD PRIMED!", CX, H - 23, "#42fff0", 1, "center");
+        } else {
+          drawText("AIRLOCK SEALED? 400MM TITANIUM?", CX, H - 39, "#ff6b86", 1, "center");
+          drawText("WATCH ME TEAR RIGHT THROUGH IT.", CX, H - 23, "#ffffff", 1, "center");
+        }
+      } else if (t < 6.4) {
+        // --- BEAT 3: SUPERSONIC CHARGE & CATACLYSMIC TITANIUM BULKHEAD OBLITERATION! ---
+        ctx.drawImage(BACKDROPS[0], -32, -48);
+        ctx.drawImage(PLANET_SPRITES[0], CX - 96, 112, 192, 192);
+
+        if (t < 5.05) {
+          // Rising tension charge into massive sealed 400mm titanium blast wall!
+          const charge = (t - 4.2) / 0.85;
+          ctx.fillStyle = "#141c2e";
+          ctx.fillRect(14, 26, W - 28, H - 76);
+          ctx.fillStyle = "#26324d";
+          ctx.fillRect(24, 38, W - 48, H - 100);
+          ctx.fillStyle = "#0e1424";
+          ctx.fillRect(14, CY - 18, W - 28, 36);
+          ctx.fillRect(CX - 12, 26, 24, H - 76);
+          ctx.fillStyle = ((Math.floor(t * 14)) & 1) ? "#ff2e4d" : "#9c142c";
+          ctx.fillRect(32, 72, W - 64, 18);
+          drawText("400MM BLAST DOOR // LOCKED", CX, 77, "#ffffff", 1, "center");
+          ctx.fillStyle = "#ff9d2e";
+          for (let x = 24; x < W - 32; x += 22) {
+            ctx.fillRect(x, 382, 12, 8);
+            ctx.fillRect(x, 50, 12, 8);
+          }
+
+          // Superheated plasma comet aura building around Valkyrie-07 as she accelerates!
+          const scale = 1.0 + charge * charge * 1.15;
+          ctx.fillStyle = "rgba(66, 248, 255, " + (0.20 + charge * 0.42).toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(CX, CY + 22, Math.round(44 + charge * 74), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#ffe84d";
+          ctx.lineWidth = 2 + Math.round(charge * 4);
+          ctx.beginPath(); ctx.arc(CX, CY + 22, Math.round(52 + charge * 84), 0, Math.PI * 2); ctx.stroke();
+          drawHeroValkyrie(CX, Math.round(CY + 68 - charge * 46), scale, { visorClose: 1, wind: t * 3.8, pose: "stand" });
+        } else {
+          // BOOM!! 400MM TITANIUM BULKHEAD OBLITERATED INTO 46 TORN STEEL SHARDS!
+          const st = (t - 5.05) / 1.35;
+          fillPoly([[0,0],[W,0],[W,78],[216,54],[168,86],[110,46],[52,84],[0,62]], "#141b2d");
+          fillPoly([[0,H],[W,H],[W,396],[222,420],[156,384],[94,424],[42,388],[0,408]], "#141b2d");
+          ctx.strokeStyle = "#ff7c24";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, 62); ctx.lineTo(52, 84); ctx.lineTo(110, 46); ctx.lineTo(168, 86); ctx.lineTo(216, 54); ctx.lineTo(W, 78);
           ctx.stroke();
 
-          // Blinding kinetic shockwave ring expanding from her shield impact!
-          const rRing = 28 + st * 210;
-          ctx.strokeStyle = "#42fff0";
-          ctx.lineWidth = Math.max(2, Math.round(9 * (1 - st)));
+          // Double cataclysmic shockwave rings expanding from impact!
+          const rRing = 30 + st * 240;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, Math.round(12 * (1 - st)));
           ctx.beginPath(); ctx.arc(CX, CY, rRing, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#42fff0";
+          ctx.lineWidth = Math.max(2, Math.round(8 * (1 - st)));
+          ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.78, 0, Math.PI * 2); ctx.stroke();
           ctx.strokeStyle = "#ffe84d";
           ctx.lineWidth = Math.max(1, Math.round(5 * (1 - st)));
-          ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.72, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.56, 0, Math.PI * 2); ctx.stroke();
 
-          // Valkyrie-07 bursting straight forward through the smoking blast breach!
-          drawHeroValkyrie(CX, Math.round(CY + 14 + st * 26), 1.48 - st * 0.32, { visorClose: 1, wind: t * 4, pose: "dive" });
+          drawHeroValkyrie(CX, Math.round(CY + 10 + st * 34), 1.56 - st * 0.36, { visorClose: 1, wind: t * 4.6, pose: "dive" });
 
-          // 32 torn steel bulkhead plates & fiery sparks rocketing radially past camera!
           for (const ds of cutsceneDoorShards) {
             ctx.save();
             ctx.translate(Math.round(ds.x), Math.round(ds.y));
@@ -4620,89 +4796,117 @@
 
         ctx.fillStyle = "#050712";
         ctx.fillRect(0, 0, W, 24);
-        ctx.fillRect(0, H - 46, W, 46);
+        ctx.fillRect(0, H - 50, W, 50);
         ctx.fillStyle = "#ffe84d";
         ctx.fillRect(0, 24, W, 1);
-        ctx.fillRect(0, H - 47, W, 1);
+        ctx.fillRect(0, H - 51, W, 1);
         drawText("VALKYRIE-07 // FALLBREAKER", 10, 9, "#42f8ff", 1, "left");
         drawText("SKIP [TAP]", W - 10, 9, "#88a4d4", 1, "right");
-        if (t < 2.34) {
-          drawText("TITANIUM BULKHEAD SEALED...", CX, H - 34, "#ff5c72", 1, "center");
-          drawText("CHARGING AEGIS SHIELD RAM!", CX, H - 20, "#ffe84d", 1, "center");
+        if (t < 5.05) {
+          drawText("ACCELERATING TO MACH 2...", CX, H - 37, "#ff5c72", 1, "center");
+          drawText("AEGIS KINETIC RAM ENGAGED!", CX, H - 22, "#ffe84d", 1, "center");
         } else {
-          drawText("BULKHEAD OBLITERATED!!", CX, H - 34, "#ffe84d", 1, "center");
-          drawText("UNSTOPPABLE KINETIC POWER!", CX, H - 20, "#42fff0", 1, "center");
+          drawText("BULKHEAD OBLITERATED!!", CX, H - 37, "#ffe84d", 1, "center");
+          drawText("DECOMPRESSING INTO DEEP ORBIT!", CX, H - 22, "#42fff0", 1, "center");
         }
-      } else if (t < 5.2) {
-        // --- BEAT 3: GRAND VERTICAL ORBITAL PLUNGE FROM COLOSSAL STARSHIP ---
-        const dt2 = (t - 3.4) / 1.8;
+      } else if (t < 8.8) {
+        // --- BEAT 4: DRAMATIC ATMOSPHERIC PLUNGE & ENEMY INTERCEPTOR FLYBY ---
+        const dt2 = (t - 6.4) / 2.4;
         ctx.drawImage(BACKDROPS[0], -32, -48);
 
-        // Vertical speed streaks rushing upward!
-        ctx.fillStyle = "rgba(110, 245, 255, 0.35)";
-        for (let i = 0; i < 24; i++) {
+        // Supersonic vertical star & plasma wind streaks!
+        for (let i = 0; i < 32; i++) {
           const sx = (i * 37) % W;
-          const sy = ((i * 73 - Math.floor(t * 520)) % H + H) % H;
-          ctx.fillRect(sx, sy, 2, 18 + (i % 3) * 10);
+          const sy = ((i * 73 - Math.floor(t * 620)) % H + H) % H;
+          ctx.fillStyle = i % 3 === 0 ? "rgba(255, 224, 96, 0.45)" : "rgba(110, 245, 255, 0.38)";
+          ctx.fillRect(sx, sy, 2, 20 + (i % 3) * 12);
         }
 
-        const pSize = Math.round(168 * (1 + dt2 * 0.55));
-        ctx.drawImage(PLANET_SPRITES[0], Math.round(CX - pSize / 2), Math.round(310 - dt2 * 40), pSize, pSize);
+        const pSize = Math.round(160 * (1 + dt2 * 0.72));
+        ctx.drawImage(PLANET_SPRITES[0], Math.round(CX - pSize / 2), Math.round(316 - dt2 * 56), pSize, pSize);
 
-        // Colossal Hyperion dreadnought receding high above in vertical frame
-        const shipY = Math.round(-10 - dt2 * 140);
-        fillPoly([[10, shipY], [W - 10, shipY], [W - 28, shipY + 96], [28, shipY + 96]], "#141d36");
-        fillPoly([[28, shipY + 18], [W - 28, shipY + 18], [W - 44, shipY + 76], [44, shipY + 76]], "#2a3b66");
-        ctx.fillStyle = "#ffba24";
-        ctx.fillRect(CX - 34, shipY + 72, 68, 16);
+        // Burning colossal Hyperion dreadnought receding high above!
+        const shipY = Math.round(-6 - dt2 * 165);
+        fillPoly([[8, shipY], [W - 8, shipY], [W - 26, shipY + 100], [26, shipY + 100]], "#121a30");
+        fillPoly([[26, shipY + 18], [W - 26, shipY + 18], [W - 42, shipY + 78], [42, shipY + 78]], "#2a3b66");
+        ctx.fillStyle = "#ff4d24";
+        ctx.fillRect(CX - 36, shipY + 70, 72, 18);
         ctx.fillStyle = "#fff5b0";
-        ctx.fillRect(CX - 22, shipY + 76, 44, 8);
+        ctx.fillRect(CX - 22, shipY + 75, 44, 8);
         ctx.fillStyle = "#3bf7ff";
         ctx.fillRect(34, shipY + 52, 22, 12);
         ctx.fillRect(W - 56, shipY + 52, 22, 12);
 
-        // Blazing Mach plasma shock cone enveloping Valkyrie-07 as she dives headfirst!
-        const heroY = Math.round(126 + dt2 * 158);
-        const heroScale = 0.85 + dt2 * 1.15;
+        // Enemy interceptors & crimson laser fire streaking past her plunge!
+        for (const ic of cutsceneInterceptors) {
+          const ix = Math.round(ic.x);
+          const iy = Math.round(ic.y);
+          const dir = ic.vx > 0 ? 1 : -1;
+          fillPoly([[ix - 12 * dir, iy], [ix + 10 * dir, iy - 5], [ix + 14 * dir, iy], [ix + 10 * dir, iy + 5]], "#2c344d");
+          ctx.fillStyle = ic.col;
+          ctx.fillRect(ix - 14 * dir, iy - 1, 6, 2);
+          ctx.strokeStyle = "rgba(255, 56, 92, 0.72)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ix + dir * 48, iy + 18); ctx.stroke();
+        }
+
+        // Blazing dual-layer Mach plasma shock cone enveloping Valkyrie-07!
+        const heroY = Math.round(114 + dt2 * 176);
+        const heroScale = 0.82 + dt2 * 1.24;
         ctx.save();
-        ctx.strokeStyle = "rgba(66, 248, 255, 0.55)";
+        ctx.strokeStyle = "rgba(255, 118, 42, 0.58)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(CX - 62 * heroScale, heroY - 30 * heroScale);
+        ctx.quadraticCurveTo(CX, heroY + 70 * heroScale, CX + 62 * heroScale, heroY - 30 * heroScale);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(66, 248, 255, 0.65)";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(CX - 54 * heroScale, heroY - 26 * heroScale);
-        ctx.quadraticCurveTo(CX, heroY + 62 * heroScale, CX + 54 * heroScale, heroY - 26 * heroScale);
+        ctx.moveTo(CX - 50 * heroScale, heroY - 22 * heroScale);
+        ctx.quadraticCurveTo(CX, heroY + 60 * heroScale, CX + 50 * heroScale, heroY - 22 * heroScale);
         ctx.stroke();
-        ctx.strokeStyle = "rgba(255, 220, 77, 0.45)";
+        ctx.strokeStyle = "rgba(255, 240, 120, 0.6)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(CX - 42 * heroScale, heroY - 12 * heroScale);
-        ctx.quadraticCurveTo(CX, heroY + 52 * heroScale, CX + 42 * heroScale, heroY - 12 * heroScale);
+        ctx.moveTo(CX - 38 * heroScale, heroY - 10 * heroScale);
+        ctx.quadraticCurveTo(CX, heroY + 48 * heroScale, CX + 38 * heroScale, heroY - 10 * heroScale);
         ctx.stroke();
         ctx.restore();
 
-        drawHeroValkyrie(CX, heroY, heroScale, {
-          visorClose: 1,
-          wind: t * 2.2,
-          pose: "dive"
-        });
+        drawHeroValkyrie(CX, heroY, heroScale, { visorClose: 1, wind: t * 2.6, pose: "dive" });
 
         ctx.fillStyle = "#050712";
-        ctx.fillRect(0, 0, W, 22);
-        ctx.fillRect(0, H - 42, W, 42);
-        drawText("ORBITAL FREEFALL ENGAGED", CX, H - 32, "#42f8ff", 1, "center");
-        drawText("BREAK EVERY WORLD TO 0M!", CX, H - 18, "#ffe84d", 1, "center");
+        ctx.fillRect(0, 0, W, 24);
+        ctx.fillRect(0, H - 50, W, 50);
+        ctx.fillStyle = "#ff7c29";
+        ctx.fillRect(0, 24, W, 1);
+        ctx.fillRect(0, H - 51, W, 1);
+        drawText("ALTITUDE: 15,000M // MACH 8", 10, 9, "#ffe84d", 1, "left");
+        drawText("SKIP [TAP]", W - 10, 9, "#88a4d4", 1, "right");
+        if (dt2 < 0.5) {
+          drawText("HOSTILE INTERCEPTORS INBOUND!", CX, H - 37, "#ff5c72", 1, "center");
+          drawText("PLUNGING THROUGH THE BLOCKADE!", CX, H - 22, "#ffe84d", 1, "center");
+        } else {
+          drawText("TARGET LOCKED: AETHEL-IX CORE", CX, H - 37, "#42f8ff", 1, "center");
+          drawText("SMASH EVERY WORLD TO 0M!", CX, H - 22, "#ffffff", 1, "center");
+        }
       } else {
-        // --- BEAT 4: SEAMLESS FIRST-PERSON VISOR BOOT ---
-        const dt3 = (t - 5.2) / (CUTSCENE_DUR - 5.2);
+        // --- BEAT 5: DRAMATIC FIRST-PERSON VISOR BOOT & WEAPONS HOT! ---
+        const dt3 = (t - 8.8) / (CUTSCENE_DUR - 8.8);
         drawBackdrop(BIOMES[0]);
-        player.shieldDeploy = Math.sin(dt3 * Math.PI) * 0.52;
+        player.shieldDeploy = Math.sin(dt3 * Math.PI) * 0.62;
         drawMechCockpitAndArms(BIOMES[0]);
         drawHUD(BIOMES[0]);
 
         const barY = Math.round(dt3 * H);
-        ctx.fillStyle = "rgba(66, 248, 255, 0.35)";
-        ctx.fillRect(0, barY - 8, W, 16);
-        drawText("FALLBREAKER", CX, CY - 24, "#ffe84d", 2, "center");
-        drawText("VISOR ONLINE // ENGAGED!", CX, CY + 2, "#42fff0", 1, "center");
+        ctx.fillStyle = "rgba(66, 248, 255, 0.38)";
+        ctx.fillRect(0, barY - 10, W, 20);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, barY - 1, W, 2);
+
+        drawText("FALLBREAKER", CX, CY - 28, "#ffe84d", 2, "center");
+        drawText(dt3 < 0.55 ? "VISOR CALIBRATING..." : "WEAPONS HOT // DROP LIVE!", CX, CY + 2, "#42fff0", 1, "center");
       }
 
       if (flashTimer > 0 && flashColor) {
@@ -5105,7 +5309,7 @@
     // 12. REALISTIC DARK TACTICAL FPS GUNS & BALLISTIC SHIELD RENDERER (PORTRAIT)
     // =========================================================================
     function drawFuturisticFPSGun(swayX, swayY) {
-      const w = WEAPONS[player.weaponId];
+      const w = WEAPONS[player.weaponId] || WEAPONS.pulse;
       const armor = getEquippedArmor();
       const muzzle = getGunMuzzleScreenPos();
 
@@ -5113,115 +5317,121 @@
       ctx.translate(muzzle.gx, muzzle.gy);
       ctx.scale(muzzle.scale, muzzle.scale);
 
-      // --- DARK ARMORED TACTICAL GLOVE & FOREARM GRIPPING PISTOL GRIP (Armor-Matched!) ---
-      fillPoly([[50, 44], [86, 36], [116, 126], [56, 126]], armor.dk);
-      fillPoly([[54, 46], [82, 40], [104, 126], [60, 126]], armor.mid);
-      fillPoly([[60, 48], [80, 44], [86, 72], [64, 74]], armor.lt);
+      // --- ONE-HANDED ARMORED TACTICAL GLOVE & FOREARM GRIPPING PISTOL GRIP ---
+      fillPoly([[46, 42], [82, 34], [112, 126], [52, 126]], armor.dk);
+      fillPoly([[50, 44], [78, 38], [100, 126], [56, 126]], armor.mid);
+      fillPoly([[56, 46], [76, 42], [82, 70], [60, 72]], armor.lt);
       ctx.fillStyle = armor.glow;
-      ctx.fillRect(66, 74, 14, 2);
-      fillPoly([[38, 40], [56, 38], [58, 54], [40, 54]], "#121620");
+      ctx.fillRect(62, 72, 14, 2);
+      // Gloved fingers wrapped cleanly around one-handed pistol grip
+      fillPoly([[34, 38], [52, 36], [54, 54], [36, 54]], "#121620");
       ctx.fillStyle = "#3f4b5e";
-      ctx.fillRect(41, 42, 12, 2);
-      ctx.fillRect(41, 47, 12, 2);
-      ctx.fillRect(41, 51, 10, 2);
+      ctx.fillRect(37, 40, 12, 2);
+      ctx.fillRect(37, 45, 12, 2);
+      ctx.fillRect(37, 50, 10, 2);
 
-      // --- REALISTIC DARK MILITARY FUTURISTIC FIREARMS (Exact muzzle tip aligned!) ---
-      if (w.id === "railgun") {
-        // M90 ANTI-MATERIEL ELECTROMAGNETIC RAILGUN (Dark matte titanium + twin split rails ending at -42,-27)
-        fillPoly([[-43, -30], [-28, -36], [70, 20], [56, 46], [22, 38], [-43, -15]], "#07090e");
-        fillPoly([[-42, -29], [-32, -33], [34, 4], [24, 10]], "#2f3847");
-        fillPoly([[-40, -29], [-33, -32], [30, 3], [24, 6]], "#58667d");
-        fillPoly([[-40, -19], [-32, -23], [30, 14], [22, 19]], "#1e2530");
+      // --- REALISTIC DARK ONE-HANDED FUTURISTIC SIDEARMS & HAND-CANNONS ---
+      if (w.id === "railpistol") {
+        // ARC-7 ELECTROMAGNETIC RAIL PISTOL (Sleek matte-dark twin-rail pistol ending at -34,-24)
+        fillPoly([[-35, -27], [-22, -32], [58, 16], [48, 44], [18, 36], [-35, -14]], "#07090e");
+        fillPoly([[-34, -26], [-24, -30], [28, 1], [19, 7]], "#2f3847");
+        fillPoly([[-32, -26], [-25, -29], [24, 0], [18, 3]], "#5a6880");
+        fillPoly([[-32, -17], [-24, -21], [24, 10], [17, 15]], "#1c222e");
         ctx.fillStyle = "#b87a1c";
-        for (let k = 0; k < 6; k++) ctx.fillRect(-30 + k * 9, -23 + k * 5, 5, 4);
+        for (let k = 0; k < 5; k++) ctx.fillRect(-25 + k * 9, -20 + k * 5, 4, 3);
         ctx.fillStyle = "#ffe44d";
-        for (let k = 0; k < 6; k++) ctx.fillRect(-29 + k * 9, -22 + k * 5, 3, 2);
-        fillPoly([[20, 4], [64, 22], [54, 44], [16, 26]], "#171c26");
-        fillPoly([[24, 8], [58, 22], [53, 30], [20, 16]], "#343e4f");
-        fillPoly([[4, -12], [36, 4], [32, 12], [0, -4]], "#0f131c");
-        fillPoly([[8, -10], [34, 3], [32, 7], [6, -6]], "#2a3342");
-        ctx.fillStyle = "#ffe44d"; ctx.fillRect(10, -8, 3, 4);
-      } else if (w.id === "viper") {
-        // K-77 TWIN VIPER RAPID PDW (Sleek carbon-black twin over-under barrels ending at -30,-22)
-        fillPoly([[-32, -25], [-17, -31], [66, 20], [56, 46], [20, 38], [-32, -10]], "#07090e");
-        // Upper dark fluted barrel
-        fillPoly([[-30, -23], [-21, -27], [16, -6], [7, -1]], "#262d3b");
-        fillPoly([[-28, -23], [-22, -26], [13, -6], [8, -3]], "#526078");
-        // Parallel lower barrel
-        fillPoly([[-29, -15], [-20, -19], [14, 1], [5, 6]], "#1a202c");
-        fillPoly([[-27, -15], [-21, -18], [11, 1], [6, 3]], "#3b465c");
-        // Compact angular PDW receiver & magenta plasma cooling vents
-        fillPoly([[8, -8], [62, 18], [54, 44], [4, 18]], "#151924");
-        fillPoly([[12, -6], [56, 16], [52, 25], [8, 3]], "#2b3344");
-        ctx.fillStyle = "#ff4794";
-        for (let k = 0; k < 4; k++) ctx.fillRect(-10 + k * 8, -12 + k * 4, 4, 2);
-        // Compact reflex sight & magenta ammo strip
-        fillPoly([[16, -15], [32, -7], [30, 0], [14, -8]], "#0d111a");
-        ctx.fillStyle = "#ff4794"; ctx.fillRect(21, -9, 3, 2);
-        ctx.fillStyle = "#ff4794"; ctx.fillRect(32, 22, 16, 3);
-        ctx.fillStyle = "#ffd6ec"; ctx.fillRect(34, 23, 10, 1);
-      } else if (w.id === "flak") {
-        // FLAK-12 TACTICAL COMBAT SCATTERGUN (Gritty matte-black double-bore shotgun ending at -24,-17)
-        fillPoly([[-26, -21], [-8, -28], [68, 20], [56, 46], [16, 36], [-26, -5]], "#07090e");
-        fillPoly([[-24, -19], [-8, -26], [36, 2], [22, 14]], "#232a36");
-        fillPoly([[-20, -18], [-8, -23], [30, 0], [20, 6]], "#445063");
-        ctx.fillStyle = "#0a0d14";
-        for (let k = 0; k < 5; k++) ctx.fillRect(-10 + k * 7, -14 + k * 4, 3, 2);
-        fillPoly([[-14, -7], [-4, -12], [20, 4], [10, 11]], "#161b24");
-        ctx.fillStyle = "#2d3647";
-        for (let k = 0; k < 4; k++) ctx.fillRect(-8 + k * 6, -5 + k * 3, 2, 4);
-        fillPoly([[18, 6], [64, 22], [54, 44], [14, 30]], "#181d26");
-        fillPoly([[22, 10], [56, 22], [52, 30], [18, 18]], "#2b3342");
-        for (let k = 0; k < 3; k++) {
-          ctx.fillStyle = "#b8232d"; ctx.fillRect(28 + k * 7, 17 + k * 3, 4, 7);
-          ctx.fillStyle = "#c99b38"; ctx.fillRect(28 + k * 7, 17 + k * 3, 4, 2);
-        }
-        fillPoly([[16, -2], [24, 2], [22, 7], [14, 3]], "#0c1017");
-        ctx.fillStyle = "#ff5c2b"; ctx.fillRect(18, 1, 2, 2);
-      } else if (w.id === "vulcan") {
-        // VULCAN ROTARY MINIGUN (Dark steel 6-barrel gatling cluster ending at -34,-20)
-        fillPoly([[-36, -24], [-18, -30], [66, 20], [54, 46], [16, 38], [-36, -8]], "#07090e");
-        const spinOff = Math.sin(player.barrelSpin) * 2.4;
-        fillPoly([[-34, -22 + spinOff], [-24, -26 + spinOff], [28, 2], [18, 7]], "#4f5c70");
-        fillPoly([[-35, -15 - spinOff], [-25, -19 - spinOff], [24, 9], [14, 14]], "#303947");
-        fillPoly([[-30, -9 + spinOff], [-20, -13 + spinOff], [22, 16], [12, 21]], "#1d232e");
-        if (player.recoilR > 0.2) {
-          ctx.fillStyle = "#ff6b26";
-          ctx.fillRect(-33, -21 + spinOff, 6, 3);
-          ctx.fillRect(-34, -14 - spinOff, 6, 3);
-        }
-        fillPoly([[-20, -21], [-14, -24], [-9, -8], [-15, -5]], "#121721");
-        fillPoly([[2, -9], [8, -12], [13, 4], [7, 7]], "#121721");
-        fillPoly([[16, 4], [64, 22], [54, 44], [14, 30]], "#181d26");
-        fillPoly([[20, 8], [56, 22], [52, 31], [16, 17]], "#2b3442");
-        ctx.fillStyle = "#3bff9c"; ctx.fillRect(30, 17, 14, 3);
-      } else {
-        // STARTING GUN: VX-9 TACTICAL DARK PULSE CARBINE (Realistic dark military rifle ending at -33,-24)
-        fillPoly([[-35, -26], [-21, -32], [68, 20], [58, 46], [22, 38], [-35, -11]], "#07090e");
-        fillPoly([[-33, -24], [-24, -28], [14, -7], [5, -1]], "#242b38");
-        fillPoly([[-31, -24], [-25, -27], [12, -7], [7, -4]], "#4e5b70");
+        for (let k = 0; k < 5; k++) ctx.fillRect(-24 + k * 9, -19 + k * 5, 2, 2);
+        fillPoly([[16, 2], [54, 18], [46, 42], [14, 24]], "#171c26");
+        fillPoly([[20, 6], [49, 18], [45, 26], [17, 14]], "#343e4f");
+        ctx.fillStyle = "#ffe44d"; ctx.fillRect(22, 12, 14, 2);
+      } else if (w.id === "deagle") {
+        // S-12 PLASMA DEAGLE (Heavy matte-titanium one-handed desert-eagle hand-cannon ending at -32,-23)
+        fillPoly([[-34, -26], [-18, -32], [58, 16], [48, 44], [16, 36], [-34, -10]], "#07090e");
+        // Chunky angular Desert Eagle triangular slide & ported muzzle brake
+        fillPoly([[-32, -24], [-18, -30], [44, 8], [34, 22], [-32, -12]], "#222736");
+        fillPoly([[-30, -24], [-18, -28], [38, 6], [30, 12]], "#4b556e");
+        // Muzzle compensator vents
         ctx.fillStyle = "#080a0f";
-        ctx.fillRect(-29, -24, 3, 2);
-        ctx.fillRect(-24, -21, 3, 2);
-        ctx.fillRect(-19, -18, 3, 2);
-        fillPoly([[-16, -15], [-4, -20], [24, -4], [12, 4]], "#1a202b");
-        fillPoly([[-14, -14], [-5, -18], [20, -4], [11, 0]], "#374254");
+        ctx.fillRect(-28, -22, 3, 2); ctx.fillRect(-22, -18, 3, 2); ctx.fillRect(-16, -14, 3, 2);
+        // Glowing violet-cyan plasma core channel along slide
+        ctx.fillStyle = "#d978ff";
+        for (let k = 0; k < 4; k++) ctx.fillRect(-12 + k * 9, -11 + k * 5, 5, 2);
+        ctx.fillStyle = "#8cf8ff";
+        for (let k = 0; k < 4; k++) ctx.fillRect(-11 + k * 9, -11 + k * 5, 2, 1);
+        // Heavy lower frame & rear iron/reflex block
+        fillPoly([[10, -2], [54, 18], [46, 42], [10, 24]], "#151924");
+        fillPoly([[14, 2], [48, 18], [44, 26], [12, 10]], "#2f364a");
+        fillPoly([[14, -11], [28, -4], [26, 2], [12, -5]], "#0d111a");
+        ctx.fillStyle = "#d978ff"; ctx.fillRect(19, -6, 3, 2);
+      } else if (w.id === "magnum") {
+        // R-44 SMART REVOLVER (Dark gunmetal one-handed .50-cal futuristic revolver ending at -31,-22)
+        fillPoly([[-33, -25], [-20, -30], [54, 16], [46, 44], [14, 34], [-33, -12]], "#07090e");
+        // Sleek ribbed under-lug revolver barrel
+        fillPoly([[-31, -23], [-20, -28], [16, -6], [6, 2]], "#28303e");
+        fillPoly([[-29, -23], [-21, -26], [13, -6], [7, -2]], "#58667d");
+        ctx.fillStyle = "#090c12";
+        for (let k = 0; k < 3; k++) ctx.fillRect(-22 + k * 8, -19 + k * 4, 4, 2);
+        // Fluted dark steel revolving cylinder
+        fillPoly([[4, -8], [26, 4], [22, 22], [0, 10]], "#161b24");
+        fillPoly([[7, -5], [23, 4], [20, 14], [4, 5]], "#3b4559");
+        ctx.fillStyle = "#ffae33";
+        ctx.fillRect(10, 2, 8, 2);
+        ctx.fillRect(8, 7, 8, 2);
+        // Top bridge, hammer & grip frame
+        fillPoly([[20, 4], [52, 18], [44, 42], [18, 28]], "#1c222e");
+        ctx.fillStyle = "#ffae33"; ctx.fillRect(30, 16, 10, 3);
+      } else if (w.id === "breacher") {
+        // M3 BREACHER PISTOL (Compact one-handed stubby double-bore scatter-pistol ending at -23,-18)
+        fillPoly([[-25, -21], [-10, -27], [54, 16], [46, 44], [14, 36], [-25, -6]], "#07090e");
+        fillPoly([[-23, -19], [-10, -25], [24, -2], [12, 10]], "#232a36");
+        fillPoly([[-20, -18], [-10, -22], [20, -2], [11, 4]], "#485469");
         ctx.fillStyle = "#0a0d14";
-        for (let k = 0; k < 3; k++) ctx.fillRect(-9 + k * 7, -11 + k * 4, 4, 2);
-        fillPoly([[-15, -7], [-7, -11], [10, -1], [2, 4]], "#12161f");
-        ctx.fillStyle = "#ff2e4c"; ctx.fillRect(-14, -7, 3, 2);
-        fillPoly([[10, -6], [64, 20], [54, 44], [6, 18]], "#181d26");
-        fillPoly([[14, -4], [58, 18], [54, 26], [10, 4]], "#2f3847");
-        fillPoly([[18, -3], [52, 14], [50, 17], [16, 0]], "#536178");
-        fillPoly([[24, 8], [36, 14], [34, 19], [22, 13]], "#090c12");
-        ctx.fillStyle = "#6e7d94"; ctx.fillRect(26, 11, 7, 3);
-        fillPoly([[12, -14], [30, -5], [28, 3], [10, -6]], "#10141c");
-        fillPoly([[14, -12], [28, -5], [26, 0], [12, -7]], "#142e42");
+        for (let k = 0; k < 3; k++) ctx.fillRect(-13 + k * 7, -15 + k * 4, 3, 2);
+        fillPoly([[10, 2], [52, 18], [44, 42], [8, 28]], "#171c26");
+        fillPoly([[14, 6], [46, 18], [42, 27], [12, 15]], "#2c3545");
+        // Compact side-saddle shells
+        for (let k = 0; k < 2; k++) {
+          ctx.fillStyle = "#c42430"; ctx.fillRect(22 + k * 8, 15 + k * 3, 4, 7);
+          ctx.fillStyle = "#d4a43b"; ctx.fillRect(22 + k * 8, 15 + k * 3, 4, 2);
+        }
+        ctx.fillStyle = "#ff5c2b"; ctx.fillRect(14, 0, 3, 2);
+      } else if (w.id === "smg") {
+        // K-9 MICRO SMG (Compact one-handed dark machine pistol with extended mag ending at -28,-20)
+        fillPoly([[-30, -23], [-16, -28], [56, 16], [48, 44], [16, 36], [-30, -9]], "#07090e");
+        // Short threaded barrel + compact suppressor shroud
+        fillPoly([[-28, -21], [-19, -25], [8, -9], [-1, -2]], "#1f2633");
+        fillPoly([[-26, -21], [-20, -24], [6, -9], [1, -6]], "#455266");
+        // Boxy compact micro-SMG upper receiver
+        fillPoly([[2, -12], [52, 16], [44, 40], [-2, 12]], "#171d29");
+        fillPoly([[6, -10], [46, 14], [42, 22], [2, -2]], "#323d52");
+        ctx.fillStyle = "#3bff9c";
+        for (let k = 0; k < 4; k++) ctx.fillRect(2 + k * 7, -4 + k * 4, 4, 2);
+        // Micro red-dot sight & green charge bar
+        fillPoly([[16, -14], [28, -8], [26, -2], [14, -8]], "#0d111a");
+        ctx.fillStyle = "#3bff9c"; ctx.fillRect(20, -9, 2, 2);
+        ctx.fillStyle = "#3bff9c"; ctx.fillRect(24, 20, 14, 3);
+      } else {
+        // STARTING GUN: VX-9 PULSE PISTOL (Sleek dark realistic one-handed tactical sidearm ending at -26,-21)
+        fillPoly([[-28, -24], [-15, -29], [56, 16], [48, 44], [16, 36], [-28, -10]], "#07090e");
+        // Dark beveled pistol slide
+        fillPoly([[-26, -22], [-15, -27], [46, 10], [38, 24], [-26, -11]], "#202736");
+        fillPoly([[-24, -22], [-15, -25], [40, 8], [34, 14]], "#4b5970");
+        // Slide serrations
+        ctx.fillStyle = "#090c12";
+        for (let k = 0; k < 4; k++) ctx.fillRect(16 + k * 5, 1 + k * 3, 2, 6);
+        // Under-barrel tactical laser module
+        fillPoly([[-18, -9], [-10, -13], [6, -3], [-2, 2]], "#12161f");
+        ctx.fillStyle = "#ff2e4c"; ctx.fillRect(-17, -9, 3, 2);
+        // Matte-black polymer lower frame & glowing energy strip
+        fillPoly([[8, 0], [52, 18], [44, 42], [6, 22]], "#151a24");
+        fillPoly([[12, 4], [46, 18], [42, 26], [10, 12]], "#2d3748");
+        // Compact pistol reflex sight
+        fillPoly([[14, -12], [26, -6], [24, 0], [12, -6]], "#0e121a");
         ctx.fillStyle = player.overdriveTimer > 0 ? "#ffe84d" : "#42f8ff";
-        ctx.fillRect(19, -7, 2, 2);
-        ctx.fillStyle = "#0a0e16"; ctx.fillRect(36, 23, 16, 5);
+        ctx.fillRect(18, -7, 2, 2);
+        ctx.fillStyle = "#0a0e16"; ctx.fillRect(26, 20, 14, 4);
         ctx.fillStyle = player.overdriveTimer > 0 ? "#ffe84d" : "#42f8ff";
-        ctx.fillRect(38, 25, 12, 2);
+        ctx.fillRect(28, 21, 10, 2);
       }
 
       // Dynamic realistic 4-point muzzle flash anchored at the EXACT barrel tip (muzzle.tipX, muzzle.tipY)!
@@ -5763,14 +5973,16 @@
       drawText("SHD", 3, gy + gh + 6, player.shieldUp ? "#ffe84d" : "#7ea4de", 1, "left");
 
       // Bottom-Right Equipped Weapon & Rare Ammo Readout (clear of enlarged bottom-left SHIELD button!)
-      const wDef = WEAPONS[player.weaponId];
+      const wDef = WEAPONS[player.weaponId] || WEAPONS.pulse;
       const ammoStr = !isFinite(player.weaponAmmo) ? "INF" : String(player.weaponAmmo);
+      const wLabel = wDef.name + " [" + ammoStr + "]";
+      const wPillW = Math.min(162, Math.max(126, wLabel.length * 6 + 10));
       drawText(biome.name, W - 8, H - 34, biome.horizonGlow, 1, "right");
-      ctx.fillStyle = "rgba(8, 12, 28, 0.82)";
-      ctx.fillRect(W - 134, H - 23, 128, 17);
+      ctx.fillStyle = "rgba(8, 12, 28, 0.84)";
+      ctx.fillRect(W - wPillW - 6, H - 23, wPillW, 17);
       ctx.fillStyle = wDef.color;
-      ctx.fillRect(W - 134, H - 23, 128, 1);
-      drawText(wDef.name + " [" + ammoStr + "]", W - 10, H - 18, wDef.color, 1, "right");
+      ctx.fillRect(W - wPillW - 6, H - 23, wPillW, 1);
+      drawText(wLabel, W - 10, H - 18, wDef.color, 1, "right");
 
       if (player.shieldUp) {
         drawText("AEGIS SHIELD ACTIVE", CX, 58, "#42fff0", 1, "center");
