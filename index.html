@@ -2470,7 +2470,9 @@
       shieldBreakLock: 0,
       overdriveTimer: 0,
       roll: 0,
-      pitch: 0
+      pitch: 0,
+      vuNeedleVal: 1,
+      vuNeedleVel: 0
     };
 
     let score = 0;
@@ -2957,6 +2959,8 @@
       flashTimer = 0;
       spawnTimer = 0.45;
       waveStep = 0;
+      player.vuNeedleVal = 1;
+      player.vuNeedleVel = 0;
 
       obstacles = [];
       lonsdaleiteCrystals = [];
@@ -3259,60 +3263,16 @@
 
     function addVisorBloodSplatter(count = 3, screenBiasX = CX, slime = false) {
       for (let i = 0; i < count; i++) {
-        const sx = Math.max(24, Math.min(W - 24, screenBiasX + (Math.random() - 0.5) * 165));
-        const sy = 34 + Math.random() * (H - 72);
-        const r = 3.5 + Math.random() * 5.2;
-
-        // Radial direction away from visor center (curved helmet zero-G slipstream / inertia shear)
-        const fromCx = sx - CX;
-        const fromCy = sy - CY;
-        const cDist = Math.hypot(fromCx, fromCy) || 1;
-        const outAng = Math.atan2(fromCy, fromCx) + (Math.random() - 0.5) * 0.55;
-        const baseOutSpd = 12 + (cDist / 180) * 32 + Math.random() * 24;
-
-        // Omnidirectional radial impact tendrils spreading in every 360-deg direction
-        const rays = [];
-        const rayCount = 6 + Math.floor(Math.random() * 5);
-        for (let k = 0; k < rayCount; k++) {
-          const ang = (k / rayCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-          rays.push({
-            ang,
-            maxLen: r * (1.2 + Math.random() * 2.1),
-            width: 1.0 + Math.random() * 1.4,
-            beadDist: r * (1.5 + Math.random() * 2.6),
-            beadSz: 1.2 + Math.random() * 1.8
-          });
-        }
-
-        // Detached zero-G blood globules flying in all directions and shearing off the visor
+        const sx = Math.max(18, Math.min(W - 18, screenBiasX + (Math.random() - 0.5) * 140));
+        const sy = 50 + Math.random() * (H - 120);
+        const r = 4 + Math.random() * 6.5;
         const drops = [];
-        const dropCount = 8 + Math.floor(Math.random() * 5);
-        for (let d = 0; d < dropCount; d++) {
+        for (let d = 0; d < 6; d++) {
           const ang = Math.random() * Math.PI * 2;
-          const burstSpd = 26 + Math.random() * 88;
-          drops.push({
-            ox: Math.cos(ang) * (r * 0.35),
-            oy: Math.sin(ang) * (r * 0.35),
-            vx: Math.cos(ang) * burstSpd + Math.cos(outAng) * (baseOutSpd * 0.65),
-            vy: Math.sin(ang) * burstSpd + Math.sin(outAng) * (baseOutSpd * 0.65),
-            sz: 1.3 + Math.random() * 2.6,
-            wobblePhase: Math.random() * Math.PI * 2
-          });
+          const dist = r * (0.6 + Math.random() * 1.4);
+          drops.push({ ox: Math.cos(ang) * dist, oy: Math.sin(ang) * dist, sz: 1.5 + Math.random() * 2.5 });
         }
-
-        visorSplatters.push({
-          x: sx, y: sy,
-          vx: Math.cos(outAng) * baseOutSpd,
-          vy: Math.sin(outAng) * baseOutSpd,
-          outAng,
-          r,
-          age: 0,
-          life: 2.3 + Math.random() * 1.3,
-          maxLife: 3.6,
-          rays,
-          drops,
-          slime
-        });
+        visorSplatters.push({ x: sx, y: sy, r, dripY: 0, life: 3.4 + Math.random() * 1.6, maxLife: 5.0, drops, slime });
       }
     }
 
@@ -3751,8 +3711,10 @@
 
     function spawnWave() {
       waveStep++;
-      // Exact +5% enemy density & difficulty ramp per level from Stage 1 (1.00x) to Stage 15 (~1.98x)!
-      const levelScale = Math.pow(1.05, zoneIdx);
+      // +6% enemy density & difficulty ramp per level (+1% higher than previous +5%/level!)
+      const enemyLevelScale = Math.pow(1.06, zoneIdx);
+      // +1% asteroid spawn scaling per level!
+      const asteroidLevelScale = Math.pow(1.01, zoneIdx);
       const diff = 0.85 + Math.min(14, zoneIdx) * 0.08 + (sector - 1) * 0.35;
       const roll = Math.random();
 
@@ -3770,8 +3732,8 @@
         return;
       }
 
-      // ~3% RARE GROSS ALIEN CREATURE SPAWN (scales slightly up to ~5% late game)
-      const alienChance = Math.min(0.055, 0.025 * levelScale);
+      // ~3% RARE GROSS ALIEN CREATURE SPAWN (scales slightly up to ~6% late game)
+      const alienChance = Math.min(0.06, 0.025 * enemyLevelScale);
       if (roll < alienChance) {
         audio.playAlienShriek();
         addFloatText("XENO ANOMALY!", CX, 54, "#a8ff33");
@@ -3799,14 +3761,15 @@
         return;
       }
 
-      // Enemy wave share starts much lighter on Stage 1 (30%) and compounds +5% each level up to 62% at Stage 15!
-      const enemyChance = Math.min(0.64, 0.30 * levelScale);
+      // Enemy wave share compounds +6% per level; asteroid wave share compounds +1% per level!
+      const enemyChance = Math.min(0.64, 0.30 * enemyLevelScale);
+      const asteroidChance = Math.min(0.24, 0.19 * asteroidLevelScale);
       const nonEnemyRoll = 1.0 - enemyChance;
-      const planetCutoff = alienChance + (nonEnemyRoll - alienChance) * 0.72;
+      const planetCutoff = Math.max(alienChance + 0.08, nonEnemyRoll - asteroidChance);
 
       if (roll < planetCutoff) {
         // Pieces of planets (easier solo chunks early, pairs later)
-        const count = Math.random() < Math.min(0.50, 0.18 * levelScale) ? 2 : 1;
+        const count = Math.random() < Math.min(0.50, 0.18 * enemyLevelScale) ? 2 : 1;
         for (let i = 0; i < count; i++) {
           const variant = Math.random() < 0.52 ? 2 : (Math.random() < 0.5 ? 0 : 1);
           const cracked = (variant === 2);
@@ -3827,8 +3790,8 @@
           });
         }
       } else if (roll < nonEnemyRoll) {
-        // Asteroids (great LSD harvest targets!)
-        const num = Math.random() < Math.min(0.35, 0.15 * levelScale) ? 2 : 1;
+        // Asteroids (great LSD harvest targets — +1% more per level!)
+        const num = Math.random() < Math.min(0.42, 0.15 * asteroidLevelScale + zoneIdx * 0.01) ? 2 : 1;
         for (let i = 0; i < num; i++) {
           let mat = "rock";
           if (zoneIdx === 1 || zoneIdx === 4 || zoneIdx === 8 || zoneIdx === 14) mat = Math.random() < 0.6 ? "molten" : "rock";
@@ -3852,14 +3815,14 @@
           });
         }
       } else {
-        // Human enemy troopers: lighter & mostly solo in Stage 1, scaling +5% per stage into fierce squads!
+        // Human enemy troopers: lighter & mostly solo in Stage 1, scaling +6% per stage into fierce squads!
         const enemyRoll = Math.random();
         const heavyCutoff = Math.max(0.72, 0.92 - zoneIdx * 0.014);
         const gliderCutoff = Math.max(0.48, 0.68 - zoneIdx * 0.012);
         const baseFireDelay = Math.max(0.62, 1.24 - zoneIdx * 0.042);
 
         if (enemyRoll < gliderCutoff) {
-          const pairChance = Math.min(0.76, 0.16 * levelScale);
+          const pairChance = Math.min(0.80, 0.16 * enemyLevelScale);
           const pair = Math.random() < pairChance ? 2 : 1;
           const baseX = (Math.random() - 0.5) * 160;
           const baseY = (Math.random() - 0.5) * 86;
@@ -4080,6 +4043,7 @@
     function damagePlayer(cause = "enemy_blast") {
       if (player.iFrames > 0) return;
       player.hp -= 1;
+      player.vuNeedleVel -= 2.2;
       player.iFrames = 1.35;
       combo = 1;
       comboTimer = 0;
@@ -4218,46 +4182,6 @@
       }
     }
 
-    function updateVisorSplattersZeroG(dt) {
-      // Zero-gravity space visor physics: blood impacts & spreads radially in 360 deg,
-      // then accelerates outward off the curved visor edges with zero downward gravity!
-      const swayAx = -player.roll * 42;
-      const swayAy = -player.pitch * 30;
-      for (let i = visorSplatters.length - 1; i >= 0; i--) {
-        const sp = visorSplatters[i];
-        sp.age += dt;
-        sp.life -= dt;
-
-        // Outward radial acceleration away from visor center as blood shears off the helmet dome
-        const dx = sp.x - CX;
-        const dy = sp.y - CY;
-        const dist = Math.hypot(dx, dy) || 1;
-        const nx = dx / dist;
-        const ny = dy / dist;
-        const shearAccel = sp.age < 0.22 ? 22 : (68 + (dist / 160) * 145);
-
-        sp.vx += (nx * shearAccel + swayAx) * dt;
-        sp.vy += (ny * shearAccel + swayAy) * dt;
-        sp.x += sp.vx * dt;
-        sp.y += sp.vy * dt;
-
-        // Update zero-G detached droplets spreading radially in every direction & flying off visor!
-        for (const dr of sp.drops) {
-          dr.vx += (nx * (shearAccel * 0.85) + swayAx * 0.7) * dt;
-          dr.vy += (ny * (shearAccel * 0.85) + swayAy * 0.7) * dt;
-          // Gentle surface-tension drag right after impact, then free zero-G fly-off
-          const drag = sp.age < 0.35 ? Math.pow(0.28, dt) : 1.0;
-          dr.vx *= drag;
-          dr.vy *= drag;
-          dr.ox += dr.vx * dt;
-          dr.oy += dr.vy * dt;
-        }
-
-        const offScreen = sp.x < -70 || sp.x > W + 70 || sp.y < -70 || sp.y > H + 70;
-        if (sp.life <= 0 || offScreen) visorSplatters.splice(i, 1);
-      }
-    }
-
     function update(dt) {
       elapsed += dt;
       if (storeOpen) {
@@ -4306,7 +4230,7 @@
         exec.timer += dt;
         if (exec.punchFlash > 0) exec.punchFlash = Math.max(0, exec.punchFlash - dt);
 
-        // Zero-G slow-motion particle simulation (~0.34x speed, omnidirectional space drift!)
+        // Slow-motion particle simulation (~0.34x motion speed for dramatic bullet-time gore!)
         const slowDt = dt * 0.34;
         for (const sh of exec.shards) {
           sh.x += sh.vx * slowDt;
@@ -4316,14 +4240,16 @@
         for (const gc of exec.goreChunks) {
           gc.x += gc.vx * slowDt;
           gc.y += gc.vy * slowDt;
+          gc.vy += 46 * slowDt;
           gc.rot += gc.vrot * slowDt;
         }
         for (const bj of exec.bloodJets) {
           bj.x += bj.vx * slowDt;
           bj.y += bj.vy * slowDt;
+          bj.vy += 58 * slowDt;
         }
 
-        // Continuous zero-G slow-mo crimson arterial droplets bursting outward from cracked helmet!
+        // Continuous slow-mo crimson arterial droplets bursting from cracked helmet before implosion!
         if (!exec.imploded) {
           exec.charge = Math.min(1.0, exec.charge + dt * 0.36);
           if (Math.random() < dt * 28) {
@@ -4346,8 +4272,10 @@
           exec.implodeTime += dt;
         }
 
-        // Update zero-G visor blood radially in slow-mo during execution
-        updateVisorSplattersZeroG(dt * 0.42);
+        // Update sticky visor blood drips slowly during execution
+        for (let i = visorSplatters.length - 1; i >= 0; i--) {
+          visorSplatters[i].dripY += 5 * dt;
+        }
 
         if (exec.timer >= EXEC_DUR) {
           gameState = STATE.PLAYING;
@@ -4630,9 +4558,9 @@
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
         spawnWave();
-        // Easier early start + exact +5% faster enemy/wave pressure per level until Stage 15 endgame!
-        const levelScale = Math.pow(1.05, zoneIdx);
-        const baseCadence = Math.max(0.42, (1.14 / levelScale) - (sector - 1) * 0.06);
+        // Easier early start + exact +6% faster enemy/wave pressure per level until Stage 15 endgame!
+        const levelScale = Math.pow(1.06, zoneIdx);
+        const baseCadence = Math.max(0.40, (1.14 / levelScale) - (sector - 1) * 0.06);
         spawnTimer = baseCadence * (0.84 + Math.random() * 0.38);
       }
 
@@ -4775,6 +4703,7 @@
               } else if (o.kind === "repair") {
                 audio.playPickup();
                 player.hp = Math.min(player.maxHp, player.hp + 1);
+                player.vuNeedleVel += 1.6;
                 addFloatText("ARMOR +1", CX, CY - 34, "#47ff94");
                 triggerFlash("#36ff8c", 0.18);
               } else {
@@ -5083,7 +5012,17 @@
         if (g.life <= 0 || g.z <= 4) gibs.splice(i, 1);
       }
 
-      updateVisorSplattersZeroG(dt);
+      for (let i = visorSplatters.length - 1; i >= 0; i--) {
+        visorSplatters[i].life -= dt;
+        visorSplatters[i].dripY += 8 * dt;
+        if (visorSplatters[i].life <= 0) visorSplatters.splice(i, 1);
+      }
+
+      // Vintage analog VU health needle damped spring physics (smoothly sweeps & bounces on hits/heals)
+      const targetHpFrac = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
+      const vuForce = (targetHpFrac - player.vuNeedleVal) * 125 - player.vuNeedleVel * 13;
+      player.vuNeedleVel += vuForce * dt;
+      player.vuNeedleVal = Math.max(-0.04, Math.min(1.06, player.vuNeedleVal + player.vuNeedleVel * dt));
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -5839,8 +5778,8 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, barY - 1, W, 2);
 
-        drawAggressiveTitleLogo(CX, CY - 26, 1.08, t);
-        drawText(dt3 < 0.55 ? "VISOR CALIBRATING..." : "WEAPONS HOT // DROP LIVE!", CX, CY + 14, "#42fff0", 1, "center");
+        drawText("FALLBREAKER", CX, CY - 24, "#ffe84d", 2, "center");
+        drawText(dt3 < 0.55 ? "VISOR CALIBRATING..." : "WEAPONS HOT // DROP LIVE!", CX, CY + 4, "#42fff0", 1, "center");
       }
 
       if (flashTimer > 0 && flashColor) {
@@ -7247,90 +7186,30 @@
 
     function drawVisorBloodSplatters() {
       for (const sp of visorSplatters) {
-        const alpha = Math.min(0.86, sp.life / 1.15);
+        const alpha = Math.min(0.86, sp.life / 1.4);
         ctx.save();
         ctx.globalAlpha = alpha;
+        const x = Math.round(sp.x);
+        const y = Math.round(sp.y + sp.dripY * 0.4);
+        const r = Math.round(sp.r);
 
-        const darkCol = sp.slime ? "#2a4f12" : "#6b0312";
+        const darkCol = sp.slime ? "#2a4f12" : "#7a0415";
         const midCol  = sp.slime ? "#8ce622" : "#d90f2b";
-        const hiCol   = sp.slime ? "#d9ff70" : "#ff5c78";
+        const dripCol = sp.slime ? "#5da818" : "#a8081e";
         const dropCol = sp.slime ? "#a8ff33" : "#c90c26";
 
-        // Spread phase: blood flattens & shoots radial tendrils in all directions, then shears outward off the visor
-        const spreadT = Math.min(1, sp.age / 0.24);
-        const spd = Math.hypot(sp.vx, sp.vy);
-        const moveAng = spd > 4 ? Math.atan2(sp.vy, sp.vx) : sp.outAng;
-        const stretch = 1.0 + Math.min(2.4, spd / 55);
-        const shrink = Math.max(0.28, 1.0 - sp.age * 0.28);
-        const coreR = sp.r * (0.65 + spreadT * 0.55) * shrink;
-
-        // 1. Velocity-stretched zero-G central impact film gliding radially across visor glass
-        ctx.save();
-        ctx.translate(sp.x, sp.y);
-        ctx.rotate(moveAng);
         ctx.fillStyle = darkCol;
-        ctx.beginPath();
-        ctx.ellipse(-stretch * 1.4, 0, coreR * stretch, Math.max(1.2, coreR * 0.72), 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(x - r, y - r + 1, r * 2, r * 2 - 2);
+        ctx.fillRect(x - r + 1, y - r, r * 2 - 2, r * 2);
         ctx.fillStyle = midCol;
-        ctx.beginPath();
-        ctx.ellipse(-stretch * 0.6, 0, coreR * stretch * 0.78, Math.max(1.0, coreR * 0.52), 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Wet glass specular highlight on the zero-G fluid film
-        ctx.fillStyle = hiCol;
-        ctx.beginPath();
-        ctx.ellipse(coreR * 0.25, -coreR * 0.18, Math.max(0.9, coreR * 0.28), Math.max(0.7, coreR * 0.16), 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.fillRect(x - r + 2, y - r + 2, Math.max(2, r * 2 - 4), Math.max(2, r * 2 - 4));
+        ctx.fillStyle = dripCol;
+        ctx.fillRect(x - 1, y + r - 1, 2, Math.round(4 + sp.dripY * 0.9));
 
-        // 2. Omnidirectional 360-deg radial impact tendrils + tip beads spreading outward in every direction
-        for (const ray of sp.rays) {
-          const len = ray.maxLen * spreadT * (0.75 + shrink * 0.35);
-          const ex = sp.x + Math.cos(ray.ang) * len;
-          const ey = sp.y + Math.sin(ray.ang) * len;
-          ctx.strokeStyle = midCol;
-          ctx.lineWidth = Math.max(0.8, ray.width * shrink);
-          ctx.beginPath();
-          ctx.moveTo(sp.x + Math.cos(ray.ang) * (coreR * 0.45), sp.y + Math.sin(ray.ang) * (coreR * 0.45));
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-
-          // Surface-tension tip bead breaking off at the end of each radial tendril
-          const bx = sp.x + Math.cos(ray.ang) * (len + ray.beadDist * spreadT * 0.55);
-          const by = sp.y + Math.sin(ray.ang) * (len + ray.beadDist * spreadT * 0.55);
-          ctx.fillStyle = darkCol;
-          ctx.beginPath();
-          ctx.arc(bx, by, Math.max(0.8, ray.beadSz * shrink), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = hiCol;
-          ctx.fillRect(Math.round(bx - 0.5), Math.round(by - 0.5), 1, 1);
-        }
-
-        // 3. Detached zero-G blood globules & stretched micro-streaks flying off the helmet visor
         for (const dr of sp.drops) {
-          const dx = sp.x + dr.ox;
-          const dy = sp.y + dr.oy;
-          if (dx < -16 || dx > W + 16 || dy < -16 || dy > H + 16) continue;
-          const dv = Math.hypot(dr.vx, dr.vy);
-          const dAng = Math.atan2(dr.vy, dr.vx);
-          const dStretch = 1.0 + Math.min(3.2, dv / 48);
-          const dRad = Math.max(0.9, dr.sz * (0.6 + shrink * 0.45) * 0.55);
-
-          ctx.save();
-          ctx.translate(dx, dy);
-          ctx.rotate(dAng);
-          // Trailing radial motion smear as droplet shears off visor in zero-G
-          ctx.fillStyle = darkCol;
-          ctx.beginPath();
-          ctx.ellipse(-dRad * dStretch * 0.5, 0, dRad * dStretch, dRad * 0.72, 0, 0, Math.PI * 2);
-          ctx.fill();
+          const sz = Math.round(dr.sz);
           ctx.fillStyle = dropCol;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, dRad * (0.75 + dStretch * 0.2), dRad * 0.65, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = hiCol;
-          ctx.fillRect(0, -1, 1, 1);
-          ctx.restore();
+          ctx.fillRect(Math.round(x + dr.ox), Math.round(y + dr.oy), sz, sz);
         }
         ctx.restore();
       }
@@ -7535,22 +7414,182 @@
       }
     }
 
-    function drawHUD(biome) {
-      // Single-row compact widescreen top HUD (y = 7)
-      drawText("ARMOR", 6, 7, "#92b4e8", 1, "left");
-      const pipStep = player.maxHp > 6 ? 9 : 11;
-      const pipW = player.maxHp > 6 ? 7 : 9;
-      for (let i = 0; i < player.maxHp; i++) {
-        const px = 40 + i * pipStep;
-        ctx.fillStyle = "#1c284a";
-        ctx.fillRect(px, 7, pipW, 8);
-        if (i < player.hp) {
-          ctx.fillStyle = player.hp <= 1 ? "#ff2e4d" : (player.hp === 2 ? "#ffaa24" : "#36ff8c");
-          ctx.fillRect(px + 1, 8, pipW - 2, 6);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(px + 1, 8, 2, 2);
-        }
+    function drawVintageHealthVUMeter(x, y, w, h) {
+      // Vintage Hi-Fi analog audio VU meter mounted in top-left HUD to indicate armor/health!
+      const frac = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
+      const crit = player.hp <= 1;
+      const warn = player.hp <= 2;
+
+      ctx.save();
+      // 1. Recessed dark brushed-metal vintage audio housing bezel
+      ctx.fillStyle = "#07090f";
+      ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+      ctx.fillStyle = "#252a36";
+      ctx.fillRect(x, y, w, h);
+      // Brushed aluminum top bevel & dark bottom edge
+      ctx.fillStyle = "#4c5569";
+      ctx.fillRect(x, y, w, 1);
+      ctx.fillStyle = "#11141c";
+      ctx.fillRect(x, y + h - 1, w, 1);
+      // Four tiny metallic corner bezel screws
+      ctx.fillStyle = "#7a859c";
+      ctx.fillRect(x + 2, y + 2, 2, 2);
+      ctx.fillRect(x + w - 4, y + 2, 2, 2);
+      ctx.fillRect(x + 2, y + h - 4, 2, 2);
+      ctx.fillRect(x + w - 4, y + h - 4, 2, 2);
+
+      // 2. Warm incandescent backlit amber-cream vintage VU dial glass window
+      const wx = x + 5;
+      const wy = y + 4;
+      const ww = w - 10;
+      const wh = h - 11;
+      ctx.fillStyle = "#0b0d12";
+      ctx.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wx, wy, ww, wh);
+      ctx.clip();
+
+      const critPulse = crit ? (0.5 + 0.5 * Math.sin(elapsed * 14)) : 0;
+      const dialGrad = ctx.createRadialGradient(wx + ww * 0.5, wy + 5, 4, wx + ww * 0.5, wy + wh * 0.65, ww * 0.72);
+      if (crit && critPulse > 0.45) {
+        dialGrad.addColorStop(0.0, "#ffe4c8");
+        dialGrad.addColorStop(0.55, "#f0a978");
+        dialGrad.addColorStop(1.0, "#a84e32");
+      } else {
+        dialGrad.addColorStop(0.0, "#fff4cf");
+        dialGrad.addColorStop(0.55, "#ecd088");
+        dialGrad.addColorStop(1.0, "#b8873c");
       }
+      ctx.fillStyle = dialGrad;
+      ctx.fillRect(wx, wy, ww, wh);
+
+      // Subtle warm inner glass rim shadow
+      ctx.strokeStyle = "rgba(38, 22, 8, 0.42)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1);
+
+      // 3. Curved vintage VU graduated arc scale (left = 0 HP crimson danger zone, right = MAX HP)
+      const px = wx + ww * 0.5;
+      const py = wy + wh + 22;
+      const R = 42;
+      const halfSpan = 0.78;
+      const angMin = -Math.PI * 0.5 - halfSpan;
+      const angMax = -Math.PI * 0.5 + halfSpan;
+      const redEnd = angMin + (angMax - angMin) * 0.36;
+
+      // Low-health crimson danger arc on the left
+      ctx.strokeStyle = "#c91c22";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(px, py, R, angMin, redEnd);
+      ctx.stroke();
+
+      // Healthy matte-black precision scale arc on the right
+      ctx.strokeStyle = "#1c1814";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, R, redEnd, angMax);
+      ctx.stroke();
+
+      // Graduated major ticks per HP pip + finer intermediate sub-ticks
+      const steps = Math.max(4, player.maxHp);
+      for (let i = 0; i <= steps * 2; i++) {
+        const t = i / (steps * 2);
+        const a = angMin + t * (angMax - angMin);
+        const isMajor = (i % 2 === 0);
+        const isDanger = t <= 0.36;
+        const rIn = R - (isMajor ? 4.2 : 2.3);
+        const rOut = R + (isMajor ? 2.6 : 1.2);
+        ctx.strokeStyle = isDanger ? "#c91c22" : "#1c1814";
+        ctx.lineWidth = isMajor ? 1.2 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(px + Math.cos(a) * rIn, py + Math.sin(a) * rIn);
+        ctx.lineTo(px + Math.cos(a) * rOut, py + Math.sin(a) * rOut);
+        ctx.stroke();
+      }
+
+      // Vintage dial typography ("0", "50", "100" micro scale & iconic "VU" stamp!)
+      ctx.font = "bold 5px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#b81820";
+      ctx.fillText("LOW", wx + 13, wy + 7);
+      ctx.fillStyle = "#241d15";
+      ctx.fillText("MAX", wx + ww - 13, wy + 7);
+      ctx.font = "bold 8px Georgia, 'Times New Roman', serif";
+      ctx.fillStyle = "#261d14";
+      ctx.fillText("VU", px, wy + 18);
+
+      // 4. Physical moving-coil analog needle with shadow & micro-tremor when critical
+      const jitter = crit ? (Math.sin(elapsed * 42) * 0.018) : 0;
+      const needleFrac = Math.max(-0.03, Math.min(1.04, player.vuNeedleVal + jitter));
+      const nAng = angMin + needleFrac * (angMax - angMin);
+      const tipX = px + Math.cos(nAng) * (R + 3.5);
+      const tipY = py + Math.sin(nAng) * (R + 3.5);
+
+      // Soft cast shadow on dial face
+      ctx.strokeStyle = "rgba(38, 22, 10, 0.30)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(px + 1.5, py + 1.5);
+      ctx.lineTo(tipX + 1.5, tipY + 1.5);
+      ctx.stroke();
+
+      // Razor-crisp dark analog needle with crimson pointer tip
+      ctx.strokeStyle = "#141210";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+      const midTipX = px + Math.cos(nAng) * (R - 5);
+      const midTipY = py + Math.sin(nAng) * (R - 5);
+      ctx.strokeStyle = "#d41e26";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(midTipX, midTipY);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      // Classic dark bakelite half-circle needle pivot hub at bottom center
+      ctx.fillStyle = "#14171f";
+      ctx.beginPath();
+      ctx.arc(px, wy + wh + 1, 8, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#485164";
+      ctx.beginPath();
+      ctx.arc(px, wy + wh + 1, 4, Math.PI, 0);
+      ctx.fill();
+
+      // Subtle diagonal vintage glass reflection sheen
+      fillPoly([[wx, wy], [wx + 32, wy], [wx + 12, wy + wh], [wx, wy + wh]], "rgba(255, 255, 255, 0.14)");
+      ctx.restore();
+
+      // 5. Lower bezel chassis faceplate: "HEALTH" + exact numeric HP + blinking low-HP peak LED!
+      ctx.font = "bold 5px monospace";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#aeb8cc";
+      ctx.fillText("ARMOR VU", wx + 1, y + h - 3.5);
+      ctx.textAlign = "right";
+      ctx.fillStyle = crit ? "#ff3b52" : (warn ? "#ffb84d" : "#f5dc98");
+      ctx.fillText(player.hp + "/" + player.maxHp, wx + ww - 8, y + h - 3.5);
+
+      // Tiny recessed warning PEAK LED on bottom-right bezel
+      const ledOn = crit ? (((Math.floor(elapsed * 10)) & 1) === 0) : warn;
+      ctx.fillStyle = "#0a0c12";
+      ctx.fillRect(wx + ww - 5, y + h - 5.5, 4, 4);
+      ctx.fillStyle = ledOn ? "#ff263d" : (frac >= 0.99 ? "#36e888" : "#442028");
+      ctx.fillRect(wx + ww - 4, y + h - 4.5, 2, 2);
+
+      ctx.restore();
+    }
+
+    function drawHUD(biome) {
+      // Vintage Analog Audio VU Health Meter in top-left HUD (replaces armor squares!)
+      drawVintageHealthVUMeter(6, 2, 106, 39);
 
       const altStr = Math.max(0, Math.round(altitude)) + "M";
       drawText((endlessMode ? "S" + sector : "OMEGA") + " // " + altStr, 200, 7, biome.horizonGlow, 1, "center");
@@ -7572,7 +7611,7 @@
       ctx.fillRect(W - pillW - 6, 39, pillW, 1);
       drawText(lsdText, W - 10, 30, "#8cf8ff", 1, "right");
 
-      // Left-Edge Vertical Shield Charge Bar (clear of bottom-left shield button!)
+      // Left-Edge Vertical Shield Charge Bar (clear of VU meter above and shield button below!)
       const gx = 8, gy = 50, gh = 112;
       ctx.fillStyle = "#0a1024"; ctx.fillRect(gx - 2, gy - 2, 10, gh + 4);
       ctx.fillStyle = "#22345e"; ctx.fillRect(gx, gy, 6, gh);
@@ -7613,121 +7652,13 @@
       for (const f of floatTexts) drawText(f.text, f.x, f.y, f.color, 1, "center");
     }
 
-    function drawAggressiveTitleLogo(cx, y, scale = 1.0, t = elapsed) {
-      ctx.save();
-      ctx.translate(cx, y);
-      ctx.scale(scale, scale);
-
-      const pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
-
-      // 1. Fiery orbital impact aura & jagged crimson shock-rays behind logo
-      const auraGrad = ctx.createRadialGradient(0, 12, 6, 0, 12, 112);
-      auraGrad.addColorStop(0, "rgba(255, 56, 38, " + (0.44 + pulse * 0.16).toFixed(2) + ")");
-      auraGrad.addColorStop(0.55, "rgba(180, 12, 36, 0.24)");
-      auraGrad.addColorStop(1, "rgba(8, 10, 24, 0)");
-      ctx.fillStyle = auraGrad;
-      ctx.beginPath(); ctx.ellipse(0, 12, 112, 34, 0, 0, Math.PI * 2); ctx.fill();
-
-      // 2. Spiked dark-iron wing blades & shattered war-crest flanking the title plate
-      fillPoly([[-112, 14], [-96, -8], [-58, -14], [0, -20], [58, -14], [96, -8], [112, 14], [92, 31], [52, 27], [0, 34], [-52, 27], [-92, 31]], "#070912");
-      fillPoly([[-106, 14], [-92, -4], [-56, -10], [0, -15], [56, -10], [92, -4], [106, 14], [88, 27], [50, 23], [0, 29], [-50, 23], [-88, 27]], "#14192c");
-      // Razor chrome-steel side fangs & upper dorsal spike
-      fillPoly([[-116, 14], [-98, 2], [-90, 12], [-98, 24]], "#ff2644");
-      fillPoly([[116, 14], [98, 2], [90, 12], [98, 24]], "#ff2644");
-      fillPoly([[-112, 14], [-98, 6], [-94, 14], [-98, 20]], "#ffe84d");
-      fillPoly([[112, 14], [98, 6], [94, 14], [98, 20]], "#ffe84d");
-      // Top-center orbital drop spearhead crest splitting the top rim
-      fillPoly([[0, -25], [14, -12], [6, -9], [0, -15], [-6, -9], [-14, -12]], "#ff3352");
-      fillPoly([[0, -22], [8, -12], [0, -16], [-8, -12]], "#ffe84d");
-
-      // Diagonal crimson/amber armor trim chevrons inside the banner plate
-      ctx.fillStyle = "rgba(255, 42, 72, 0.25)";
-      for (let i = -3; i <= 3; i++) {
-        const bx = i * 26;
-        fillPoly([[bx - 8, -8], [bx - 2, -8], [bx - 12, 24], [bx - 18, 24]], "rgba(255, 42, 72, 0.18)");
-      }
-      ctx.fillStyle = "#ff2e4d";
-      ctx.fillRect(-92, -9, 184, 1.5);
-      ctx.fillStyle = "#ffe84d";
-      ctx.fillRect(-76, 25, 152, 1.5);
-
-      // 3. Aggressive italicized heavy-metal 3D beveled "FALLBREAKER" typography!
-      ctx.save();
-      ctx.transform(1, 0, -0.20, 1, 3, 0);
-      ctx.font = "900 24px Impact, 'Arial Black', 'Segoe UI Black', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      // Deep brutal obsidian + molten crimson 3D extrusion layers
-      for (let d = 5; d >= 1; d--) {
-        ctx.fillStyle = d >= 4 ? "#05060c" : (d >= 2 ? "#5e0516" : "#b80d28");
-        ctx.fillText("FALLBREAKER", d * 0.7, 10 + d * 1.15);
-      }
-
-      // Razor heavy black iron stroke border
-      ctx.lineWidth = 4.2;
-      ctx.lineJoin = "miter";
-      ctx.strokeStyle = "#060811";
-      ctx.strokeText("FALLBREAKER", 0, 9.5);
-
-      // Metallic chrome-to-molten-gold-to-blood-crimson gradient fill
-      const txtGrad = ctx.createLinearGradient(0, -3, 0, 22);
-      txtGrad.addColorStop(0.0, "#ffffff");
-      txtGrad.addColorStop(0.32, "#d8e6ff");
-      txtGrad.addColorStop(0.50, "#ffe46b");
-      txtGrad.addColorStop(0.70, "#ff5c26");
-      txtGrad.addColorStop(1.0, "#c40826");
-      ctx.fillStyle = txtGrad;
-      ctx.fillText("FALLBREAKER", 0, 9.5);
-
-      // Sharp top chrome rim-highlight
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
-      ctx.lineWidth = 0.8;
-      ctx.strokeText("FALLBREAKER", 0, 8.8);
-      ctx.restore();
-
-      // 4. Blazing diagonal plasma/blade slash tearing aggressively through the letters!
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      fillPoly([[-96, 22], [96, -7], [100, -4], [-94, 24]], "rgba(255, 48, 72, 0.55)");
-      fillPoly([[-88, 20.5], [90, -6.2], [92, -4.8], [-86, 21.8]], "rgba(255, 236, 130, 0.90)");
-      // Traveling metallic glint flash along the slash line
-      const glintF = ((t * 0.75) % 1.4);
-      if (glintF < 1.0) {
-        const gx = -90 + glintF * 180;
-        const gy = 21 - glintF * 27;
-        fillPoly([[gx - 14, gy], [gx, gy - 6], [gx + 14, gy], [gx, gy + 6]], "rgba(255, 255, 255, 0.85)");
-      }
-      ctx.restore();
-
-      // 5. Rising live battle embers & orbital sparks across the title card
-      for (let e = 0; e < 10; e++) {
-        const p = (t * (0.65 + (e % 3) * 0.25) + e * 0.37) % 1;
-        const ex = -94 + ((e * 37) % 188) + Math.sin(t * 5 + e) * 6;
-        const ey = 28 - p * 48;
-        const ea = Math.sin(p * Math.PI);
-        ctx.fillStyle = e % 3 === 0 ? "rgba(255, 240, 120, " + ea.toFixed(2) + ")" : "rgba(255, 62, 74, " + ea.toFixed(2) + ")";
-        ctx.fillRect(Math.round(ex), Math.round(ey), e % 2 === 0 ? 2 : 1.5, e % 2 === 0 ? 2 : 1.5);
-      }
-
-      ctx.restore();
-    }
-
     function drawTitleOverlay() {
-      // Dramatic dark orbital war-vignette with crimson/cyan atmospheric tension
-      ctx.fillStyle = "rgba(6, 8, 20, 0.62)";
+      ctx.fillStyle = "rgba(6, 9, 24, 0.58)";
       ctx.fillRect(0, 0, W, H);
-      // Aggressive angled plasma searchlight streaks behind Valkyrie-07
-      fillPoly([[0, 0], [156, 0], [72, H], [0, H]], "rgba(255, 34, 62, 0.08)");
-      fillPoly([[118, 0], [218, 0], [146, H], [62, H]], "rgba(66, 248, 255, 0.07)");
 
-      // Left Hero Showcase: Badass Grandiose-Armor Valkyrie-07 with fiery rim-halo!
-      const heroGlow = ctx.createRadialGradient(120, 138, 12, 120, 138, 92);
-      heroGlow.addColorStop(0, "rgba(255, 68, 82, 0.22)");
-      heroGlow.addColorStop(0.55, "rgba(66, 248, 255, 0.14)");
-      heroGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = heroGlow;
-      ctx.beginPath(); ctx.arc(120, 138, 92, 0, Math.PI * 2); ctx.fill();
+      // Left Hero Showcase: Grandiose-Armor Valkyrie-07
+      ctx.fillStyle = "rgba(66, 248, 255, 0.10)";
+      ctx.beginPath(); ctx.arc(118, 138, 86, 0, Math.PI * 2); ctx.fill();
       drawHeroValkyrie(122, 148, 1.04, { visorClose: 0, wind: elapsed, pose: "stand" });
 
       // Orbiting preview targets & Lonsdaleite crystal around her
@@ -7738,55 +7669,59 @@
       ctx.drawImage(SPRITES.alien[af], 188, 32 - bob, 32, 32);
       ctx.drawImage(SPRITES.lonsdaleite, 194, 188 + bob, 20, 24);
 
-      // Right Widescreen Title & Action Column (x = 246..462, center = 354)
-      const rx = 246;
-      const rw = 216;
+      // Right Widescreen Title & Action Column (Original clean style & formatting)
+      const rx = 248;
+      const rw = 212;
       const rcx = rx + rw / 2;
 
-      // Aggressive battle-scarred FALLBREAKER title emblem!
-      drawAggressiveTitleLogo(rcx, 28, 0.96, elapsed);
+      // Crisp grounded heavy accent bars (no cheesy slash or wings)
+      ctx.fillStyle = "#ff2e4d"; ctx.fillRect(rx, 14, rw, 2);
+      ctx.fillStyle = "#38e8ff"; ctx.fillRect(rx, 18, rw, 1);
 
-      drawText("ORBITAL DROP // NO MERCY", rcx, 62, "#ffe84d", 1, "center");
-      drawText("15 WORLDS + WARSHIPS // 30000M", rcx, 73, "#ff4f6e", 1, "center");
+      // Bold, sharp pixel FALLBREAKER title in original clean formatting
+      drawText("FALLBREAKER", rcx, 27, "#5a0b1d", 3, "center", "#050711");
+      drawText("FALLBREAKER", rcx, 25, "#eef4ff", 3, "center", "#14244f");
+      drawText("ORBITAL MECH DESCENT", rcx, 54, "#ffe84d", 1, "center");
+      drawText("15 WORLDS + WARSHIPS // 30000M", rcx, 66, "#42fff0", 1, "center");
 
       const eqArmor = getEquippedArmor();
       const eqWeap = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
-      // Chamfered armored loadout dossier panel
-      fillPoly([[rx + 6, 85], [rx + rw, 85], [rx + rw, 138], [rx + rw - 6, 144], [rx, 144], [rx, 91]], "rgba(10, 15, 32, 0.88)");
-      ctx.fillStyle = "#ff2e4d";
-      ctx.fillRect(rx + 6, 85, rw - 6, 1.5);
-      ctx.fillStyle = "#38e8ff";
-      ctx.fillRect(rx, 142.5, rw - 6, 1.5);
-      ctx.fillStyle = "#ffe84d";
-      ctx.fillRect(rx, 91, 2, 16);
-      ctx.fillRect(rx + rw - 2, 122, 2, 16);
+      ctx.fillStyle = "rgba(10, 18, 42, 0.80)";
+      ctx.fillRect(rx, 82, rw, 60);
+      ctx.fillStyle = "#2b4580";
+      ctx.fillRect(rx, 82, rw, 1);
+      ctx.fillRect(rx, 141, rw, 1);
+      drawText("^" + saveData.lonsdaleite + " LONSDALEITE", rcx, 91, "#8cf8ff", 1, "center");
+      drawText(eqArmor.name, rcx, 106, "#ffe84d", 1, "center");
+      drawText(eqWeap.name, rcx, 118, eqWeap.color, 1, "center");
+      drawText("SMASH WORLDS & SHIPS FOR ^LSD!", rcx, 130, "#c8e4ff", 1, "center");
 
-      drawText("^" + saveData.lonsdaleite + " LONSDALEITE", rcx, 93, "#8cf8ff", 1, "center");
-      drawText(eqArmor.name, rcx, 107, "#ffe84d", 1, "center");
-      drawText(eqWeap.name, rcx, 119, eqWeap.color, 1, "center");
-      drawText("SMASH WORLDS & SHIPS FOR ^LSD!", rcx, 131, "#d8e6ff", 1, "center");
+      // Launch button
+      if (((Math.floor(elapsed * 3.5)) & 1) === 0) {
+        ctx.fillStyle = "#e01436";
+        ctx.fillRect(rx, 154, rw, 28);
+        ctx.fillStyle = "#ffe84d";
+        ctx.fillRect(rx, 154, rw, 2);
+        ctx.fillRect(rx, 180, rw, 2);
+        drawText("CLICK OR SPACE TO LAUNCH", rcx, 164, "#ffffff", 1, "center");
+      } else {
+        ctx.fillStyle = "#9e0e28";
+        ctx.fillRect(rx, 154, rw, 28);
+        ctx.fillStyle = "#ff9d2e";
+        ctx.fillRect(rx, 154, rw, 1);
+        ctx.fillRect(rx, 181, rw, 1);
+        drawText("CLICK OR SPACE TO LAUNCH", rcx, 164, "#ffe84d", 1, "center");
+      }
 
-      // Aggressive chamfered LAUNCH button with pulsing molten-red assault chevrons!
-      const hotPulse = ((Math.floor(elapsed * 4.0)) & 1) === 0;
-      fillPoly([[rx + 8, 154], [rx + rw, 154], [rx + rw - 8, 182], [rx, 182]], hotPulse ? "#d90f2e" : "#8f0a22");
-      fillPoly([[rx + 10, 156], [rx + 20, 156], [rx + 12, 180], [rx + 2, 180]], hotPulse ? "#ffe84d" : "#ff6b26");
-      fillPoly([[rx + rw - 12, 156], [rx + rw - 2, 156], [rx + rw - 10, 180], [rx + rw - 20, 180]], hotPulse ? "#ffe84d" : "#ff6b26");
-      ctx.fillStyle = hotPulse ? "#ffe84d" : "#ff7c29";
-      ctx.fillRect(rx + 8, 154, rw - 8, 2);
-      ctx.fillRect(rx, 180, rw - 8, 2);
-      drawText("CLICK / SPACE TO BREACH!", rcx, 164, hotPulse ? "#ffffff" : "#ffe84d", 1, "center");
-
-      // Chamfered ARMORY STORE & GUNSMITH button (matches tap zone rawX >= 246 && rawY 194..232!)
-      fillPoly([[rx + 6, 196], [rx + rw, 196], [rx + rw, 218], [rx + rw - 6, 224], [rx, 224], [rx, 202]], "#131b3a");
+      // ARMORY STORE button (matches tap zone rawX >= 246 && rawY 194..232!)
+      ctx.fillStyle = "#162044";
+      ctx.fillRect(rx, 196, rw, 28);
       ctx.strokeStyle = "#8cf8ff";
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(rx + 6, 196.5); ctx.lineTo(rx + rw - 0.5, 196.5); ctx.lineTo(rx + rw - 0.5, 218);
-      ctx.lineTo(rx + rw - 6, 223.5); ctx.lineTo(rx + 0.5, 223.5); ctx.lineTo(rx + 0.5, 202); ctx.closePath();
-      ctx.stroke();
+      ctx.strokeRect(rx + 0.5, 196.5, rw - 1, 27);
       ctx.fillStyle = "#c07cff";
-      ctx.fillRect(rx + 6, 197.5, rw - 7, 2);
-      drawText("^ ARMORY & GUNSMITH [B]", rcx, 206, "#8cf8ff", 1, "center");
+      ctx.fillRect(rx + 1, 197, rw - 2, 2);
+      drawText("^ ARMORY STORE [B]", rcx, 206, "#8cf8ff", 1, "center");
 
       if (highScore > 0) {
         drawText("HIGH SCORE: " + String(highScore).padStart(7, "0"), rcx, 238, "#42fff0", 1, "center");
