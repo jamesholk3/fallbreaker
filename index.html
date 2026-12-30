@@ -271,6 +271,32 @@
       margin-top: 2px;
     }
 
+    .hero-switch-row {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .hero-pill {
+      flex: 1;
+      background: #0e1836;
+      color: #88a4d4;
+      border: 1px solid #354e88;
+      border-radius: 3px;
+      padding: 5px 2px;
+      font: 800 8px/1 inherit;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .hero-pill.active {
+      background: #1a3568;
+      color: #ffe84d;
+      border-color: #42fff0;
+      box-shadow: 0 0 8px rgba(66, 255, 240, 0.35);
+    }
+
     .store-right {
       display: flex;
       flex-direction: column;
@@ -675,11 +701,15 @@
 
       <section id="store-overlay" aria-label="Armory Store">
         <div class="store-header">
-          <span class="store-title">ARMORY STORE &amp; GUNSMITH // VALKYRIE-07</span>
+          <span id="store-title-text" class="store-title">ARMORY STORE &amp; GUNSMITH // VALKYRIE-07</span>
           <span class="store-balance"><span class="gem">&#9670;</span><span id="store-lsd-val">0</span> LSD</span>
         </div>
         <div class="store-body">
           <div class="store-preview-row">
+            <div class="hero-switch-row" aria-label="Select Playable Character">
+              <button id="btn-hero-valkyrie" class="hero-pill active" type="button">VALKYRIE-07</button>
+              <button id="btn-hero-titan" class="hero-pill" type="button">TITAN-09</button>
+            </div>
             <canvas id="store-preview-canvas" width="160" height="160"></canvas>
             <div class="store-preview-meta">
               <span class="eq-lbl">EQUIPPED ARMOR</span>
@@ -745,6 +775,9 @@
     const touchShieldLbl = touchShieldBtn.querySelector(".lbl");
     const touchShieldSub = touchShieldBtn.querySelector(".sub");
     const storeOverlay = document.getElementById("store-overlay");
+    const storeTitleText = document.getElementById("store-title-text");
+    const btnHeroValkyrie = document.getElementById("btn-hero-valkyrie");
+    const btnHeroTitan = document.getElementById("btn-hero-titan");
     const storeListEl = document.getElementById("store-list");
     const storeLsdVal = document.getElementById("store-lsd-val");
     const storeEqArmorEl = document.getElementById("store-eq-armor");
@@ -1079,8 +1112,27 @@
       barrel: ["none", "comp", "shroud", "accelerator"]
     };
 
+    const HEROES = {
+      valkyrie: {
+        id: "valkyrie",
+        name: "VALKYRIE-07",
+        short: "VALKYRIE-07",
+        role: "ORBITAL STRIKER",
+        sizeScale: 1.0
+      },
+      titan: {
+        id: "titan",
+        name: "TITAN-09",
+        short: "TITAN-09",
+        role: "HEAVY JUGGERNAUT",
+        sizeScale: 1.20
+      }
+    };
+    const HERO_ORDER = ["valkyrie", "titan"];
+
     const saveData = {
       lonsdaleite: 0,
+      selectedHero: "valkyrie",
       ownedArmors: ["valkyrie"],
       ownedWeapons: ["pulse"],
       equippedArmor: "valkyrie",
@@ -1142,6 +1194,7 @@
         }
         const p = JSON.parse(raw);
         if (typeof p.lonsdaleite === "number" && p.lonsdaleite >= 0) saveData.lonsdaleite = Math.floor(p.lonsdaleite);
+        if (p.selectedHero && HEROES[p.selectedHero]) saveData.selectedHero = p.selectedHero;
         if (Array.isArray(p.ownedArmors)) saveData.ownedArmors = Array.from(new Set(["valkyrie", ...p.ownedArmors.filter((id) => ARMORS[id])]));
         if (Array.isArray(p.ownedWeapons)) saveData.ownedWeapons = Array.from(new Set(["pulse", ...p.ownedWeapons.filter((id) => WEAPONS[id])]));
         if (p.equippedArmor && saveData.ownedArmors.includes(p.equippedArmor)) saveData.equippedArmor = p.equippedArmor;
@@ -1161,6 +1214,10 @@
 
     function getEquippedArmor() {
       return ARMORS[saveData.equippedArmor] || ARMORS.valkyrie;
+    }
+
+    function getSelectedHero() {
+      return HEROES[saveData.selectedHero] || HEROES.valkyrie;
     }
 
     loadSaveData();
@@ -1332,6 +1389,75 @@
         this.tone(massive ? 185 : 240, massive ? 0.32 : 0.2, "sawtooth", 0.12, 40);
         this.tone(520, 0.12, "square", 0.07, 160);
         if (massive) this.tone(92, 0.38, "square", 0.09, 36, 0.04);
+      }
+
+      stopShieldRecharge() {
+        if (!this._rechargeNodes) return;
+        for (const n of this._rechargeNodes) {
+          try { n.stop(); } catch (_) {}
+          try { n.disconnect(); } catch (_) {}
+        }
+        this._rechargeNodes = null;
+      }
+
+      playShieldRecharge(dur = 3.0) {
+        this.stopShieldRecharge();
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const nodes = [];
+
+        // Smooth 3-second rising sci-fi capacitor recharge hum (two warm harmonic oscillators + subtle pulse)
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.068, now + 0.14);
+        master.gain.setValueAtTime(0.068, now + dur - 0.18);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        const lpf = this.ctx.createBiquadFilter();
+        lpf.type = "lowpass";
+        lpf.frequency.setValueAtTime(420, now);
+        lpf.frequency.exponentialRampToValueAtTime(2200, now + dur - 0.08);
+        lpf.Q.setValueAtTime(2.4, now);
+
+        const osc1 = this.ctx.createOscillator();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(135, now);
+        osc1.frequency.exponentialRampToValueAtTime(510, now + dur - 0.06);
+
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(270, now);
+        osc2.frequency.exponentialRampToValueAtTime(1020, now + dur - 0.06);
+
+        // Subtle rhythmic capacitor pulse LFO modulating filter cutoff
+        const lfo = this.ctx.createOscillator();
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(5.5, now);
+        lfo.frequency.linearRampToValueAtTime(12.0, now + dur);
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.setValueAtTime(140, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(lpf.frequency);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.setValueAtTime(0.35, now);
+
+        osc1.connect(lpf);
+        osc2.connect(g2);
+        g2.connect(lpf);
+        lpf.connect(master);
+        master.connect(this.ctx.destination);
+
+        osc1.start(now); osc1.stop(now + dur + 0.02);
+        osc2.start(now); osc2.stop(now + dur + 0.02);
+        lfo.start(now);  lfo.stop(now + dur + 0.02);
+        nodes.push(osc1, osc2, lfo, lfoGain, g2, lpf, master);
+
+        // Crisp two-tone "SHIELD ONLINE" chime right as the 3-second recharge finishes!
+        this.tone(660, 0.09, "triangle", 0.065, 880, Math.max(0.1, dur - 0.08));
+        this.tone(990, 0.14, "sine", 0.065, 1320, dur);
+
+        this._rechargeNodes = nodes;
       }
 
       playExplode(big = false) {
@@ -2565,9 +2691,11 @@
       const showTunnel = !storeOpen && gameState === STATE.PLANET_BREACH && !breach.isShip && (breach.phase === "approach" || breach.phase === "tunnel");
       const showBreach = !storeOpen && gameState === STATE.PLANET_BREACH && (showTunnel || (breach.isShip && !breach.smashed));
       const showExec = !storeOpen && gameState === STATE.EXECUTION && !exec.imploded;
+      const recharging = showDuringPlay && player.shieldBreakLock > 0;
       touchShieldBtn.classList.toggle("visible", showDuringPlay || showBreach || showExec);
       touchShieldBtn.classList.toggle("breach-pulse", showBreach || showExec);
-      touchShieldBtn.classList.toggle("active", !showBreach && !showExec && (player.shieldUp || input.touchShieldDown));
+      touchShieldBtn.classList.toggle("active", !showBreach && !showExec && !recharging && (player.shieldUp || input.touchShieldDown));
+      touchShieldBtn.style.opacity = recharging ? "0.62" : "";
       if (showExec) {
         touchShieldLbl.textContent = "CRUSH!";
         touchShieldSub.textContent = "TAP / SPACE FAST";
@@ -2577,6 +2705,9 @@
       } else if (showBreach) {
         touchShieldLbl.textContent = breach.isShip ? "CRASH SHIP!" : "BREACH CRUST!";
         touchShieldSub.textContent = "MASH SHIFT / TAP";
+      } else if (recharging) {
+        touchShieldLbl.textContent = "RECHARGING";
+        touchShieldSub.textContent = Math.ceil(player.shieldBreakLock) + "S COOLDOWN";
       } else {
         touchShieldLbl.textContent = player.shieldUp ? "AEGIS ON" : "SHIELD";
         touchShieldSub.textContent = "HOLD / SHIFT";
@@ -2632,7 +2763,8 @@
       }
 
       const previewId = storePreviewArmorId || saveData.equippedArmor;
-      drawHeroValkyrie(pw * 0.5, ph * 0.55, 0.78, {
+      const isTitan = saveData.selectedHero === "titan";
+      drawHeroCharacter(pw * 0.5, ph * (isTitan ? 0.56 : 0.55), isTitan ? 0.67 : 0.78, {
         visorClose: 0,
         wind: elapsed,
         pose: "stand",
@@ -2641,7 +2773,25 @@
       });
     }
 
+    function selectHero(heroId) {
+      if (!HEROES[heroId]) return;
+      saveData.selectedHero = heroId;
+      persistSaveData();
+      audio.playStoreBuy();
+      if (storeOpen) {
+        renderStoreUI();
+        renderStorePreview();
+      }
+    }
+
+    btnHeroValkyrie.addEventListener("click", () => { audio.unlock(); selectHero("valkyrie"); });
+    btnHeroTitan.addEventListener("click", () => { audio.unlock(); selectHero("titan"); });
+
     function renderStoreUI() {
+      const curHero = getSelectedHero();
+      storeTitleText.textContent = "ARMORY STORE & GUNSMITH // " + curHero.name;
+      btnHeroValkyrie.classList.toggle("active", curHero.id === "valkyrie");
+      btnHeroTitan.classList.toggle("active", curHero.id === "titan");
       storeLsdVal.textContent = saveData.lonsdaleite.toLocaleString();
       const eqArmor = getEquippedArmor();
       const eqWeapon = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
@@ -2922,6 +3072,7 @@
       player.shieldDeploy = 0;
       player.shieldImpact = 0;
       player.shieldBreakLock = 0;
+      audio.stopShieldRecharge();
       player.overdriveTimer = 0;
       player.roll = 0;
       player.pitch = 0;
@@ -3071,6 +3222,15 @@
         return;
       }
       if (gameState === STATE.TITLE) {
+        // Landscape Title: Left-bottom hero switcher pills (VALKYRIE-07: x 10..118, TITAN-09: x 122..232, y 238..268)
+        if (pt.rawY >= 236 && pt.rawX >= 10 && pt.rawX <= 118) {
+          selectHero("valkyrie");
+          return;
+        }
+        if (pt.rawY >= 236 && pt.rawX >= 122 && pt.rawX <= 234) {
+          selectHero("titan");
+          return;
+        }
         // Landscape Title: ARMORY STORE button is x 248..458, y 196..228
         if (pt.rawX >= 246 && pt.rawY >= 194 && pt.rawY <= 232) {
           openStore("armor");
@@ -3172,6 +3332,8 @@
 
       if (code === "KeyM") {
         audio.toggle();
+      } else if (code === "KeyC" && !e.repeat && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
+        selectHero(saveData.selectedHero === "titan" ? "valkyrie" : "titan");
       } else if (code === "KeyB" && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
         openStore("armor");
       } else if (code === "KeyP" || code === "Escape") {
@@ -4095,6 +4257,8 @@
             kind: i % 5 === 0 ? "bone" : (i % 4 === 0 ? "armor" : (i % 3 === 0 ? "guts" : "blood"))
           });
         }
+        player.shieldBreakLock = 0;
+        audio.stopShieldRecharge();
         gameState = STATE.DYING;
         audio.playDeathSequence();
         audio.playGoreSplat(true);
@@ -4155,6 +4319,7 @@
       enemyBolts = [];
       obstacles = [];
       player.shieldBreakLock = 0;
+      audio.stopShieldRecharge();
       player.shieldEnergy = Math.max(player.shieldEnergy, 65);
       gameState = STATE.PLANET_BREACH;
       syncTouchShieldUI();
@@ -4755,25 +4920,51 @@
       if (biome.lightning && Math.random() < dt * 0.42) lightningFlash = 0.85;
 
       // Shield control (Keyboard Shift, Mouse R-Click, or Mobile Touch Shield Button!)
-      if (player.shieldBreakLock > 0) player.shieldBreakLock = Math.max(0, player.shieldBreakLock - dt);
+      // Smooth 3-second recharge cooldown when depleted — zero flickering or glitchy oscillation!
+      const SHIELD_RECHARGE_DUR = 3.0;
+      const triggerShieldDepleted = () => {
+        if (player.shieldBreakLock > 0) return;
+        player.shieldEnergy = 0;
+        player.shieldUp = false;
+        player.shieldBreakLock = SHIELD_RECHARGE_DUR;
+        audio.playShieldRecharge(SHIELD_RECHARGE_DUR);
+        syncTouchShieldUI();
+      };
+
       if (player.shieldImpact > 0) player.shieldImpact = Math.max(0, player.shieldImpact - dt * 4.5);
 
       const armorPerk = getEquippedArmor();
-      const wantShield = (input.rightDown || input.touchShieldDown || input.keys["ShiftLeft"] || input.keys["ShiftRight"]) && player.shieldBreakLock <= 0;
-      const wasUp = player.shieldUp;
-      if (wantShield && player.shieldEnergy > 3) {
-        player.shieldUp = true;
-        player.shieldEnergy = Math.max(0, player.shieldEnergy - 17 * (armorPerk.shieldDrainMult || 1.0) * dt);
-        if (!wasUp) {
-          audio.playShieldRaise();
+      if (player.shieldBreakLock > 0) {
+        const prevSec = Math.ceil(player.shieldBreakLock);
+        player.shieldBreakLock = Math.max(0, player.shieldBreakLock - dt);
+        player.shieldUp = false;
+        // Linearly recharge shield 0 -> 100% over the exact 3.0s duration while glass cracks smoothly heal!
+        player.shieldEnergy = Math.min(100, (1 - player.shieldBreakLock / SHIELD_RECHARGE_DUR) * 100);
+        if (player.shieldBreakLock <= 0) {
+          player.shieldEnergy = 100;
+          syncTouchShieldUI();
+        } else if (Math.ceil(player.shieldBreakLock) !== prevSec) {
           syncTouchShieldUI();
         }
       } else {
-        player.shieldUp = false;
-        player.shieldEnergy = Math.min(100, player.shieldEnergy + 27 * (armorPerk.shieldRegenMult || 1.0) * dt);
-        if (wasUp) syncTouchShieldUI();
+        const wantShield = input.rightDown || input.touchShieldDown || input.keys["ShiftLeft"] || input.keys["ShiftRight"];
+        const wasUp = player.shieldUp;
+        if (wantShield && player.shieldEnergy > 0) {
+          player.shieldUp = true;
+          player.shieldEnergy = Math.max(0, player.shieldEnergy - 17 * (armorPerk.shieldDrainMult || 1.0) * dt);
+          if (player.shieldEnergy <= 0) {
+            triggerShieldDepleted();
+          } else if (!wasUp) {
+            audio.playShieldRaise();
+            syncTouchShieldUI();
+          }
+        } else {
+          player.shieldUp = false;
+          player.shieldEnergy = Math.min(100, player.shieldEnergy + 27 * (armorPerk.shieldRegenMult || 1.0) * dt);
+          if (wasUp) syncTouchShieldUI();
+        }
       }
-      player.shieldDeploy += ((player.shieldUp ? 1 : 0) - player.shieldDeploy) * Math.min(1, dt * 18);
+      player.shieldDeploy += ((player.shieldUp ? 1 : 0) - player.shieldDeploy) * Math.min(1, dt * 14);
 
       // Steering (Widescreen 16:9 Landscape tunnel bounds: wide X, balanced Y)
       const kx = (input.keys["KeyD"] || input.keys["ArrowRight"] ? 1 : 0) -
@@ -5011,6 +5202,8 @@
                 audio.playPickup();
                 player.overdriveTimer = 7.0;
                 player.shieldEnergy = 100;
+                player.shieldBreakLock = 0;
+                audio.stopShieldRecharge();
                 addFloatText("OVERDRIVE!", CX, CY - 34, "#ffe84d");
                 triggerFlash("#3bf7ff", 0.2);
               }
@@ -5018,7 +5211,7 @@
               continue;
             }
           } else {
-            const shieldActive = player.shieldDeploy > 0.55 && player.shieldEnergy > 2;
+            const shieldActive = player.shieldBreakLock <= 0 && player.shieldDeploy > 0.55 && player.shieldEnergy > 0;
             const ramMargin = shieldActive ? 16 : 7;
             const hitNow = (dx < o.hitRx * (shieldActive ? 1.05 : 0.82) + ramMargin &&
                             dy < o.hitRy * (shieldActive ? 1.05 : 0.82) + ramMargin - 1);
@@ -5030,8 +5223,7 @@
               const cost = Math.round(baseCost * (armorPerk.shieldDrainMult || 1.0));
               player.shieldEnergy = Math.max(0, player.shieldEnergy - cost);
               if (player.shieldEnergy <= 0) {
-                player.shieldBreakLock = 1.1;
-                player.shieldUp = false;
+                triggerShieldDepleted();
               }
 
               if (o.isEnemy) {
@@ -5084,10 +5276,11 @@
         eb.y += eb.vy * dt;
         eb.z += eb.vz * dt;
 
-        const shieldActive = player.shieldDeploy > 0.55 && player.shieldEnergy > 2;
+        const shieldActive = player.shieldBreakLock <= 0 && player.shieldDeploy > 0.55 && player.shieldEnergy > 0;
         if (shieldActive && eb.z <= HIT_Z + 12 && Math.hypot(eb.x - player.x, eb.y - player.y) < 34) {
           player.shieldImpact = 0.85;
           player.shieldEnergy = Math.max(0, player.shieldEnergy - 7);
+          if (player.shieldEnergy <= 0) triggerShieldDepleted();
           shieldBlocks++;
           audio.playShieldBlock();
           spawnExplosion(eb.x, eb.y, HIT_Z + 12, ["#ffffff", "#42f8ff", "#ff4fc4"], 14, 48);
@@ -5771,6 +5964,328 @@
       g.restore();
     }
 
+    function drawHeroTitan(cx, cy, scale, opts = {}) {
+      // MALE PLAYABLE CHARACTER: TITAN-09 — ~20% larger juggernaut frame, 100% FULL ARMOR FROM HEAD TO TOE!
+      const g = opts.targetCtx || ctx;
+      const wind = opts.wind ?? elapsed;
+      const pose = opts.pose || "stand";
+      const damaged = !!opts.damaged;
+      const showShield = opts.showShield !== false;
+      const armor = ARMORS[opts.armorId || saveData.equippedArmor] || ARMORS.valkyrie;
+
+      g.save();
+      g.translate(cx, cy);
+      // 20% larger than Valkyrie-07!
+      const s = scale * 1.20;
+      g.scale(s, s);
+
+      const undersuit = "#111624";
+      const armorDk   = armor.dk;
+      const armorMid  = armor.mid;
+      const armorLt   = armor.lt;
+      const armorHi   = armor.hi;
+      const armorTrim = armor.trim;
+      const cyanGlow  = damaged ? "#ff3850" : armor.glow;
+
+      if (pose === "dive" || pose === "tumble") {
+        // --- HEADFIRST ORBITAL DIVE / TUMBLE: MASSIVE 100% FULL-ARMOR MALE JUGGERNAUT ---
+        if (pose === "dive") {
+          const tl = 52 + Math.sin(wind * 25) * 7;
+          fillPoly([[-14, -36], [-9, -36 - tl], [-6, -36]], cyanGlow, g);
+          fillPoly([[6, -36], [9, -36 - tl], [14, -36]], cyanGlow, g);
+          fillPoly([[-11, -36], [-9, -36 - tl * 0.72], [-7, -36]], "#ffffff", g);
+          fillPoly([[7, -36], [9, -36 - tl * 0.72], [11, -36]], "#ffffff", g);
+        } else {
+          fillPoly([[-12, -26], [-20, -50], [-4, -38]], "#ff5226", g);
+          fillPoly([[4, -24], [18, -46], [2, -34]], "#ffe84d", g);
+        }
+
+        // Massive full-plated armored siege boots & heavy thigh armor
+        fillPoly([[-15, -40], [-5, -40], [-4, -20], [-16, -20]], armorDk, g);
+        fillPoly([[5, -40], [15, -40], [16, -20], [4, -20]], armorDk, g);
+        fillPoly([[-13, -37], [-7, -37], [-6, -22], [-14, -22]], armorLt, g);
+        fillPoly([[7, -37], [13, -37], [14, -22], [6, -22]], armorLt, g);
+        fillPoly([[-16, -20], [-4, -20], [-3, -9], [-15, -9]], armorMid, g);
+        fillPoly([[4, -20], [16, -20], [15, -9], [3, -9]], armorMid, g);
+
+        // Heavy armored hip-belt & broad segmented armored torso
+        fillPoly([[-17, -10], [17, -10], [14, -3], [-14, -3]], armorDk, g);
+        fillPoly([[-13, -4], [13, -4], [15, 4], [-15, 4]], armorMid, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-3, -3, 6, 6);
+
+        // Colossal broad chestplate & fortress pauldrons
+        fillPoly([[-20, 3], [20, 3], [17, 17], [-17, 17]], armorDk, g);
+        fillPoly([[-17, 4], [-2, 4], [-2, 15], [-14, 14]], armorLt, g);
+        fillPoly([[2, 4], [17, 4], [14, 14], [2, 15]], armorLt, g);
+        fillPoly([[-28, 4], [-16, 2], [-15, 16], [-26, 19]], armorMid, g);
+        fillPoly([[16, 2], [28, 4], [26, 19], [15, 16]], armorMid, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-25, 9, 6, 2.5);
+        g.fillRect(19, 9, 6, 2.5);
+
+        if (showShield) {
+          fillPoly([[-40, 4], [-24, 1], [-22, 30], [-36, 33]], armorDk, g);
+          fillPoly([[-38, 6], [-26, 4], [-24, 27], [-34, 30]], armorMid, g);
+          g.fillStyle = cyanGlow;
+          g.fillRect(-34, 11, 7, 12);
+        }
+        // Full armored right arm & sidearm
+        fillPoly([[18, 14], [25, 14], [27, 30], [20, 30]], armorMid, g);
+        fillPoly([[21, 26], [27, 26], [28, 44], [22, 44]], armorDk, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(23.5, 29, 2.5, 10);
+
+        // Full enclosed angular male T-visor helmet
+        fillPoly([[-9, 16], [9, 16], [9, 26], [0, 32], [-9, 26]], armorLt, g);
+        fillPoly([[-7, 21], [7, 21], [5.5, 26], [0, 29], [-5.5, 26]], "#091124", g);
+        fillPoly([[-6, 22], [6, 22], [5, 24.5], [-5, 24.5]], cyanGlow, g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-1.5, 23, 3, 5);
+
+        g.restore();
+        return;
+      }
+
+      // --- STANDING / CROUCHING: COLOSSAL 100% FULL-ARMOR MALE JUGGERNAUT (HEAD-TO-TOE PLATE!) ---
+      const crouchY = pose === "crouch" ? 24 : 0;
+      const sway = Math.sin(wind * 3.2) * 0.9;
+      const eqW = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
+
+      // 1. MASSIVE TWIN DORSAL ORBITAL JUMP-PACK REACTOR PODS & ARMORED THRUSTER FINS
+      for (const side of [-1, 1]) {
+        fillPoly([
+          [side * 16, -54 + crouchY], [side * 46, -80 + crouchY], [side * 52, -56 + crouchY],
+          [side * 42, -34 + crouchY], [side * 22, -28 + crouchY]
+        ], armorDk, g);
+        fillPoly([
+          [side * 19, -51 + crouchY], [side * 42, -74 + crouchY], [side * 47, -56 + crouchY],
+          [side * 38, -38 + crouchY], [side * 23, -32 + crouchY]
+        ], armorMid, g);
+        fillPoly([
+          [side * 23, -51 + crouchY], [side * 39, -68 + crouchY], [side * 41, -58 + crouchY], [side * 26, -44 + crouchY]
+        ], armorLt, g);
+        // Glowing heavy thruster plasma vents
+        fillPoly([
+          [side * 31, -55 + crouchY], [side * 43, -63 + crouchY], [side * 41, -53 + crouchY], [side * 30, -47 + crouchY]
+        ], cyanGlow, g);
+        // Lower armored stabilizer wing
+        fillPoly([
+          [side * 20, -30 + crouchY], [side * 43, -30 + crouchY], [side * 38, -16 + crouchY], [side * 19, -20 + crouchY]
+        ], armorDk, g);
+        fillPoly([
+          [side * 22, -28 + crouchY], [side * 39, -28 + crouchY], [side * 35, -20 + crouchY], [side * 22, -23 + crouchY]
+        ], armorTrim, g);
+      }
+
+      // 2. LOWER BODY: 100% FULL-PLATED HEAVY ARMORED THIGHS, KNEE BASTIONS & COLOSSAL SIEGE GREAVES
+      if (pose === "crouch") {
+        fillPoly([[-32, 8], [-6, 8], [-10, 44], [-36, 44]], armorDk, g);
+        fillPoly([[6, 6], [36, 6], [40, 38], [14, 38]], armorDk, g);
+        fillPoly([[-29, 10], [-9, 10], [-12, 38], [-32, 38]], armorMid, g);
+        fillPoly([[9, 8], [32, 8], [36, 34], [15, 34]], armorMid, g);
+        fillPoly([[-38, 30], [-6, 30], [-3, 72], [-34, 72]], armorDk, g);
+        fillPoly([[8, 25], [40, 25], [44, 72], [12, 72]], armorDk, g);
+        fillPoly([[-33, 34], [-10, 34], [-8, 56], [-29, 56]], armorLt, g);
+        fillPoly([[12, 29], [35, 29], [37, 54], [16, 54]], armorLt, g);
+      } else {
+        // Thick reinforced under-armor & full overlapping heavy titanium thigh cuisses (ZERO exposed skin!)
+        fillPoly([[-26, 8], [-3, 8], [-4, 42], [-25, 42], [-28, 24]], undersuit, g);
+        fillPoly([[3, 8], [26, 8], [28, 24], [25, 42], [4, 42]], undersuit, g);
+        fillPoly([[-27, 10], [-4, 12], [-5, 39], [-24, 40], [-29, 24]], armorDk, g);
+        fillPoly([[4, 12], [27, 10], [29, 24], [24, 40], [5, 39]], armorDk, g);
+        fillPoly([[-25, 12], [-6, 14], [-7, 37], [-22, 38], [-26, 24]], armorMid, g);
+        fillPoly([[6, 14], [25, 12], [26, 24], [22, 38], [7, 37]], armorMid, g);
+        fillPoly([[-22, 14], [-9, 15], [-9, 34], [-20, 35], [-23, 24]], armorLt, g);
+        fillPoly([[9, 15], [22, 14], [23, 24], [20, 35], [9, 34]], armorLt, g);
+        g.fillStyle = armorTrim;
+        g.fillRect(-26, 22, 19, 3);
+        g.fillRect(7, 22, 19, 3);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-25, 17, 3.5, 14);
+        g.fillRect(21.5, 17, 3.5, 14);
+
+        // Colossal Heavy Piston-Driven Siege Greaves & Armored Knee-Bastions
+        fillPoly([[-28, 36], [-2, 36], [-4, 76], [-27, 76]], armorDk, g);
+        fillPoly([[2, 36], [28, 36], [27, 76], [4, 76]], armorDk, g);
+        fillPoly([[-25, 39], [-4, 39], [-6, 73], [-24, 73]], armorMid, g);
+        fillPoly([[4, 39], [25, 39], [24, 73], [6, 73]], armorMid, g);
+        // Heavy angular knee-shield crests
+        fillPoly([[-15, 31], [-5, 39], [-8, 50], [-21, 50], [-24, 39]], armorHi, g);
+        fillPoly([[15, 31], [24, 39], [21, 50], [8, 50], [5, 39]], armorHi, g);
+        fillPoly([[-21, 50], [-7, 50], [-8, 68], [-20, 68]], armorLt, g);
+        fillPoly([[7, 50], [21, 50], [20, 68], [8, 68]], armorLt, g);
+        // Heavy armored siege boot sabatons
+        fillPoly([[-28, 67], [-4, 67], [-3, 76], [-30, 76]], armorDk, g);
+        fillPoly([[4, 67], [28, 67], [30, 76], [3, 76]], armorDk, g);
+        g.fillStyle = armorTrim;
+        g.fillRect(-20, 41, 11, 2.5); g.fillRect(9, 41, 11, 2.5);
+        g.fillStyle = cyanGlow;
+        g.fillRect(-19, 59, 9, 2.5); g.fillRect(10, 59, 9, 2.5);
+      }
+
+      // 3. HEAVY FULL-ARMORED PELVIS CODPIECE, UTILITY BATTLE-BELT & FLARED SIDE TASSETS
+      fillPoly([[-30, -3 + crouchY], [30, -3 + crouchY], [33, 10 + crouchY], [24, 22 + crouchY], [11, 16 + crouchY], [0, 23 + crouchY], [-11, 16 + crouchY], [-24, 22 + crouchY], [-33, 10 + crouchY]], armorDk, g);
+      fillPoly([[-27, -1 + crouchY], [27, -1 + crouchY], [29, 9 + crouchY], [21, 18 + crouchY], [10, 13 + crouchY], [0, 19 + crouchY], [-10, 13 + crouchY], [-21, 18 + crouchY], [-29, 9 + crouchY]], armorMid, g);
+      fillPoly([[-25, 1 + crouchY], [-12, 1 + crouchY], [-14, 13 + crouchY], [-26, 9 + crouchY]], armorLt, g);
+      fillPoly([[12, 1 + crouchY], [25, 1 + crouchY], [26, 9 + crouchY], [14, 13 + crouchY]], armorLt, g);
+      g.fillStyle = armorTrim;
+      g.fillRect(-8, 1 + crouchY, 16, 4);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-3.5, 9 + crouchY, 7, 4.5);
+
+      // 4. HEAVY SEGMENTED ARMORED ABDOMEN & OBLIQUE TITANIUM RIBS (ZERO EXPOSED SKIN!)
+      fillPoly([[-21, -22 + crouchY], [21, -22 + crouchY], [20, -10 + crouchY], [24, 0 + crouchY], [-24, 0 + crouchY], [-20, -10 + crouchY]], undersuit, g);
+      fillPoly([[-15, -20 + crouchY], [15, -20 + crouchY], [14, -12 + crouchY], [-14, -12 + crouchY]], armorDk, g);
+      fillPoly([[-13, -19 + crouchY], [13, -19 + crouchY], [12, -13 + crouchY], [-12, -13 + crouchY]], armorMid, g);
+      fillPoly([[-15, -11 + crouchY], [15, -11 + crouchY], [16, -4 + crouchY], [-16, -4 + crouchY]], armorDk, g);
+      fillPoly([[-12, -10 + crouchY], [12, -10 + crouchY], [13, -5 + crouchY], [-13, -5 + crouchY]], armorLt, g);
+      // Heavy side piston struts framing the armored waist
+      fillPoly([[-23, -21 + crouchY], [-15, -21 + crouchY], [-14, -10 + crouchY], [-18, 0 + crouchY], [-26, 0 + crouchY], [-21, -10 + crouchY]], armorDk, g);
+      fillPoly([[15, -21 + crouchY], [23, -21 + crouchY], [21, -10 + crouchY], [26, 0 + crouchY], [18, 0 + crouchY], [14, -10 + crouchY]], armorDk, g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-20, -16 + crouchY, 2.5, 13);
+      g.fillRect(17.5, -16 + crouchY, 2.5, 13);
+
+      // 5. TOWERING ARMOURED BLAST-COLLAR FORTRESS & MASSIVE BROAD BALLISTIC CHESTPLATE
+      fillPoly([[-26, -60 + crouchY], [-16, -73 + crouchY], [16, -73 + crouchY], [26, -60 + crouchY], [28, -40 + crouchY], [-28, -40 + crouchY]], armorDk, g);
+      fillPoly([[-22, -58 + crouchY], [-13, -69 + crouchY], [13, -69 + crouchY], [22, -58 + crouchY], [24, -42 + crouchY], [-24, -42 + crouchY]], armorMid, g);
+      g.fillStyle = armorTrim;
+      g.fillRect(-19, -60 + crouchY, 38, 2.5);
+      // Full sealed titanium neck gorget & heavy clavicle plating
+      fillPoly([[-15, -54 + crouchY], [15, -54 + crouchY], [17, -44 + crouchY], [-17, -44 + crouchY]], armorDk, g);
+      fillPoly([[-12, -52 + crouchY], [12, -52 + crouchY], [14, -45 + crouchY], [-14, -45 + crouchY]], armorLt, g);
+      g.fillStyle = cyanGlow;
+      g.fillRect(-7, -49.5 + crouchY, 14, 2.2);
+
+      // Massive broad male juggernaut exo-cuirass
+      fillPoly([
+        [-29, -46 + crouchY], [-10, -42 + crouchY], [0, -39 + crouchY], [10, -42 + crouchY], [29, -46 + crouchY],
+        [30, -25 + crouchY], [21, -15 + crouchY], [0, -11 + crouchY], [-21, -15 + crouchY], [-30, -25 + crouchY]
+      ], armorDk, g);
+      fillPoly([
+        [-26, -44 + crouchY], [-9, -40 + crouchY], [0, -37 + crouchY], [9, -40 + crouchY], [26, -44 + crouchY],
+        [27, -26 + crouchY], [19, -17 + crouchY], [0, -14 + crouchY], [-19, -17 + crouchY], [-27, -26 + crouchY]
+      ], armorMid, g);
+      fillPoly([[-24, -42 + crouchY], [-5, -38 + crouchY], [-4.5, -21 + crouchY], [-20, -20 + crouchY], [-25, -30 + crouchY]], armorLt, g);
+      fillPoly([[5, -38 + crouchY], [24, -42 + crouchY], [25, -30 + crouchY], [20, -20 + crouchY], [4.5, -21 + crouchY]], armorLt, g);
+      fillPoly([[-22, -41 + crouchY], [-7, -38 + crouchY], [-7, -31 + crouchY], [-22, -32 + crouchY]], armorHi, g);
+      fillPoly([[7, -38 + crouchY], [22, -41 + crouchY], [22, -32 + crouchY], [7, -31 + crouchY]], armorHi, g);
+      g.fillStyle = armorTrim;
+      g.fillRect(-19, -21 + crouchY, 12, 2.2);
+      g.fillRect(7, -21 + crouchY, 12, 2.2);
+      // Heavy Octagonal Sternum Fusion Core!
+      fillPoly([[0, -36 + crouchY], [6.5, -28 + crouchY], [0, -20 + crouchY], [-6.5, -28 + crouchY]], armorDk, g);
+      fillPoly([[0, -34 + crouchY], [4.5, -28 + crouchY], [0, -22 + crouchY], [-4.5, -28 + crouchY]], cyanGlow, g);
+      g.fillStyle = "#ffffff";
+      g.fillRect(-1.8, -30 + crouchY, 3.6, 4);
+
+      // 6. COLOSSAL SPIKED JUGGERNAUT PAULDRONS + 100% FULL-ARMORED BICEPS & HYDRAULIC GAUNTLETS
+      // Full-armored heavy upper arms (zero exposed skin!)
+      fillPoly([[-38, -36 + crouchY], [-24, -36 + crouchY], [-25, -12 + crouchY], [-37, -12 + crouchY]], undersuit, g);
+      fillPoly([[24, -36 + crouchY], [38, -36 + crouchY], [37, -12 + crouchY], [25, -12 + crouchY]], undersuit, g);
+      fillPoly([[-37, -34 + crouchY], [-25, -34 + crouchY], [-26, -14 + crouchY], [-36, -14 + crouchY]], armorMid, g);
+      fillPoly([[25, -34 + crouchY], [37, -34 + crouchY], [36, -14 + crouchY], [26, -14 + crouchY]], armorMid, g);
+      fillPoly([[-35, -32 + crouchY], [-27, -32 + crouchY], [-27, -18 + crouchY], [-34, -18 + crouchY]], armorLt, g);
+      fillPoly([[27, -32 + crouchY], [35, -32 + crouchY], [34, -18 + crouchY], [27, -18 + crouchY]], armorLt, g);
+
+      // Massive multi-tier fortress pauldrons with twin upward blades
+      for (const side of [-1, 1]) {
+        fillPoly([
+          [side * 18, -58 + crouchY], [side * 46, -57 + crouchY], [side * 52, -42 + crouchY],
+          [side * 47, -26 + crouchY], [side * 19, -32 + crouchY]
+        ], armorDk, g);
+        fillPoly([
+          [side * 20, -55 + crouchY], [side * 43, -53 + crouchY], [side * 48, -41 + crouchY],
+          [side * 44, -29 + crouchY], [side * 21, -34 + crouchY]
+        ], armorMid, g);
+        fillPoly([
+          [side * 22, -53 + crouchY], [side * 41, -51 + crouchY], [side * 45, -41 + crouchY], [side * 22, -40 + crouchY]
+        ], armorLt, g);
+        fillPoly([
+          [side * 24, -51 + crouchY], [side * 38, -49 + crouchY], [side * 40, -44 + crouchY], [side * 24, -45 + crouchY]
+        ], armorHi, g);
+        fillPoly([[side * 36, -55 + crouchY], [side * 49, -64 + crouchY], [side * 47, -49 + crouchY]], armorHi, g);
+        g.fillStyle = armorTrim;
+        g.fillRect(side > 0 ? 26 : -41, -37 + crouchY, 15, 2.8);
+        g.fillStyle = cyanGlow;
+        g.fillRect(side > 0 ? 38 : -45, -44 + crouchY, 7, 2.8);
+      }
+
+      // Massive armored power-gauntlets + heavy sidearm (right) + giant tower shield (left)
+      fillPoly([[25, -16 + crouchY], [39, -16 + crouchY], [41, 14 + crouchY], [27, 14 + crouchY]], armorDk, g);
+      fillPoly([[27, -14 + crouchY], [37, -14 + crouchY], [39, 12 + crouchY], [29, 12 + crouchY]], armorMid, g);
+      fillPoly([[29, -12 + crouchY], [35, -12 + crouchY], [36, 3 + crouchY], [30, 3 + crouchY]], armorLt, g);
+      g.fillStyle = armorTrim; g.fillRect(28, 4 + crouchY, 11, 2.5);
+      // Heavy futuristic sidearm in armored right gauntlet
+      fillPoly([[29, 6 + crouchY], [41, 6 + crouchY], [44, 34 + crouchY], [31, 34 + crouchY]], "#080b14", g);
+      fillPoly([[31, 8 + crouchY], [39, 8 + crouchY], [42, 30 + crouchY], [33, 30 + crouchY]], "#3b4966", g);
+      fillPoly([[34, 9 + crouchY], [38, 9 + crouchY], [40, 24 + crouchY], [36, 24 + crouchY]], "#788cb3", g);
+      g.fillStyle = eqW.color;
+      g.fillRect(34.5, 11 + crouchY, 3, 15);
+
+      fillPoly([[-39, -16 + crouchY], [-25, -16 + crouchY], [-27, 14 + crouchY], [-41, 14 + crouchY]], armorDk, g);
+      fillPoly([[-37, -14 + crouchY], [-27, -14 + crouchY], [-29, 12 + crouchY], [-39, 12 + crouchY]], armorMid, g);
+      if (showShield) {
+        const sx = -68;
+        const sy = -22 + crouchY;
+        fillPoly([[sx + 4, sy], [sx + 34, sy], [sx + 40, sy + 16], [sx + 38, sy + 80], [sx + 19, sy + 94], [sx, sy + 80], [sx - 2, sy + 16]], armorDk, g);
+        fillPoly([[sx + 7, sy + 3], [sx + 31, sy + 3], [sx + 36, sy + 17], [sx + 34, sy + 77], [sx + 19, sy + 89], [sx + 4, sy + 77], [sx + 2, sy + 17]], armorMid, g);
+        fillPoly([[sx + 9, sy + 7], [sx + 29, sy + 7], [sx + 32, sy + 22], [sx + 6, sy + 22]], armorLt, g);
+        fillPoly([[sx + 8, sy + 26], [sx + 30, sy + 26], [sx + 30, sy + 44], [sx + 8, sy + 44]], "#102845", g);
+        g.fillStyle = cyanGlow;
+        g.fillRect(sx + 10, sy + 28, 18, 14);
+        g.fillStyle = "#ffffff";
+        g.fillRect(sx + 12, sy + 30, 6, 3);
+        fillPoly([[sx + 9, sy + 49], [sx + 29, sy + 49], [sx + 27, sy + 73], [sx + 19, sy + 82], [sx + 11, sy + 73]], armorLt, g);
+        g.fillStyle = armorTrim;
+        g.fillRect(sx + 10, sy + 14, 18, 3);
+        g.fillRect(sx + 11, sy + 67, 16, 3.5);
+      }
+
+      // 7. FULL ENCLOSED ANGULAR MALE JUGGERNAUT BATTLE HELMET (100% ARMORED HEAD-TO-TOE!)
+      const hy = -84 + crouchY + sway * 0.4;
+      // Heavy angular Spartan/Siege war-helm shell + bolted jaw mandibles
+      fillPoly([[-16, hy + 5], [-10, hy - 3], [10, hy - 3], [16, hy + 5], [17, hy + 24], [11, hy + 36], [0, hy + 39], [-11, hy + 36], [-17, hy + 24]], armorDk, g);
+      fillPoly([[-14, hy + 6], [-9, hy - 1], [9, hy - 1], [14, hy + 6], [14.5, hy + 22], [9.5, hy + 33], [0, hy + 36], [-9.5, hy + 33], [-14.5, hy + 22]], armorMid, g);
+      // Heavy brow ridge & angular crown crest
+      fillPoly([[-12, hy + 1], [12, hy + 1], [13.5, hy + 10], [0, hy + 13], [-13.5, hy + 10]], armorLt, g);
+      fillPoly([[-8, hy], [8, hy], [9, hy + 6], [-9, hy + 6]], armorHi, g);
+      // Heavy dorsal combat Mohawk/antenna fin
+      fillPoly([[0, hy - 7], [3.5, hy + 1], [2.5, hy + 9], [-2.5, hy + 9], [-3.5, hy + 1]], armor.crest, g);
+      // Side armored ear-comms pods
+      fillPoly([[-16, hy + 10], [-20, hy + 8], [-20, hy + 21], [-15, hy + 22]], armorHi, g);
+      fillPoly([[16, hy + 10], [20, hy + 8], [20, hy + 21], [15, hy + 22]], armorHi, g);
+
+      // Menacing full-sealed angular glowing T-VISOR!
+      fillPoly([[-12, hy + 12], [12, hy + 12], [11, hy + 21], [3.5, hy + 21], [2.8, hy + 30], [-2.8, hy + 30], [-3.5, hy + 21], [-11, hy + 21]], "#070d1c", g);
+      fillPoly([[-10.5, hy + 13.5], [10.5, hy + 13.5], [9.5, hy + 19.5], [2.2, hy + 19.5], [1.8, hy + 28.5], [-1.8, hy + 28.5], [-2.2, hy + 19.5], [-9.5, hy + 19.5]], cyanGlow, g);
+      // Animated visor highlight glint
+      g.fillStyle = "#ffffff";
+      const vgx = Math.round(-8 + ((wind * 20) % 13));
+      g.fillRect(vgx, hy + 14.5, 3.5, 2);
+
+      // Heavy armored respirator cheek vents & mandible grille
+      fillPoly([[-12, hy + 22], [-4, hy + 23], [-4, hy + 33], [-10, hy + 31]], armorLt, g);
+      fillPoly([[4, hy + 23], [12, hy + 22], [10, hy + 31], [4, hy + 33]], armorLt, g);
+      g.fillStyle = "#0b101d";
+      g.fillRect(-10, hy + 25, 4.5, 1.5); g.fillRect(-10, hy + 28, 4.5, 1.5);
+      g.fillRect(5.5, hy + 25, 4.5, 1.5); g.fillRect(5.5, hy + 28, 4.5, 1.5);
+      g.fillStyle = armorTrim;
+      g.fillRect(-4, hy + 33, 8, 2.5);
+
+      g.restore();
+    }
+
+    function drawHeroCharacter(cx, cy, scale, opts = {}) {
+      const heroId = opts.heroId || saveData.selectedHero || "valkyrie";
+      if (heroId === "titan") {
+        drawHeroTitan(cx, cy, scale, opts);
+      } else {
+        drawHeroValkyrie(cx, cy, scale, opts);
+      }
+    }
+
     // =========================================================================
     // 11. DRAMATIC 5-BEAT OPENING CUTSCENE (10.2s), DEATH & FINAL ENDING
     // =========================================================================
@@ -5831,11 +6346,12 @@
         ctx.fillStyle = "#ff9d2e";
         for (let x = 58; x < W - 62; x += 30) ctx.fillRect(x, 214, 16, 4);
 
+        const heroName = getSelectedHero().name;
         const zoom = 0.88 + b1 * 0.22;
         const heroY = Math.round(142 - b1 * 6);
         ctx.fillStyle = "rgba(66, 248, 255, 0.15)";
         ctx.beginPath(); ctx.arc(CX, heroY - 6, Math.round(52 + b1 * 14), 0, Math.PI * 2); ctx.fill();
-        drawHeroValkyrie(CX + 4, heroY, zoom, { visorClose: 0, wind: t * 1.3, pose: "stand" });
+        drawHeroCharacter(CX + 4, heroY, zoom, { visorClose: 0, wind: t * 1.3, pose: "stand" });
 
         const redPulse = 0.06 + Math.abs(Math.sin(t * 6.5)) * 0.12;
         ctx.fillStyle = "rgba(255, 38, 62, " + redPulse.toFixed(2) + ")";
@@ -5853,11 +6369,12 @@
           drawText("RED ALERT: ALL DROP PODS LOST! ORBITAL BLOCKADE CLOSING!", CX, H - 30, "#ff5c72", 1, "center");
           drawText("15 WORLDS & DREADNOUGHT FLEET STANDING BETWEEN US AND OMEGA PRIMUS...", CX, H - 17, "#d4e6ff", 1, "center");
         } else {
-          drawText("VALKYRIE-07: NO POD NEEDED. I AM THE BREACHING CHARGE.", CX, H - 30, "#ffffff", 1, "center");
+          drawText(heroName + ": NO POD NEEDED. I AM THE BREACHING CHARGE.", CX, H - 30, "#ffffff", 1, "center");
           drawText("FULL ARMOR LOCKED // TARGET: OMEGA PRIMUS (30,000M)!", CX, H - 17, "#ffe84d", 1, "center");
         }
       } else if (t < 4.2) {
         // --- BEAT 2: DRAMATIC HERO CLOSE-UP — VISOR LOCK & AEGIS OVERCHARGE ---
+        const heroName = getSelectedHero().name;
         const b2 = (t - 2.2) / 2.0;
         ctx.drawImage(BACKDROPS[0], -32, -32);
         ctx.fillStyle = "rgba(8, 14, 34, 0.55)";
@@ -5877,7 +6394,7 @@
 
         const visorClose = Math.max(0, Math.min(1, (t - 2.55) / 0.34));
         const zoom = 1.32 + b2 * 0.32;
-        drawHeroValkyrie(CX + 4, Math.round(186 + b2 * 22), zoom, { visorClose, wind: t * 2.4, pose: "stand" });
+        drawHeroCharacter(CX + 4, Math.round(186 + b2 * 22), zoom, { visorClose, wind: t * 2.4, pose: "stand" });
 
         if (b2 > 0.22) {
           ctx.strokeStyle = armor.glow;
@@ -5899,7 +6416,7 @@
         ctx.fillStyle = armor.glow;
         ctx.fillRect(0, 20, W, 1);
         ctx.fillRect(0, H - 39, W, 1);
-        drawText("VALKYRIE-07 // " + armor.name, 10, 7, armor.glow, 1, "left");
+        drawText(heroName + " // " + armor.name, 10, 7, armor.glow, 1, "left");
         drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
         if (t < 3.2) {
           drawText("VISOR LOCKED // REACTOR 200% // AEGIS SHIELD PRIMED!", CX, H - 30, "#ffe84d", 1, "center");
@@ -5910,6 +6427,7 @@
         }
       } else if (t < 6.4) {
         // --- BEAT 3: SUPERSONIC CHARGE & CATACLYSMIC TITANIUM BULKHEAD OBLITERATION! ---
+        const heroName = getSelectedHero().name;
         ctx.drawImage(BACKDROPS[0], -32, -32);
         ctx.drawImage(PLANET_SPRITES[0], CX - 76, 54, 152, 152);
 
@@ -5937,7 +6455,7 @@
           ctx.strokeStyle = "#ffe84d";
           ctx.lineWidth = 2 + Math.round(charge * 4);
           ctx.beginPath(); ctx.arc(CX, CY + 6, Math.round(44 + charge * 74), 0, Math.PI * 2); ctx.stroke();
-          drawHeroValkyrie(CX, Math.round(CY + 34 - charge * 26), scale, { visorClose: 1, wind: t * 3.8, pose: "stand" });
+          drawHeroCharacter(CX, Math.round(CY + 34 - charge * 26), scale, { visorClose: 1, wind: t * 3.8, pose: "stand" });
         } else {
           const st = (t - 5.05) / 1.35;
           fillPoly([[0,0],[W,0],[W,56],[390,38],[285,62],[185,34],[95,60],[0,42]], "#141b2d");
@@ -5959,7 +6477,7 @@
           ctx.lineWidth = Math.max(1, Math.round(5 * (1 - st)));
           ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.56, 0, Math.PI * 2); ctx.stroke();
 
-          drawHeroValkyrie(CX, Math.round(CY + 4 + st * 22), 1.34 - st * 0.30, { visorClose: 1, wind: t * 4.6, pose: "dive" });
+          drawHeroCharacter(CX, Math.round(CY + 4 + st * 22), 1.34 - st * 0.30, { visorClose: 1, wind: t * 4.6, pose: "dive" });
 
           for (const ds of cutsceneDoorShards) {
             ctx.save();
@@ -5981,7 +6499,7 @@
         ctx.fillStyle = "#ffe84d";
         ctx.fillRect(0, 20, W, 1);
         ctx.fillRect(0, H - 37, W, 1);
-        drawText("VALKYRIE-07 // FALLBREAKER", 10, 7, "#42f8ff", 1, "left");
+        drawText(heroName + " // FALLBREAKER", 10, 7, "#42f8ff", 1, "left");
         drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
         if (t < 5.05) {
           drawText("ACCELERATING TO MACH 2 // AEGIS KINETIC RAM ENGAGED!", CX, H - 24, "#ffe84d", 1, "center");
@@ -6044,7 +6562,7 @@
         ctx.stroke();
         ctx.restore();
 
-        drawHeroValkyrie(CX, heroY, heroScale, { visorClose: 1, wind: t * 2.6, pose: "dive" });
+        drawHeroCharacter(CX, heroY, heroScale, { visorClose: 1, wind: t * 2.6, pose: "dive" });
 
         ctx.fillStyle = "#050712";
         ctx.fillRect(0, 0, W, 20);
@@ -6355,7 +6873,7 @@
           if (dt2 < 0.24) {
             // Final split-second plummet straight into rock!
             const py = Math.round(-20 + (dt2 / 0.24) * 172);
-            drawHeroValkyrie(CX, py, 0.85, { visorClose: 1, wind: t * 3, pose: "tumble", damaged: true, showShield: false });
+            drawHeroCharacter(CX, py, 0.85, { visorClose: 1, wind: t * 3, pose: "tumble", damaged: true, showShield: false });
           } else {
             // MASSIVE EXPLOSIVE CRIMSON BLOOD SPLATTER CRATER + SHATTERED BONES & ARMOR!
             const sp = (dt2 - 0.24) / 0.76;
@@ -6375,7 +6893,7 @@
             drawDeathGoreChunks(false);
           }
         } else {
-          // DEATH 5 (SHIP WRECK): DREADNOUGHT STEEL BULKHEAD SHEARS VALKYRIE INTO 4-WAY DISMEMBERED LIMBS & BLOOD MIST!
+          // DEATH 5 (SHIP WRECK): DREADNOUGHT STEEL BULKHEAD SHEARS PILOT INTO 4-WAY DISMEMBERED LIMBS & BLOOD MIST!
           // Screaming dark steel Dreadnought hull prow cutting across screen
           const shipSlide = Math.round(dt2 * 180);
           fillPoly([[-40 + shipSlide, 96], [240 + shipSlide, 126], [210 + shipSlide, 178], [-40 + shipSlide, 148]], "#1c263d");
@@ -6415,11 +6933,12 @@
         ctx.fillStyle = "#050712";
         ctx.fillRect(0, 0, W, 20);
         ctx.fillRect(0, H - 28, W, 28);
-        const kiaBanner = cause === "asteroid" ? "VALKYRIE-07 // BISECTED BY ASTEROID" :
-                          cause === "alien" ? "VALKYRIE-07 // DEVOURED BY XENO-MAW" :
-                          cause === "planet_crush" ? "VALKYRIE-07 // CRUSHED ON PLANET CRUST" :
-                          cause === "ship_wreck" ? "VALKYRIE-07 // SHEARED BY WARSHIP HULL" :
-                          "VALKYRIE-07 // OBLITERATED BY ENEMY FIRE";
+        const hName = getSelectedHero().name;
+        const kiaBanner = cause === "asteroid" ? hName + " // BISECTED BY ASTEROID" :
+                          cause === "alien" ? hName + " // DEVOURED BY XENO-MAW" :
+                          cause === "planet_crush" ? hName + " // CRUSHED ON PLANET CRUST" :
+                          cause === "ship_wreck" ? hName + " // SHEARED BY WARSHIP HULL" :
+                          hName + " // OBLITERATED BY ENEMY FIRE";
         drawText(kiaBanner, CX, H - 18, "#ff3b5c", 1, "center");
       }
     }
@@ -6463,7 +6982,7 @@
           fillPoly([[CX - 18, heroY + 14], [CX, heroY + 86], [CX + 18, heroY + 14]], "#3bf7ff");
           fillPoly([[CX - 9, heroY + 18], [CX, heroY + 62], [CX + 9, heroY + 18]], "#ffffff");
         }
-        drawHeroValkyrie(CX, heroY, 0.88, { visorClose: 1, wind: t * 2, pose: lt > 0.85 ? "crouch" : "dive" });
+        drawHeroCharacter(CX, heroY, 0.88, { visorClose: 1, wind: t * 2, pose: lt > 0.85 ? "crouch" : "dive" });
         if (t > 1.38) {
           ctx.fillStyle = "rgba(255, 240, 180, 0.55)";
           ctx.fillRect(0, 0, W, H);
@@ -6491,8 +7010,8 @@
         ctx.moveTo(heroX - 54, 246); ctx.lineTo(heroX - 18, 238); ctx.lineTo(heroX + 24, 240); ctx.lineTo(heroX + 58, 248);
         ctx.stroke();
 
-        // Valkyrie-07 rises proudly on the left in full armor with her face revealed!
-        drawHeroValkyrie(heroX, 168, 0.88, {
+        // Active Fallbreaker rises proudly on the left!
+        drawHeroCharacter(heroX, 168, 0.88, {
           visorClose: 1 - visorOpen,
           wind: t,
           pose: standBlend < 0.5 ? "crouch" : "stand"
@@ -7261,39 +7780,78 @@
       ctx.translate(muzzle.gx, muzzle.gy);
       ctx.scale(muzzle.scale, muzzle.scale);
 
-      // --- HEAVY MACHO EXO-ARMORED RIGHT FOREARM WITH SCULPTED SKIN CUTOUT & HYDRAULIC GAUNTLET ---
-      fillPoly([[46, 48], [78, 36], [128, 134], [72, 142]], "#070a12");
-      // Sculpted bare feminine forearm skin peeking cleanly beneath heavy exo-armor vambrace!
-      fillPoly([[49, 51], [75, 40], [116, 128], [76, 136]], "#f5c7b0");
-      fillPoly([[52, 53], [67, 46], [96, 114], [77, 120]], "#ffe4d4");
-      fillPoly([[66, 48], [75, 40], [116, 128], [98, 130]], "#cd8a73");
-      // Heavy angular outer armored vambrace fin + hydraulic piston ridge over forearm
-      fillPoly([[58, 66], [85, 55], [102, 92], [73, 102]], armor.dk);
-      fillPoly([[61, 69], [82, 59], [96, 89], [75, 97]], armor.mid);
-      fillPoly([[64, 70], [77, 65], [85, 84], [73, 89]], armor.lt);
-      ctx.fillStyle = armor.glow;
-      ctx.fillRect(68, 86, 14, 3);
-      ctx.fillStyle = armor.trim;
-      ctx.fillRect(63, 74, 12, 2.5);
-      // Lower armored elbow cuff
-      fillPoly([[76, 98], [106, 86], [126, 136], [86, 142]], armor.dk);
-      fillPoly([[80, 100], [102, 91], [118, 134], [89, 138]], armor.mid);
-      ctx.fillStyle = armor.trim;
-      ctx.fillRect(84, 106, 14, 3);
+      const isTitan = saveData.selectedHero === "titan";
+      if (isTitan) {
+        // --- TITAN-09: 20% BULKIER, 100% FULL HEAD-TO-TOE HEAVY SIEGE ARMORED RIGHT FOREARM (ZERO EXPOSED SKIN) ---
+        fillPoly([[40, 44], [82, 30], [140, 138], [66, 148]], "#060810");
+        // Carbon-titanium armored under-sleeve
+        fillPoly([[44, 48], [78, 35], [130, 134], [72, 142]], "#1a2234");
+        // Heavy overlapping siege-grade vambrace armor plates
+        fillPoly([[46, 54], [86, 40], [116, 102], [68, 114]], armor.dk);
+        fillPoly([[50, 57], [83, 45], [108, 97], [71, 108]], armor.mid);
+        fillPoly([[54, 60], [77, 52], [95, 90], [72, 98]], armor.lt);
+        fillPoly([[58, 63], [72, 58], [82, 80], [69, 85]], armor.hi);
+        // Heavy hydraulic piston strut & luminous reactor seam
+        ctx.fillStyle = armor.trim;
+        ctx.fillRect(58, 68, 18, 3.5);
+        ctx.fillRect(66, 84, 18, 3.5);
+        ctx.fillStyle = armor.glow;
+        ctx.fillRect(62, 94, 20, 3.5);
+        // Massive reinforced elbow siege cuff
+        fillPoly([[70, 96], [114, 82], [138, 140], [80, 148]], armor.dk);
+        fillPoly([[75, 99], [109, 87], [130, 136], [85, 143]], armor.mid);
+        fillPoly([[80, 102], [102, 94], [116, 126], [88, 132]], armor.lt);
+        ctx.fillStyle = armor.trim;
+        ctx.fillRect(82, 108, 18, 3.5);
 
-      // Heavy contoured armored wrist gauntlet
-      fillPoly([[38, 38], [67, 31], [75, 54], [46, 62]], armor.dk);
-      fillPoly([[41, 40], [64, 34], [71, 51], [48, 58]], armor.mid);
-      fillPoly([[45, 41], [61, 37], [65, 48], [49, 52]], armor.lt);
-      ctx.fillStyle = armor.glow;
-      ctx.fillRect(49, 52, 14, 2.5);
+        // Oversized heavy armored wrist gauntlet
+        fillPoly([[34, 34], [71, 26], [80, 54], [43, 64]], armor.dk);
+        fillPoly([[38, 37], [67, 30], [75, 51], [46, 60]], armor.mid);
+        fillPoly([[42, 39], [63, 34], [69, 47], [48, 53]], armor.lt);
+        ctx.fillStyle = armor.glow;
+        ctx.fillRect(46, 53, 18, 3);
 
-      // Armored tactical fingers wrapped around one-handed pistol grip
-      fillPoly([[30, 35], [50, 33], [54, 54], [34, 54]], "#10141f");
-      ctx.fillStyle = armor.lt;
-      ctx.fillRect(33, 37, 13, 2.5);
-      ctx.fillRect(33, 42.5, 13, 2.5);
-      ctx.fillRect(34, 48, 11, 2.5);
+        // Heavy armored siege-gauntlet fingers wrapped around pistol grip
+        fillPoly([[28, 33], [52, 31], [56, 56], [32, 56]], "#0e1320");
+        ctx.fillStyle = armor.lt;
+        ctx.fillRect(31, 35, 15, 3);
+        ctx.fillRect(31, 41.5, 15, 3);
+        ctx.fillRect(32, 48, 13, 3);
+      } else {
+        // --- VALKYRIE-07: HEAVY MACHO EXO-ARMORED RIGHT FOREARM WITH SCULPTED SKIN CUTOUT & HYDRAULIC GAUNTLET ---
+        fillPoly([[46, 48], [78, 36], [128, 134], [72, 142]], "#070a12");
+        // Sculpted bare feminine forearm skin peeking cleanly beneath heavy exo-armor vambrace!
+        fillPoly([[49, 51], [75, 40], [116, 128], [76, 136]], "#f5c7b0");
+        fillPoly([[52, 53], [67, 46], [96, 114], [77, 120]], "#ffe4d4");
+        fillPoly([[66, 48], [75, 40], [116, 128], [98, 130]], "#cd8a73");
+        // Heavy angular outer armored vambrace fin + hydraulic piston ridge over forearm
+        fillPoly([[58, 66], [85, 55], [102, 92], [73, 102]], armor.dk);
+        fillPoly([[61, 69], [82, 59], [96, 89], [75, 97]], armor.mid);
+        fillPoly([[64, 70], [77, 65], [85, 84], [73, 89]], armor.lt);
+        ctx.fillStyle = armor.glow;
+        ctx.fillRect(68, 86, 14, 3);
+        ctx.fillStyle = armor.trim;
+        ctx.fillRect(63, 74, 12, 2.5);
+        // Lower armored elbow cuff
+        fillPoly([[76, 98], [106, 86], [126, 136], [86, 142]], armor.dk);
+        fillPoly([[80, 100], [102, 91], [118, 134], [89, 138]], armor.mid);
+        ctx.fillStyle = armor.trim;
+        ctx.fillRect(84, 106, 14, 3);
+
+        // Heavy contoured armored wrist gauntlet
+        fillPoly([[38, 38], [67, 31], [75, 54], [46, 62]], armor.dk);
+        fillPoly([[41, 40], [64, 34], [71, 51], [48, 58]], armor.mid);
+        fillPoly([[45, 41], [61, 37], [65, 48], [49, 52]], armor.lt);
+        ctx.fillStyle = armor.glow;
+        ctx.fillRect(49, 52, 14, 2.5);
+
+        // Armored tactical fingers wrapped around one-handed pistol grip
+        fillPoly([[30, 35], [50, 33], [54, 54], [34, 54]], "#10141f");
+        ctx.fillStyle = armor.lt;
+        ctx.fillRect(33, 37, 13, 2.5);
+        ctx.fillRect(33, 42.5, 13, 2.5);
+        ctx.fillRect(34, 48, 11, 2.5);
+      }
 
       // Render the overhauled high-detail firearm + all 3 mounted attachments!
       drawDetailedWeaponModel(ctx, w.id, mods, { preview: false });
@@ -7401,14 +7959,16 @@
       const vy = -62;
       const vw = 208 + wingOut * 2;
       const vh = 102;
-      const shieldDmg = player.shieldBreakLock > 0 ? 1.0 : Math.max(0, Math.min(1, 1 - player.shieldEnergy / 100));
-      const isRepairing = !player.shieldUp && player.shieldEnergy < 99.2 && player.shieldBreakLock <= 0;
+      const shieldDmg = Math.max(0, Math.min(1, 1 - player.shieldEnergy / 100));
+      const isRepairing = (!player.shieldUp && player.shieldEnergy < 99.2) || player.shieldBreakLock > 0;
 
       // Subtle frosted damage haze tint on glass as fractures accumulate
       if (player.shieldImpact > 0.25) {
         ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      } else if (player.shieldBreakLock > 0) {
+        ctx.fillStyle = "rgba(48, 225, 255, 0.14)";
       } else if (shieldDmg > 0.78) {
-        ctx.fillStyle = "rgba(255, 58, 86, 0.16)";
+        ctx.fillStyle = "rgba(255, 58, 86, 0.15)";
       } else if (shieldDmg > 0.45) {
         ctx.fillStyle = "rgba(175, 224, 245, 0.14)";
       } else {
@@ -7429,7 +7989,7 @@
         ctx.clip();
 
         const lwScale = 1 / Math.max(0.58, scale);
-        const critMode = shieldDmg > 0.78 || player.shieldBreakLock > 0;
+        const critMode = shieldDmg > 0.78 && player.shieldBreakLock <= 0;
         const crackDark = critMode ? "rgba(62, 6, 18, 0.90)" : "rgba(6, 14, 28, 0.88)";
         const crackHi = critMode ? "rgba(255, 130, 148, 0.95)" : (isRepairing ? "rgba(110, 255, 248, 0.95)" : "rgba(232, 250, 255, 0.92)");
 
@@ -7524,19 +8084,18 @@
           }
         }
 
-        // STAGE 4 (dmg > 75% or Shield Break): Critical full-pane shatter web, chipped holes & crimson stress glow!
+        // STAGE 4 (dmg > 75%): Heavy shatter web & chipped glass shards (smooth steady rim, no glitchy flicker!)
         if (shieldDmg > 0.75) {
           const p4 = Math.min(1, (shieldDmg - 0.75) / 0.25);
           drawCrackChain([[-46, 18], [-22, 6], [8, 24], [36, 18], [58, 38]], p4, 1.2);
           drawCrackChain([[26, -46], [18, -28], [38, -18], [58, -8], [94, 10]], p4, 1.15);
           drawCrackChain([[-92, -6], [-60, 8], [-36, 26], [-10, 28]], p4, 1.1);
-          // Dark missing chipped glass shards & crimson fracture warning flash!
-          fillPoly([[-74, -38], [-64, -31], [-70, -23]], "rgba(8, 12, 22, 0.72)");
-          fillPoly([[-6, -20], [-16, -14], [-8, -6]], "rgba(8, 12, 22, 0.76)");
-          fillPoly([[64, 14], [55, 9], [60, 22]], "rgba(8, 12, 22, 0.70)");
-          if (((Math.floor(elapsed * 14)) & 1) === 0) {
-            ctx.strokeStyle = "rgba(255, 46, 77, 0.72)";
-            ctx.lineWidth = 2.6 * lwScale;
+          fillPoly([[-74, -38], [-64, -31], [-70, -23]], "rgba(8, 12, 22, 0.65)");
+          fillPoly([[-6, -20], [-16, -14], [-8, -6]], "rgba(8, 12, 22, 0.70)");
+          fillPoly([[64, 14], [55, 9], [60, 22]], "rgba(8, 12, 22, 0.65)");
+          if (critMode) {
+            ctx.strokeStyle = "rgba(255, 46, 77, 0.55)";
+            ctx.lineWidth = 2.0 * lwScale;
             ctx.strokeRect(vx + 2, vy + 2, vw - 4, vh - 4);
           }
         }
@@ -8145,6 +8704,8 @@
       if (gameState === STATE.PLAYING) {
         if (player.shieldUp) {
           drawText("AEGIS SHIELD ACTIVE", CX, 30, "#42fff0", 1, "center");
+        } else if (player.shieldBreakLock > 0) {
+          drawText("SHIELD RECHARGING " + Math.ceil(player.shieldBreakLock) + "S", CX, 30, "#75d8ff", 1, "center");
         } else if (player.overdriveTimer > 0) {
           drawText("OVERDRIVE!", CX, 30, "#ffe84d", 1, "center");
         }
@@ -8168,18 +8729,39 @@
       ctx.fillStyle = "rgba(6, 9, 24, 0.58)";
       ctx.fillRect(0, 0, W, H);
 
-      // Left Hero Showcase: Grandiose-Armor Valkyrie-07
+      const isTitan = saveData.selectedHero === "titan";
+      // Left Hero Showcase: VALKYRIE-07 or 20% Larger Full-Armor TITAN-09!
       ctx.fillStyle = "rgba(66, 248, 255, 0.10)";
-      ctx.beginPath(); ctx.arc(118, 138, 86, 0, Math.PI * 2); ctx.fill();
-      drawHeroValkyrie(122, 148, 1.04, { visorClose: 0, wind: elapsed, pose: "stand" });
+      ctx.beginPath(); ctx.arc(118, 130, isTitan ? 92 : 82, 0, Math.PI * 2); ctx.fill();
+      drawHeroCharacter(120, isTitan ? 130 : 138, 0.96, { visorClose: 0, wind: elapsed, pose: "stand" });
 
-      // Orbiting preview targets & Lonsdaleite crystal around her
+      // Orbiting preview targets & Lonsdaleite crystal around active hero
       const bob = Math.round(Math.sin(elapsed * 4) * 4);
       const af = (Math.floor(elapsed * 7)) & 1;
-      ctx.drawImage(SPRITES.planetChunks[0][2], 14, 34 + bob, 44, 30);
-      ctx.drawImage(SPRITES.trooper[af], 20, 186 - bob, 24, 28);
-      ctx.drawImage(SPRITES.alien[af], 188, 32 - bob, 32, 32);
-      ctx.drawImage(SPRITES.lonsdaleite, 194, 188 + bob, 20, 24);
+      ctx.drawImage(SPRITES.planetChunks[0][2], 14, 26 + bob, 44, 30);
+      ctx.drawImage(SPRITES.trooper[af], 18, 174 - bob, 24, 28);
+      ctx.drawImage(SPRITES.alien[af], 188, 24 - bob, 32, 32);
+      ctx.drawImage(SPRITES.lonsdaleite, 196, 176 + bob, 20, 24);
+
+      // Left-bottom Pilot Switcher Pills (matches click zones rawY >= 236, x 10..118 & 122..234, plus [C] hotkey)
+      drawText("SELECT PILOT [C]", 120, 229, "#9ec4f0", 1, "center");
+      const pills = [
+        { id: "valkyrie", label: "VALKYRIE-07", x: 12, w: 104 },
+        { id: "titan",    label: "TITAN-09",    x: 124, w: 104 }
+      ];
+      for (const p of pills) {
+        const active = saveData.selectedHero === p.id;
+        ctx.fillStyle = active ? "#183366" : "rgba(10, 16, 36, 0.86)";
+        ctx.fillRect(p.x, 240, p.w, 22);
+        ctx.strokeStyle = active ? "#42fff0" : "#354e88";
+        ctx.lineWidth = active ? 1.5 : 1;
+        ctx.strokeRect(p.x + 0.5, 240.5, p.w - 1, 21);
+        if (active) {
+          ctx.fillStyle = "#ffe84d";
+          ctx.fillRect(p.x + 1, 241, p.w - 2, 2);
+        }
+        drawText(p.label, p.x + p.w / 2, 248, active ? "#ffe84d" : "#8ea8d8", 1, "center");
+      }
 
       // Right Widescreen Title & Action Column (Original clean style & formatting)
       const rx = 248;
@@ -8198,14 +8780,15 @@
 
       const eqArmor = getEquippedArmor();
       const eqWeap = WEAPONS[saveData.equippedWeapon] || WEAPONS.pulse;
+      const eqHero = getSelectedHero();
       ctx.fillStyle = "rgba(10, 18, 42, 0.80)";
       ctx.fillRect(rx, 82, rw, 60);
       ctx.fillStyle = "#2b4580";
       ctx.fillRect(rx, 82, rw, 1);
       ctx.fillRect(rx, 141, rw, 1);
-      drawText("^" + saveData.lonsdaleite + " LONSDALEITE", rcx, 91, "#8cf8ff", 1, "center");
-      drawText(eqArmor.name, rcx, 106, "#ffe84d", 1, "center");
-      drawText(eqWeap.name, rcx, 118, eqWeap.color, 1, "center");
+      drawText("^" + saveData.lonsdaleite + " LONSDALEITE", rcx, 90, "#8cf8ff", 1, "center");
+      drawText(eqHero.name + " // " + eqArmor.name, rcx, 104, "#ffe84d", 1, "center");
+      drawText(eqWeap.name, rcx, 117, eqWeap.color, 1, "center");
       drawText("SMASH WORLDS & SHIPS FOR ^LSD!", rcx, 130, "#c8e4ff", 1, "center");
 
       // Launch button
