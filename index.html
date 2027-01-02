@@ -1034,103 +1034,103 @@
     const WEAPONS = {
       pulse: {
         id: "pulse",
-        name: "VX-9 PULSE PISTOL",
-        color: "#42f8ff",
-        accent: "#b5fbff",
+        name: "PRAETOR ARGENT PISTOL",
+        color: "#ff8c2b",
+        accent: "#ffe49e",
         cd: 0.14,
         ammoMax: Infinity,
         cost: 0,
-        perk: "Balanced one-handed tactical energy sidearm (Default)"
+        perk: "Balanced Praetor gothic-mil sidearm (Default)"
       },
       magnum: {
         id: "magnum",
-        name: "R-44 REVOLVER",
-        color: "#ffae33",
+        name: "R-44 IRON RECKONER",
+        color: "#ffb833",
         accent: "#fff0b3",
         cd: 0.27,
         ammoMax: 24,
         cost: 2400,
-        perk: "One-handed .50-cal smart revolver • 3x impact damage!"
+        perk: "Forged gothic .50-cal iron revolver • 3x impact damage!"
       },
       smg: {
         id: "smg",
-        name: "K-9 MICRO SMG",
-        color: "#3bff9c",
-        accent: "#d9ffed",
+        name: "K-9 BFG SHREDDER",
+        color: "#4dff5e",
+        accent: "#d9ffdb",
         cd: 0.068,
         ammoMax: 70,
         cost: 4200,
-        perk: "One-handed tactical machine pistol • Blistering fire rate!"
+        perk: "Militaristic rapid-fire plasma shredder • Blistering RoF!"
       },
       breacher: {
         id: "breacher",
-        name: "M3 BREACHER",
-        color: "#ff5c2b",
+        name: "M3 SUPER BREACHER",
+        color: "#ff4824",
         accent: "#ffe66b",
         cd: 0.34,
         ammoMax: 16,
         cost: 6000,
-        perk: "One-handed compact 5-pellet scatter-pistol!"
+        perk: "Twin-barrel sawed-off gothic scatter-pistol • 5 pellets!"
       },
       railpistol: {
         id: "railpistol",
-        name: "ARC-7 RAIL PISTOL",
-        color: "#ffe44d",
+        name: "ARC-7 CRUCIBLE LANCE",
+        color: "#ffe047",
         accent: "#ffffff",
         cd: 0.42,
         ammoMax: 12,
         cost: 9600,
-        perk: "One-handed electromagnetic rail-pistol • Pierces targets!"
+        perk: "Gothic electromagnetic rail-cannon • Pierces armor!"
       },
       deagle: {
         id: "deagle",
-        name: "S-12 PLASMA DEAGLE",
-        color: "#d978ff",
-        accent: "#8cf8ff",
+        name: "S-12 DOOM HAND-CANNON",
+        color: "#c85cff",
+        accent: "#ff9de8",
         cd: 0.24,
         ammoMax: 20,
         cost: 13500,
-        perk: "Heavy one-handed titanium hand-cannon • 4x explosive blast!"
+        perk: "Colossal bolted gothic siege pistol • 4x explosive blast!"
       },
       burst: {
         id: "burst",
-        name: "V-33 VIPER BURST",
-        color: "#00e5ff",
+        name: "V-33 SENTINEL TRI-BOLT",
+        color: "#38e8ff",
         accent: "#fff275",
         cd: 0.24,
         ammoMax: 45,
         cost: 3200,
-        perk: "One-handed 3-round hyper-burst tactical sidearm!"
+        perk: "Spiked 3-round Night Sentinel combat pistol!"
       },
       needle: {
         id: "needle",
-        name: "N-8 CRYO FLECHETTE",
-        color: "#70d6ff",
+        name: "N-8 BONE-SPIKE IMPALER",
+        color: "#7ce2ff",
         accent: "#ffffff",
         cd: 0.11,
         ammoMax: 52,
         cost: 7800,
-        perk: "One-handed cryo-shard needler • High-velocity smart shards!"
+        perk: "Dark Ages gothic spike-nailer • High-velocity smart spikes!"
       },
       incinerator: {
         id: "incinerator",
-        name: "F-9 HELLFIRE PISTOL",
-        color: "#ff4d1a",
+        name: "F-9 BRIMSTONE BELCHER",
+        color: "#ff3c14",
         accent: "#ffe84d",
         cd: 0.29,
         ammoMax: 22,
         cost: 11400,
-        perk: "One-handed thermite flare-pistol • 3-orb incendiary blast!"
+        perk: "Hellforged thermite cannon • 3-orb molten blast!"
       },
       annihilator: {
         id: "annihilator",
-        name: "X-0 SINGULARITY",
-        color: "#ff2e93",
-        accent: "#5efaff",
+        name: "X-0 UNMAYKR CANNON",
+        color: "#ff2454",
+        accent: "#ffaa33",
         cd: 0.44,
         ammoMax: 14,
         cost: 19500,
-        perk: "Apex one-handed grav-pistol • Piercing beam + AoE blast!"
+        perk: "Apex hell-forged crucible cannon • Piercing beam + AoE!"
       }
     };
 
@@ -1293,22 +1293,22 @@
     // 3-Slot Weapon Customization Catalog (GRIP, SIGHT, BARREL — independently purchasable per unlocked gun!)
     const WEAPON_ATTACHMENTS = {
       grip: {
-        none:    { id: "none",    short: "STOCK",    name: "Standard Grip",       cost: 0,    fireMult: 1.00, recoilMult: 1.00, spreadMult: 1.00, ammoMult: 1.00, perk: "Stock Grip" },
-        stipple: { id: "stipple", short: "STIPPLE",  name: "Tactical Stipple",    cost: 150,  fireMult: 0.88, recoilMult: 0.75, spreadMult: 0.88, ammoMult: 1.00, perk: "+14% Rate • -25% Recoil" },
-        gyro:    { id: "gyro",    short: "GYRO",     name: "Gyro-Stabilizer",     cost: 420,  fireMult: 0.80, recoilMult: 0.55, spreadMult: 0.72, ammoMult: 1.00, perk: "+25% Rate • -45% Recoil" },
-        magwell: { id: "magwell", short: "MAG-GRIP", name: "Titanium Mag-Grip",   cost: 850,  fireMult: 0.72, recoilMult: 0.42, spreadMult: 0.62, ammoMult: 1.30, perk: "+38% Rate • -58% Recoil" }
+        none:    { id: "none",    short: "STOCK",      name: "Forged Iron Grip",     cost: 0,    fireMult: 1.00, recoilMult: 1.00, spreadMult: 1.00, ammoMult: 1.00, perk: "Stock Iron Grip" },
+        stipple: { id: "stipple", short: "CHAIN-WRAP", name: "Chain-Wrapped Grip",   cost: 150,  fireMult: 0.88, recoilMult: 0.75, spreadMult: 0.88, ammoMult: 1.00, perk: "+14% Rate • -25% Recoil" },
+        gyro:    { id: "gyro",    short: "MEAT-HOOK",  name: "Under-Rail Iron Hook", cost: 420,  fireMult: 0.80, recoilMult: 0.55, spreadMult: 0.72, ammoMult: 1.00, perk: "+25% Rate • -45% Recoil" },
+        magwell: { id: "magwell", short: "BRASS-MAG",  name: "Gilded Brass Magwell", cost: 850,  fireMult: 0.72, recoilMult: 0.42, spreadMult: 0.62, ammoMult: 1.30, perk: "+38% Rate • -58% Recoil" }
       },
       sight: {
-        none:    { id: "none",    short: "IRON",      name: "Iron Sights",         cost: 0,    assistMult: 1.00, perk: "Classic Crosshair" },
-        reflex:  { id: "reflex",  short: "REFLEX",    name: "Crimson Reflex Dot",  cost: 200,  assistMult: 1.12, perk: "Ruby Reflex Reticle • +12% Aim" },
-        holo:    { id: "holo",    short: "HOLO-RING", name: "Aegis Holo-Ring",     cost: 500,  assistMult: 1.20, perk: "Cyan 65-MOA Holo Reticle • +20% Aim" },
-        thermal: { id: "thermal", short: "TRI-LASER", name: "Predator Tri-Laser",  cost: 950,  assistMult: 1.28, perk: "Tri-Chevron Lock Reticle • +28% Aim" }
+        none:    { id: "none",    short: "IRON",       name: "Gothic Iron Sights",   cost: 0,    assistMult: 1.00, perk: "Classic Crosshair" },
+        reflex:  { id: "reflex",  short: "BLOOD-DOT",  name: "Blood-Rune Reflex",    cost: 200,  assistMult: 1.12, perk: "Ruby Reflex Reticle • +12% Aim" },
+        holo:    { id: "holo",    short: "SENTINEL",   name: "Sentinel Holo-Arch",   cost: 500,  assistMult: 1.20, perk: "Cyan 65-MOA Holo Reticle • +20% Aim" },
+        thermal: { id: "thermal", short: "SLAYER-EYE", name: "Slayer Tri-Optic",     cost: 950,  assistMult: 1.28, perk: "Tri-Chevron Lock Reticle • +28% Aim" }
       },
       barrel: {
-        none:        { id: "none",        short: "STOCK",  name: "Standard Barrel",     cost: 0,    dmgBonus: 0, velMult: 1.00, explosive: false, tipExtend: 0,  perk: "Standard Barrel" },
-        comp:        { id: "comp",        short: "COMP",   name: "Ported Compensator",  cost: 250,  dmgBonus: 1, velMult: 1.15, explosive: false, tipExtend: 8,  perk: "+1 DMG • +15% Vel" },
-        shroud:      { id: "shroud",      short: "SHROUD", name: "Extended Rail Shroud",cost: 600,  dmgBonus: 2, velMult: 1.25, explosive: false, tipExtend: 14, perk: "+2 DMG • +25% Vel" },
-        accelerator: { id: "accelerator", short: "PLASMA", name: "Plasma Accelerator",  cost: 1100, dmgBonus: 3, velMult: 1.35, explosive: true,  tipExtend: 18, perk: "+3 DMG • Explosive Rounds!" }
+        none:        { id: "none",        short: "STOCK",      name: "Forged Steel Barrel",  cost: 0,    dmgBonus: 0, velMult: 1.00, explosive: false, tipExtend: 0,  perk: "Standard Barrel" },
+        comp:        { id: "comp",        short: "SPIKE-COMP", name: "Spiked Muzzle Brake",  cost: 250,  dmgBonus: 1, velMult: 1.15, explosive: false, tipExtend: 8,  perk: "+1 DMG • +15% Vel" },
+        shroud:      { id: "shroud",      short: "SAW-SHROUD", name: "Serrated Iron Shroud", cost: 600,  dmgBonus: 2, velMult: 1.25, explosive: false, tipExtend: 14, perk: "+2 DMG • +25% Vel" },
+        accelerator: { id: "accelerator", short: "CRUCIBLE",   name: "Crucible Rail-Spire",  cost: 1100, dmgBonus: 3, velMult: 1.35, explosive: true,  tipExtend: 18, perk: "+3 DMG • Explosive Rounds!" }
       }
     };
     const ATTACHMENT_ORDER = {
@@ -5973,7 +5973,7 @@
           col: "#3bff9c"
         });
       } else {
-        // VX-9 Pulse Pistol: crisp balanced energy sidearm
+        // Praetor Argent Pistol: balanced DOOM gothic-mil Argent sidearm
         const vz = 440 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         const offsets = overdrive ? [-1.5, 1.5] : [0];
@@ -5986,7 +5986,7 @@
             dmg: 1 + mod.dmgBonus,
             assistMult: mod.assistMult,
             explosive: mod.explosive,
-            col: overdrive ? "#ffe84d" : "#42f8ff"
+            col: overdrive ? "#ffe84d" : "#ff8c2b"
           });
         }
       }
@@ -8053,12 +8053,16 @@
       // Forearm spike blade on right gauntlet
       fillPoly([[35, -10 + crouchY], [42, -14 + crouchY], [36, -3 + crouchY]], ironRim, g);
       g.fillStyle = armorTrim; g.fillRect(25, 4 + crouchY, 11, 2.5);
-      // Heavy military gunmetal sidearm in right hand
-      fillPoly([[26, 6 + crouchY], [38, 6 + crouchY], [41, 34 + crouchY], [28, 34 + crouchY]], "#080a0d", g);
-      fillPoly([[28, 8 + crouchY], [36, 8 + crouchY], [39, 30 + crouchY], [30, 30 + crouchY]], "#333a42", g);
-      fillPoly([[31, 9 + crouchY], [35, 9 + crouchY], [37, 24 + crouchY], [33, 24 + crouchY]], "#6e7985", g);
+      // DOOM Gothic spiked iron sidearm in right hand
+      fillPoly([[26, 6 + crouchY], [38, 6 + crouchY], [42, 35 + crouchY], [28, 35 + crouchY]], "#080a0c", g);
+      fillPoly([[28, 8 + crouchY], [36, 8 + crouchY], [39, 31 + crouchY], [30, 31 + crouchY]], "#2c322b", g);
+      fillPoly([[31, 9 + crouchY], [35, 9 + crouchY], [37, 25 + crouchY], [33, 25 + crouchY]], "#6e767d", g);
+      // Gothic spiked bayonet tip & tarnished brass barrel bands
+      fillPoly([[39, 25 + crouchY], [45, 31 + crouchY], [41, 37 + crouchY], [36, 33 + crouchY]], ironRim, g);
+      g.fillStyle = "#c79438";
+      g.fillRect(28, 12 + crouchY, 9, 2.2); g.fillRect(29.5, 24 + crouchY, 9.5, 2.2);
       g.fillStyle = eqW.color;
-      g.fillRect(31.5, 11 + crouchY, 3, 15);
+      g.fillRect(31.5, 14.5 + crouchY, 3, 9.5);
 
       fillPoly([[-36, -17 + crouchY], [-22, -17 + crouchY], [-24, 13 + crouchY], [-38, 13 + crouchY]], ironBg, g);
       fillPoly([[-34, -15 + crouchY], [-24, -15 + crouchY], [-26, 11 + crouchY], [-36, 11 + crouchY]], armorMid, g);
@@ -8548,11 +8552,15 @@
       // Right forearm iron spur
       fillPoly([[39, -9 + crouchY], [47, -13 + crouchY], [40, -2 + crouchY]], ironRim, g);
       g.fillStyle = armorTrim; g.fillRect(28, 4 + crouchY, 11, 2.5);
-      fillPoly([[29, 6 + crouchY], [41, 6 + crouchY], [44, 34 + crouchY], [31, 34 + crouchY]], "#080a0d", g);
-      fillPoly([[31, 8 + crouchY], [39, 8 + crouchY], [42, 30 + crouchY], [33, 30 + crouchY]], "#333a42", g);
-      fillPoly([[34, 9 + crouchY], [38, 9 + crouchY], [40, 24 + crouchY], [36, 24 + crouchY]], "#6e7985", g);
+      // DOOM Gothic spiked iron sidearm in right gauntlet
+      fillPoly([[29, 6 + crouchY], [41, 6 + crouchY], [45, 35 + crouchY], [31, 35 + crouchY]], "#080a0c", g);
+      fillPoly([[31, 8 + crouchY], [39, 8 + crouchY], [42, 31 + crouchY], [33, 31 + crouchY]], "#2c322b", g);
+      fillPoly([[34, 9 + crouchY], [38, 9 + crouchY], [40, 25 + crouchY], [36, 25 + crouchY]], "#6e767d", g);
+      fillPoly([[42, 25 + crouchY], [48, 31 + crouchY], [44, 37 + crouchY], [39, 33 + crouchY]], ironRim, g);
+      g.fillStyle = "#c79438";
+      g.fillRect(31, 12 + crouchY, 9, 2.2); g.fillRect(32.5, 24 + crouchY, 9.5, 2.2);
       g.fillStyle = eqW.color;
-      g.fillRect(34.5, 11 + crouchY, 3, 15);
+      g.fillRect(34.5, 14.5 + crouchY, 3, 9.5);
 
       fillPoly([[-40, -16 + crouchY], [-25, -16 + crouchY], [-27, 14 + crouchY], [-42, 14 + crouchY]], ironBg, g);
       fillPoly([[-38, -14 + crouchY], [-27, -14 + crouchY], [-29, 12 + crouchY], [-40, 12 + crouchY]], armorMid, g);
@@ -10182,7 +10190,7 @@
                                      { x: -34, y: -25 };
     }
 
-    // Shared high-detail weapon model renderer (used in BOTH FPS Gameplay & Armory Gunsmith Preview!)
+    // Shared high-detail DOOM gothic-militaristic weapon model renderer (FPS Gameplay & Armory Gunsmith Preview!)
     function drawDetailedWeaponModel(g, weaponId, mods, opts = {}) {
       const fp = (pts, col) => fillPoly(pts, col, g);
       const w = WEAPONS[weaponId] || WEAPONS.pulse;
@@ -10190,255 +10198,370 @@
       const glowCol = (!opts.preview && player.overdriveTimer > 0) ? "#ffe84d" : w.color;
       const baseTip = getBaseGunTip(w.id);
 
+      // Shared DOOM gothic-militaristic forged material palette
+      const ironBg  = "#090a0c";
+      const ironDk  = "#181a1d";
+      const ironMid = "#2f3438";
+      const ironLt  = "#5a6168";
+      const steelHi = "#969fa8";
+      const oliveDk = "#21291e";
+      const oliveMd = "#3b4733";
+      const brassDk = "#73531d";
+      const brass   = "#c79438";
+      const brassHi = "#f0cc75";
+
       // --- 1. GRIP ATTACHMENT (drawn beneath/around lower frame & grip well!) ---
       if (m.grip === "stipple") {
-        fp([[18, 22], [44, 34], [38, 52], [14, 38]], "#0d111a");
-        fp([[21, 25], [40, 34], [36, 48], [18, 37]], "#242c3d");
-        g.fillStyle = "#ff9d2e";
-        g.fillRect(22, 31, 14, 2); g.fillRect(20, 36, 14, 2); g.fillRect(19, 41, 12, 2);
+        // CHAIN-WRAPPED GRIP: dark leather & forged iron chain-links with brass rivets
+        fp([[18, 22], [45, 34], [38, 53], [14, 39]], ironBg);
+        fp([[21, 25], [41, 34], [36, 49], [18, 38]], "#261b17");
+        // Iron chain links wrapped diagonally across the handle
+        for (let k = 0; k < 3; k++) {
+          fp([[19 - k, 29 + k * 6], [37 - k, 37 + k * 6], [35 - k, 41 + k * 6], [17 - k, 33 + k * 6]], ironLt);
+          g.fillStyle = brass;
+          g.fillRect(24 - k, 33 + k * 6, 4, 2);
+        }
       } else if (m.grip === "gyro") {
-        fp([[-14, -4], [14, 12], [8, 28], [-18, 12]], "#090d16");
-        fp([[-11, -1], [11, 12], [7, 23], [-14, 10]], "#1e2a42");
-        fp([[-8, 2], [6, 11], [3, 18], [-11, 9]], "#3a4f75");
-        g.fillStyle = "#42fff0";
-        g.fillRect(-9, 7, 13, 3);
-        g.fillStyle = "#ffffff";
-        g.fillRect(-6, 8, 6, 1.5);
-      } else if (m.grip === "magwell") {
-        fp([[16, 20], [50, 36], [42, 62], [14, 48]], "#090b12");
-        fp([[19, 23], [46, 36], [40, 56], [17, 45]], "#293142");
-        fp([[20, 42], [43, 52], [40, 60], [16, 49]], "#d4a63b");
-        fp([[22, 44], [40, 52], [38, 56], [20, 48]], "#ffe875");
+        // MEAT-HOOK UNDER-RAIL IRON HOOK: DOOM Eternal spiked grapple claw beneath barrel!
+        fp([[-18, -5], [14, 12], [8, 28], [-20, 12]], ironBg);
+        fp([[-15, -2], [11, 12], [7, 23], [-16, 10]], ironMid);
+        // Twin forged steel grapple-hook fangs projecting forward beneath barrel!
+        fp([[-14, 6], [-28, 3], [-22, 13], [-10, 14]], steelHi);
+        fp([[-18, 12], [-30, 13], [-21, 20], [-12, 17]], ironLt);
+        g.fillStyle = brass;
+        g.fillRect(-10, 8, 14, 3);
         g.fillStyle = glowCol;
-        g.fillRect(24, 33, 12, 3); g.fillRect(22, 38, 12, 3);
+        g.fillRect(-8, 12, 10, 2);
+      } else if (m.grip === "magwell") {
+        // GILDED BRASS MAGWELL: Gothic flared antique brass magwell with iron spikes & glowing runes!
+        fp([[15, 20], [51, 36], [42, 63], [13, 49]], ironBg);
+        fp([[19, 23], [46, 36], [40, 56], [17, 45]], ironDk);
+        fp([[18, 41], [44, 52], [40, 61], [15, 50]], brassDk);
+        fp([[20, 43], [42, 52], [39, 58], [18, 49]], brass);
+        fp([[22, 44], [38, 51], [37, 54], [21, 47]], brassHi);
+        // Small iron gothic pommel spike
+        fp([[34, 58], [41, 67], [43, 57]], steelHi);
+        g.fillStyle = glowCol;
+        g.fillRect(24, 32, 12, 2.8); g.fillRect(22, 37.5, 12, 2.8);
       }
 
-      // --- 2. OVERHAULED BIG, HIGH-DETAIL FUTURISTIC FIREARM CHASSIS ---
+      // --- 2. ALL 10 DOOM GOTHIC-MILITARISTIC WEAPON CHASSIS MODELS ---
       if (w.id === "annihilator") {
-        // X-0 SINGULARITY CANNON: Matte-obsidian dual-prong containment rails + floating magenta-cyan gravity core!
-        fp([[-46, -34], [-28, -40], [64, 16], [52, 48], [14, 38], [-46, -14]], "#06070d");
-        // Upper & lower split obsidian containment prongs
-        fp([[-44, -32], [-28, -38], [38, 2], [28, 9]], "#1c2033");
-        fp([[-42, -31], [-29, -35], [32, 0], [25, 4]], "#4f5a80");
-        fp([[-42, -16], [-30, -22], [32, 14], [22, 22]], "#141826");
-        fp([[-38, -16], [-30, -20], [24, 12], [18, 16]], "#374263");
-        // Suspended glowing singularity orb between prongs!
+        // X-0 UNMAYKR CANNON: Twin horned obsidian-iron demonic gothic prongs + brass filigree + pulsing hell-crucible orb!
+        fp([[-48, -36], [-28, -42], [64, 16], [52, 48], [14, 38], [-48, -14]], ironBg);
+        // Upper & lower swept horned gothic obsidian prongs
+        fp([[-46, -34], [-28, -40], [38, 2], [28, 10]], "#1c1216");
+        fp([[-43, -33], [-29, -37], [32, 0], [25, 5]], "#4a242e");
+        fp([[-46, -34], [-53, -42], [-34, -36]], steelHi); // upper horn blade
+        fp([[-43, -16], [-30, -22], [32, 14], [22, 22]], "#140e12");
+        fp([[-39, -16], [-30, -20], [24, 12], [18, 16]], "#3b1c26");
+        fp([[-42, -14], [-49, -10], [-33, -10]], steelHi); // lower horn fang
+        // Tarnished gold gothic filigree ribs along prongs
+        fp([[-34, -33], [-26, -35], [16, -9], [11, -6]], brass);
+        // Pulsing Unmaykr Crucible Hell-Sphere cradled between demonic prongs!
         const orbPulse = 1 + Math.sin(elapsed * 14) * 0.14;
-        g.fillStyle = "rgba(255, 46, 147, 0.45)";
-        g.beginPath(); g.arc(-14, -13, 9.5 * orbPulse, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#ff2e93";
-        g.beginPath(); g.arc(-14, -13, 6 * orbPulse, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#5efaff";
-        g.beginPath(); g.arc(-14, -13, 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255, 36, 84, 0.45)";
+        g.beginPath(); g.arc(-14, -13, 10 * orbPulse, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ff2454";
+        g.beginPath(); g.arc(-14, -13, 6.2 * orbPulse, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffaa33";
+        g.beginPath(); g.arc(-14, -13, 3.4, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#ffffff";
         g.fillRect(-15, -14, 2, 2);
-        // Heavy receiver & cyan grav-coil conduit
-        fp([[14, -4], [60, 18], [48, 46], [10, 26]], "#121524");
-        fp([[18, 1], [54, 18], [48, 29], [14, 12]], "#2c3452");
-        g.fillStyle = "#5efaff";
-        for (let k = 0; k < 4; k++) g.fillRect(16 + k * 7.5, 6 + k * 3.8, 4.5, 2.5);
-        g.fillStyle = glowCol; g.fillRect(22, 22, 20, 3.5);
+        // Heavy bolted cathedral receiver & glowing Slayer runes
+        fp([[14, -4], [60, 18], [48, 46], [10, 26]], "#140c10");
+        fp([[18, 1], [54, 18], [48, 29], [14, 12]], "#331922");
+        g.fillStyle = brass;
+        g.fillRect(18, 4, 28, 2.5);
+        g.fillStyle = glowCol;
+        for (let k = 0; k < 4; k++) g.fillRect(16 + k * 7.5, 9 + k * 3.8, 4.5, 2.8);
+        g.fillStyle = "#ffaa33"; g.fillRect(22, 23, 20, 3);
       } else if (w.id === "incinerator") {
-        // F-9 HELLFIRE PISTOL: Heavy vented bronze-charcoal heat-sink hand-cannon + pressurized orange thermite fuel tank!
-        fp([[-41, -30], [-20, -37], [60, 16], [52, 48], [14, 38], [-41, -8]], "#06080e");
-        fp([[-39, -28], [-21, -35], [46, 6], [36, 20], [-39, -15]], "#241d1c");
-        fp([[-37, -27], [-22, -33], [40, 4], [33, 12], [-37, -21]], "#5e463a");
-        fp([[-33, -26], [-22, -31], [28, -2], [23, 2]], "#a87e62");
-        // Glowing heat-sink vents along top slide
+        // F-9 BRIMSTONE BELCHER: Hellforged scorched-bronze & blackened-iron gothic furnace cannon + caged thermite core!
+        fp([[-43, -31], [-20, -38], [60, 16], [52, 48], [14, 38], [-43, -8]], ironBg);
+        fp([[-40, -29], [-21, -36], [46, 6], [36, 20], [-40, -15]], "#211612");
+        fp([[-37, -28], [-22, -33], [40, 4], [33, 12], [-37, -21]], "#573726");
+        fp([[-33, -27], [-22, -31], [28, -2], [23, 2]], brass);
+        // Spiked iron muzzle crown teeth
+        fp([[-41, -30], [-47, -36], [-34, -31]], steelHi);
+        fp([[-40, -13], [-46, -9], [-34, -10]], steelHi);
+        // Blazing furnace vents along gothic ribbed upper slide
         for (let k = 0; k < 4; k++) {
-          g.fillStyle = "#ff4d1a"; g.fillRect(-31 + k * 8.5, -24 + k * 4.6, 5, 3);
-          g.fillStyle = "#ffe84d"; g.fillRect(-30 + k * 8.5, -23.5 + k * 4.6, 2.5, 1.5);
+          g.fillStyle = "#ff3c14"; g.fillRect(-31 + k * 8.5, -24 + k * 4.6, 5.5, 3.2);
+          g.fillStyle = "#ffe84d"; g.fillRect(-30 + k * 8.5, -23.5 + k * 4.6, 2.8, 1.6);
         }
-        // Under-barrel pressurized fiery thermite fuel canister!
-        fp([[-28, -11], [6, 8], [0, 19], [-34, 0]], "#140d0c");
-        fp([[-25, -9], [3, 7], [-1, 15], [-29, -1]], "#ff4d1a");
-        fp([[-21, -7], [-1, 5], [-3, 9], [-23, -3]], "#ffe84d");
-        fp([[10, -2], [58, 18], [48, 46], [8, 25]], "#171418");
-        fp([[14, 2], [52, 18], [46, 28], [11, 12]], "#3b3030");
+        // Under-barrel iron-caged pressurized brimstone fuel canister!
+        fp([[-30, -11], [6, 8], [0, 20], [-36, 0]], ironBg);
+        fp([[-26, -9], [3, 7], [-1, 15], [-30, -1]], "#ff3c14");
+        fp([[-22, -7], [-1, 5], [-3, 9], [-24, -3]], "#ffe84d");
+        // Iron containment bands bolted across the fiery tank
+        g.fillStyle = ironMid;
+        for (let k = 0; k < 3; k++) g.fillRect(-24 + k * 10, -8 + k * 5.2, 3, 10);
+        fp([[10, -2], [58, 18], [48, 46], [8, 25]], "#171110");
+        fp([[14, 2], [52, 18], [46, 28], [11, 12]], "#382520");
+        g.fillStyle = brass; g.fillRect(20, 14, 22, 2.5);
         g.fillStyle = glowCol; g.fillRect(24, 22, 18, 3.5);
       } else if (w.id === "needle") {
-        // N-8 CRYO FLECHETTE: Stealth dark-navy chassis topped with glowing jagged cryo-crystal flechette spines!
-        fp([[-40, -30], [-22, -36], [60, 16], [52, 48], [16, 38], [-40, -12]], "#06080e");
-        // Jagged dorsal cryo-shard crystal needles protruding along upper spine!
+        // N-8 BONE-SPIKE IMPALER: Dark Ages gothic spike-nailer with jagged steel/bone dorsal spikes & brass rails!
+        fp([[-41, -31], [-22, -37], [60, 16], [52, 48], [16, 38], [-41, -12]], ironBg);
+        // Wicked forged-steel & pale-bone gothic impaler spikes erupting from dorsal spine!
         for (let k = 0; k < 5; k++) {
-          const nx = -22 + k * 9.5;
+          const nx = -24 + k * 9.5;
           const ny = -29 + k * 5.2;
-          fp([[nx, ny], [nx + 5, ny - 10], [nx + 7, ny + 3]], "#70d6ff");
-          fp([[nx + 2, ny - 1], [nx + 5, ny - 8], [nx + 5.5, ny + 1]], "#ffffff");
+          fp([[nx, ny], [nx + 5, ny - 13], [nx + 8, ny + 3]], ironLt);
+          fp([[nx + 2, ny - 1], [nx + 5, ny - 11], [nx + 6.5, ny + 1]], "#e6dfd1");
         }
-        fp([[-38, -28], [-22, -33], [48, 9], [39, 24], [-38, -14]], "#162136");
-        fp([[-36, -27], [-22, -31], [42, 7], [35, 14], [-36, -20]], "#38527a");
-        fp([[-31, -26], [-21, -29], [30, 1], [25, 5]], "#8cb8eb");
-        // Frost cooling vent strip
-        g.fillStyle = "#70d6ff";
+        fp([[-39, -29], [-22, -34], [48, 9], [39, 24], [-39, -14]], ironDk);
+        fp([[-37, -28], [-22, -32], [42, 7], [35, 14], [-37, -20]], "#2f3842");
+        fp([[-31, -26], [-21, -29], [30, 1], [25, 5]], steelHi);
+        // Tarnished brass side nail-feed rail & frost-rune slits
+        fp([[-32, -16], [18, 10], [15, 14], [-34, -12]], brassDk);
+        g.fillStyle = glowCol;
         for (let k = 0; k < 5; k++) g.fillRect(-26 + k * 9.5, -18 + k * 5.2, 5.5, 2.5);
-        fp([[10, 0], [56, 18], [48, 46], [8, 25]], "#101829");
-        fp([[14, 4], [50, 18], [45, 28], [12, 13]], "#2a3c5c");
-        g.fillStyle = "#ffffff"; g.fillRect(24, 21, 16, 3);
+        // Pointed under-barrel gothic iron bayonet fang
+        fp([[-36, -13], [-20, -5], [-26, 2], [-41, -8]], steelHi);
+        fp([[10, 0], [56, 18], [48, 46], [8, 25]], ironDk);
+        fp([[14, 4], [50, 18], [45, 28], [12, 13]], ironMid);
+        g.fillStyle = brass; g.fillRect(22, 20, 18, 3);
       } else if (w.id === "burst") {
-        // V-33 VIPER BURST: Sleek extended tactical compensator sidearm with triple-burst cyan LED array!
-        fp([[-39, -29], [-20, -35], [60, 16], [52, 48], [16, 38], [-39, -11]], "#06080e");
-        fp([[-37, -27], [-20, -33], [50, 10], [41, 25], [-37, -13]], "#1d2738");
-        fp([[-35, -26], [-20, -31], [45, 8], [38, 16], [-35, -20]], "#475c7a");
-        fp([[-31, -25], [-20, -29], [34, 2], [29, 6]], "#96b4d9");
-        // Tri-port muzzle compensator slots
-        g.fillStyle = "#080b14";
-        for (let k = 0; k < 3; k++) g.fillRect(-33 + k * 5.2, -25 + k * 2.9, 2.6, 5);
-        // Glowing 3-round burst indicator LEDs along upper slide
+        // V-33 SENTINEL TRI-BOLT: Night Sentinel gothic military pistol with bolted iron cathedral shroud & bronze chevrons!
+        fp([[-40, -30], [-20, -36], [60, 16], [52, 48], [16, 38], [-40, -11]], ironBg);
+        fp([[-38, -28], [-20, -34], [50, 10], [41, 25], [-38, -13]], ironDk);
+        fp([[-36, -27], [-20, -32], [45, 8], [38, 16], [-36, -20]], "#303642");
+        fp([[-31, -25], [-20, -29], [34, 2], [29, 6]], steelHi);
+        // Spiked gothic front sight & serrated under-rail teeth
+        fp([[-35, -28], [-32, -35], [-27, -26]], steelHi);
         for (let k = 0; k < 3; k++) {
-          g.fillStyle = k === 0 ? "#fff275" : "#00e5ff";
+          fp([[-31 + k * 9, -12 + k * 5], [-27 + k * 9, -5 + k * 5], [-23 + k * 9, -8 + k * 5]], ironLt);
+        }
+        // Tri-port muzzle brake slots
+        g.fillStyle = ironBg;
+        for (let k = 0; k < 3; k++) g.fillRect(-33 + k * 5.2, -25 + k * 2.9, 2.6, 5);
+        // Tarnished Sentinel bronze inlay & 3 glowing cyan Sentinel rune-burst cells
+        fp([[-12, -16], [24, 3], [21, 7], [-14, -12]], brass);
+        for (let k = 0; k < 3; k++) {
+          g.fillStyle = k === 0 ? "#fff275" : glowCol;
           g.fillRect(-10 + k * 10, -12 + k * 5.6, 6.5, 3);
         }
-        fp([[10, 0], [56, 18], [48, 46], [8, 25]], "#131a29");
-        fp([[14, 4], [50, 18], [45, 28], [12, 13]], "#2a3852");
-        g.fillStyle = "#fff275"; g.fillRect(24, 20, 16, 2.5);
+        fp([[10, 0], [56, 18], [48, 46], [8, 25]], ironDk);
+        fp([[14, 4], [50, 18], [45, 28], [12, 13]], ironMid);
+        g.fillStyle = brass; g.fillRect(24, 19, 16, 2.5);
         g.fillStyle = glowCol; g.fillRect(24, 24, 16, 2.5);
       } else if (w.id === "railpistol") {
-        fp([[-44, -32], [-28, -38], [62, 16], [52, 48], [16, 38], [-44, -15]], "#06080e");
-        fp([[-42, -30], [-28, -36], [34, 2], [24, 9]], "#2f3a4d");
-        fp([[-40, -30], [-29, -34], [30, 1], [23, 5]], "#6b7d9c");
-        fp([[-36, -29], [-29, -32], [22, -2], [18, 0]], "#b6c8e6");
-        fp([[-40, -18], [-30, -23], [28, 12], [20, 19]], "#1b2230");
-        fp([[-37, -18], [-30, -21], [23, 11], [19, 14]], "#3c4961");
-        fp([[-38, -23], [-28, -28], [26, 5], [20, 10]], "#0c1324");
+        // ARC-7 CRUCIBLE LANCE: Twin-pronged gothic blackened iron rail-cannon with brass induction coils & golden Argent arcs!
+        fp([[-45, -33], [-28, -39], [62, 16], [52, 48], [16, 38], [-45, -15]], ironBg);
+        // Upper & lower forged gothic rail-prongs with hammered iron cathedral notches
+        fp([[-43, -31], [-28, -37], [34, 2], [24, 9]], ironDk);
+        fp([[-40, -30], [-29, -35], [30, 1], [23, 5]], ironMid);
+        fp([[-36, -29], [-29, -32], [22, -2], [18, 0]], steelHi);
+        fp([[-43, -31], [-48, -38], [-34, -33]], steelHi); // front rail spire
+        fp([[-41, -18], [-30, -23], [28, 12], [20, 19]], ironDk);
+        fp([[-37, -18], [-30, -21], [23, 11], [19, 14]], ironMid);
+        // Exposed dark furnace channel lined with tarnished brass induction coils & blazing golden Argent arc!
+        fp([[-38, -23], [-28, -28], [26, 5], [20, 10]], "#140d08");
         for (let k = 0; k < 6; k++) {
-          g.fillStyle = "#b87418"; g.fillRect(-34 + k * 9.5, -24 + k * 5.2, 5, 4);
-          g.fillStyle = "#ffe84d"; g.fillRect(-33 + k * 9.5, -23 + k * 5.2, 3, 2);
+          g.fillStyle = brass; g.fillRect(-34 + k * 9.5, -24 + k * 5.2, 5.2, 4.2);
+          g.fillStyle = "#ffe047"; g.fillRect(-33 + k * 9.5, -23 + k * 5.2, 3, 2);
         }
-        g.strokeStyle = "#ffffff"; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(-36, -24); g.lineTo(18, 7); g.stroke();
-        fp([[16, -2], [58, 18], [48, 46], [12, 26]], "#151c29");
-        fp([[20, 2], [53, 18], [48, 28], [16, 12]], "#344159");
-        fp([[26, 7], [46, 17], [44, 21], [24, 11]], "#5b6e8f");
-        g.fillStyle = "#080b14"; g.fillRect(22, 16, 22, 6);
+        g.strokeStyle = "#ffffff"; g.lineWidth = 1.3;
+        g.beginPath(); g.moveTo(-37, -24); g.lineTo(18, 7); g.stroke();
+        // Heavy bolted Praetor breech with iron rivets & Crucible core slot
+        fp([[16, -2], [58, 18], [48, 46], [12, 26]], ironDk);
+        fp([[20, 2], [53, 18], [48, 28], [16, 12]], ironMid);
+        fp([[26, 7], [46, 17], [44, 21], [24, 11]], brass);
+        g.fillStyle = ironBg; g.fillRect(22, 16, 22, 6);
         g.fillStyle = glowCol; g.fillRect(24, 18, 18, 2.5);
+        g.fillStyle = steelHi; g.fillRect(19, 5, 2.5, 2.5); g.fillRect(46, 19, 2.5, 2.5);
       } else if (w.id === "deagle") {
-        fp([[-42, -31], [-22, -38], [62, 16], [52, 48], [14, 38], [-42, -11]], "#06080e");
-        fp([[-40, -29], [-22, -36], [48, 8], [38, 25], [-40, -14]], "#22293b");
-        fp([[-38, -28], [-22, -34], [43, 6], [34, 14], [-38, -22]], "#4f5c7a");
-        fp([[-34, -27], [-22, -32], [32, 0], [26, 4]], "#9db0d4");
-        g.fillStyle = "#080b12";
-        for (let k = 0; k < 4; k++) g.fillRect(-35 + k * 6, -26 + k * 3.4, 3, 4);
+        // S-12 DOOM HAND-CANNON: Colossal bolted gothic siege pistol with serrated spine, brass filigree & violet Argent runes!
+        fp([[-43, -32], [-22, -39], [62, 16], [52, 48], [14, 38], [-43, -11]], ironBg);
+        // Serrated gothic iron spine teeth along top slide!
+        for (let k = 0; k < 4; k++) {
+          const sx = -26 + k * 11;
+          const sy = -31 + k * 6.2;
+          fp([[sx, sy], [sx + 5, sy - 6], [sx + 9, sy + 2]], ironLt);
+        }
+        fp([[-41, -30], [-22, -37], [48, 8], [38, 25], [-41, -14]], ironDk);
+        fp([[-38, -28], [-22, -34], [43, 6], [34, 14], [-38, -22]], "#322e3b");
+        fp([[-34, -27], [-22, -32], [32, 0], [26, 4]], steelHi);
+        // Heavy ported gothic muzzle vents
+        g.fillStyle = ironBg;
+        for (let k = 0; k < 4; k++) g.fillRect(-35 + k * 6, -26 + k * 3.4, 3.2, 4.5);
+        // Tarnished gold filigree rail & glowing violet hex-runes
+        fp([[-16, -15], [32, 11], [29, 15], [-18, -11]], brassDk);
         for (let k = 0; k < 5; k++) {
           g.fillStyle = glowCol; g.fillRect(-10 + k * 8.5, -10 + k * 4.8, 5.5, 3);
-          g.fillStyle = "#ffffff"; g.fillRect(-9 + k * 8.5, -10 + k * 4.8, 2.5, 1.2);
+          g.fillStyle = "#ffffff"; g.fillRect(-9 + k * 8.5, -10 + k * 4.8, 2.2, 1.2);
         }
-        fp([[8, -2], [58, 18], [48, 46], [8, 24]], "#141926");
-        fp([[12, 2], [52, 18], [47, 29], [10, 12]], "#303a52");
-        g.fillStyle = "#0a0d16";
+        // Heavy bolted siege receiver & spiked lower counterweight
+        fp([[-36, -12], [-18, -2], [-22, 4], [-39, -6]], ironMid);
+        fp([[8, -2], [58, 18], [48, 46], [8, 24]], ironDk);
+        fp([[12, 2], [52, 18], [47, 29], [10, 12]], ironMid);
+        g.fillStyle = ironBg;
         for (let k = 0; k < 5; k++) g.fillRect(28 + k * 4.2, 8 + k * 2.2, 2, 9);
-        g.fillStyle = "#ffe875"; g.fillRect(14, 13, 14, 2.5);
+        g.fillStyle = brass; g.fillRect(14, 13, 14, 3);
         g.fillStyle = glowCol; g.fillRect(24, 25, 16, 3);
       } else if (w.id === "magnum") {
-        fp([[-41, -30], [-24, -36], [58, 16], [50, 48], [14, 36], [-41, -14]], "#06080e");
-        fp([[-39, -28], [-25, -34], [18, -6], [6, 5]], "#293242");
-        fp([[-37, -27], [-26, -32], [14, -7], [7, -1]], "#637491");
-        fp([[-34, -27], [-26, -30], [8, -10], [4, -7]], "#a8bad9");
-        g.fillStyle = "#090c14";
+        // R-44 IRON RECKONER: Brutal forged-iron gothic heavy revolver with fluted octagonal barrel, spiked spine & brass drum!
+        fp([[-42, -31], [-24, -37], [58, 16], [50, 48], [14, 36], [-42, -14]], ironBg);
+        // Elongated octagonal blackened iron barrel with gothic rib-flutes & muzzle spike
+        fp([[-40, -29], [-25, -35], [18, -6], [6, 5]], ironDk);
+        fp([[-37, -28], [-26, -33], [14, -7], [7, -1]], ironMid);
+        fp([[-34, -27], [-26, -31], [8, -10], [4, -7]], steelHi);
+        fp([[-39, -29], [-44, -35], [-31, -31]], steelHi); // front gothic blade sight
+        fp([[-34, -14], [-12, -2], [-16, 3], [-38, -9]], brassDk); // under-barrel ejector shroud
+        g.fillStyle = ironBg;
         for (let k = 0; k < 4; k++) g.fillRect(-31 + k * 8.5, -24 + k * 4.5, 4.5, 3);
-        fp([[2, -10], [30, 5], [24, 26], [-2, 12]], "#141a26");
-        fp([[6, -7], [27, 5], [23, 18], [2, 6]], "#44516b");
+        // Massive tarnished antique brass & iron fluted revolver drum glowing with molten chambers!
+        fp([[1, -11], [31, 5], [25, 27], [-3, 12]], ironBg);
+        fp([[5, -8], [28, 5], [23, 21], [1, 8]], brassDk);
+        fp([[7, -6], [26, 5], [22, 16], [4, 5]], brass);
         g.fillStyle = "#ffae33";
         g.fillRect(8, -1, 12, 3);
         g.fillRect(6, 5, 12, 3);
         g.fillRect(10, 11, 10, 2.5);
         g.fillStyle = "#fff5b0";
         g.fillRect(10, 0, 5, 1.5); g.fillRect(8, 6, 5, 1.5);
-        fp([[22, 4], [56, 18], [48, 46], [20, 30]], "#1d2433");
-        fp([[38, 0], [48, 4], [46, 11], [36, 7]], "#5e6e8a");
+        // Heavy bolted iron frame & wicked curved gothic hammer spur!
+        fp([[22, 4], [56, 18], [48, 46], [20, 30]], ironDk);
+        fp([[37, -2], [50, 2], [47, 11], [35, 7]], steelHi);
+        g.fillStyle = brass; g.fillRect(28, 12, 16, 2.5);
         g.fillStyle = glowCol; g.fillRect(30, 18, 12, 3.5);
       } else if (w.id === "breacher") {
-        fp([[-32, -26], [-12, -33], [58, 16], [50, 48], [14, 38], [-32, -6]], "#06080e");
-        fp([[-30, -24], [-13, -31], [28, -2], [14, 12]], "#222938");
-        fp([[-28, -23], [-14, -29], [24, -3], [14, 5]], "#55647d");
-        fp([[-24, -22], [-14, -27], [16, -8], [10, -4]], "#9db0cf");
-        g.fillStyle = "#0a0d16";
-        for (let k = 0; k < 4; k++) g.fillRect(-20 + k * 7, -19 + k * 4, 3.5, 3);
-        fp([[8, 0], [56, 18], [48, 46], [6, 30]], "#161c28");
-        fp([[12, 4], [50, 18], [45, 29], [10, 15]], "#313c52");
+        // M3 SUPER BREACHER: DOOM Super Shotgun compact twin-barrel sawed-off with Meat-Hook bayonet & crimson shells!
+        fp([[-33, -27], [-12, -34], [58, 16], [50, 48], [14, 38], [-33, -5]], ironBg);
+        // Twin blackened gunmetal sawed-off barrels banded in tarnished brass!
+        fp([[-31, -25], [-13, -32], [28, -2], [14, 12]], ironDk);
+        fp([[-29, -24], [-14, -30], [24, -3], [14, 5]], ironMid);
+        fp([[-25, -23], [-14, -28], [16, -8], [10, -4]], steelHi);
+        // Heavy tarnished brass barrel clamps
+        fp([[-22, -21], [-16, -24], [-8, -13], [-14, -10]], brass);
+        fp([[-6, -12], [0, -15], [8, -4], [2, -1]], brass);
+        // Signature DOOM Eternal under-barrel Meat-Hook bayonet blade!
+        fp([[-27, -11], [-36, -6], [-24, 3], [-10, 6], [-18, -5]], steelHi);
+        fp([[-25, -10], [-32, -6], [-23, 0], [-14, 2]], ironLt);
+        // Heavy riveted iron breech + 3 brass-capped crimson shells strapped on side saddle!
+        fp([[8, 0], [56, 18], [48, 46], [6, 30]], ironDk);
+        fp([[12, 4], [50, 18], [45, 29], [10, 15]], "#2d2624");
         for (let k = 0; k < 3; k++) {
-          g.fillStyle = "#d92136"; g.fillRect(16 + k * 8.5, 13 + k * 3, 5, 9);
-          g.fillStyle = "#e8b842"; g.fillRect(16 + k * 8.5, 13 + k * 3, 5, 3);
+          g.fillStyle = "#b81428"; g.fillRect(16 + k * 8.5, 13 + k * 3, 5.2, 9.5);
+          g.fillStyle = brass; g.fillRect(16 + k * 8.5, 13 + k * 3, 5.2, 3.2);
         }
         g.fillStyle = glowCol; g.fillRect(14, -2, 6, 3);
       } else if (w.id === "smg") {
-        fp([[-37, -28], [-19, -34], [60, 16], [52, 48], [16, 38], [-37, -10]], "#06080e");
-        fp([[-35, -26], [-22, -31], [10, -11], [-1, -2]], "#1d2534");
-        fp([[-33, -25], [-23, -29], [7, -11], [1, -6]], "#52627d");
-        g.fillStyle = "#0a0e18";
+        // K-9 BFG SHREDDER: Olive-iron DOOM military rapid plasma shredder with perforated heat-jacket & BFG-green core!
+        fp([[-38, -29], [-19, -35], [60, 16], [52, 48], [16, 38], [-38, -10]], ironBg);
+        // Perforated gunmetal barrel shroud + spiked muzzle crown
+        fp([[-36, -27], [-22, -32], [10, -11], [-1, -2]], ironDk);
+        fp([[-34, -26], [-23, -30], [7, -11], [1, -6]], ironMid);
+        fp([[-36, -27], [-41, -33], [-29, -29]], steelHi);
+        g.fillStyle = ironBg;
         for (let k = 0; k < 3; k++) g.fillRect(-28 + k * 8, -22 + k * 4.5, 4, 2.5);
-        fp([[0, -15], [56, 16], [48, 44], [-4, 14]], "#161d2b");
-        fp([[5, -12], [50, 14], [45, 24], [1, -2]], "#36445e");
-        fp([[10, -10], [42, 9], [39, 13], [8, -6]], "#7589ad");
+        // Chunky bolted olive-drab Praetor military receiver with brass stencil plate & BFG green cells!
+        fp([[0, -16], [56, 16], [48, 44], [-4, 14]], oliveDk);
+        fp([[5, -13], [50, 14], [45, 25], [1, -2]], oliveMd);
+        fp([[10, -10], [42, 9], [39, 13], [8, -6]], steelHi);
         g.fillStyle = glowCol;
-        for (let k = 0; k < 5; k++) g.fillRect(2 + k * 7, -4 + k * 4, 4.5, 2.5);
-        fp([[-4, 10], [10, 18], [2, 34], [-11, 26]], "#101521");
-        g.fillStyle = glowCol; g.fillRect(-4, 18, 6, 8);
-        g.fillStyle = glowCol; g.fillRect(26, 22, 16, 3.5);
+        for (let k = 0; k < 5; k++) g.fillRect(2 + k * 7, -4 + k * 4, 4.8, 2.8);
+        // Angled heavy iron box mag glowing with radioactive BFG plasma!
+        fp([[-5, 10], [11, 18], [2, 35], [-12, 26]], ironBg);
+        fp([[-3, 12], [8, 18], [1, 32], [-9, 25]], ironDk);
+        g.fillStyle = glowCol; g.fillRect(-4, 18, 6, 9);
+        g.fillStyle = brass; g.fillRect(26, 17, 16, 2.5);
+        g.fillStyle = glowCol; g.fillRect(26, 22, 16, 3.2);
       } else {
-        fp([[-36, -29], [-18, -35], [60, 16], [52, 48], [16, 38], [-36, -12]], "#06080e");
-        fp([[-34, -27], [-18, -33], [50, 10], [42, 26], [-34, -13]], "#202838");
-        fp([[-32, -26], [-18, -31], [45, 8], [38, 16], [-32, -20]], "#51617d");
-        fp([[-28, -25], [-18, -29], [34, 2], [29, 6]], "#a4b8db");
-        g.fillStyle = "#090c14";
+        // PRAETOR ARGENT PISTOL (Default): Heavy olive-iron DOOM Praetor gothic military sidearm with spikes & Argent coils!
+        fp([[-37, -30], [-18, -36], [60, 16], [52, 48], [16, 38], [-37, -12]], ironBg);
+        // Bolted olive-drab & blackened iron top slide with forged gothic bevels
+        fp([[-35, -28], [-18, -34], [50, 10], [42, 26], [-35, -13]], oliveDk);
+        fp([[-33, -27], [-18, -32], [45, 8], [38, 16], [-33, -20]], oliveMd);
+        fp([[-28, -25], [-18, -29], [34, 2], [29, 6]], steelHi);
+        // Pointed gothic iron front blade & serrated rear slide serrations
+        fp([[-34, -28], [-31, -35], [-26, -26]], steelHi);
+        g.fillStyle = ironBg;
         for (let k = 0; k < 5; k++) g.fillRect(16 + k * 4.8, 0 + k * 2.8, 2.2, 8);
+        // Tarnished brass Praetor military trim & glowing Argent ember vents
+        fp([[-26, -22], [12, -1], [10, 2], [-28, -19]], brassDk);
         g.fillStyle = glowCol;
-        for (let k = 0; k < 3; k++) g.fillRect(-24 + k * 9, -20 + k * 5, 5, 2.5);
-        fp([[-24, -11], [-12, -16], [8, -4], [-4, 4]], "#111622");
-        g.fillStyle = "#ff2e4c"; g.fillRect(-22, -10, 4, 2.5);
-        fp([[8, 0], [56, 18], [48, 46], [6, 24]], "#141a26");
-        fp([[12, 4], [50, 18], [45, 28], [10, 13]], "#2e394f");
-        g.fillStyle = "#090d16"; g.fillRect(26, 21, 16, 5);
-        g.fillStyle = glowCol; g.fillRect(28, 22.5, 12, 2.2);
+        for (let k = 0; k < 3; k++) g.fillRect(-24 + k * 9, -20 + k * 5, 5.2, 2.8);
+        // Heavy bolted under-barrel gothic iron lug with brass rivet & blood-red laser emitter
+        fp([[-26, -11], [-12, -16], [8, -4], [-4, 5]], ironDk);
+        fp([[-27, -10], [-32, -5], [-20, -2]], ironLt); // pointed under-lug tooth
+        g.fillStyle = "#ff2638"; g.fillRect(-23, -10, 4.2, 2.5);
+        // Bolted dark iron receiver & glowing Slayer core bar
+        fp([[8, 0], [56, 18], [48, 46], [6, 24]], ironDk);
+        fp([[12, 4], [50, 18], [45, 28], [10, 13]], ironMid);
+        g.fillStyle = brass; g.fillRect(16, 12, 22, 2.2);
+        g.fillStyle = steelHi; g.fillRect(13, 6, 2.2, 2.2); g.fillRect(44, 19, 2.2, 2.2);
+        g.fillStyle = ironBg; g.fillRect(26, 21, 16, 5);
+        g.fillStyle = glowCol; g.fillRect(28, 22.5, 12, 2.4);
       }
 
-      // --- 3. BARREL ATTACHMENT (extends straight along barrel axis from baseTip!) ---
+      // --- 3. BARREL ATTACHMENT (DOOM Gothic-Militaristic extensions along barrel axis!) ---
       const bx = baseTip.x;
       const by = baseTip.y;
       if (m.barrel === "comp") {
-        fp([[bx - 11, by - 9], [bx + 1, by - 14], [bx + 10, by - 2], [bx - 2, by + 4]], "#06080e");
-        fp([[bx - 9, by - 8], [bx, by - 12], [bx + 7, by - 2], [bx - 2, by + 2]], "#3a465c");
-        fp([[bx - 7, by - 8], [bx, by - 11], [bx + 4, by - 5], [bx - 3, by - 2]], "#8da0c4");
-        g.fillStyle = "#080b12"; g.fillRect(bx - 5, by - 7, 3, 4); g.fillRect(bx, by - 4, 3, 4);
+        // SPIKED MUZZLE BRAKE: Heavy slotted iron compensator crowned with forged bayonet spikes!
+        fp([[bx - 12, by - 9], [bx + 1, by - 14], [bx + 10, by - 2], [bx - 2, by + 4]], ironBg);
+        fp([[bx - 10, by - 8], [bx, by - 12], [bx + 7, by - 2], [bx - 2, by + 2]], ironMid);
+        fp([[bx - 8, by - 8], [bx, by - 11], [bx + 4, by - 5], [bx - 3, by - 2]], steelHi);
+        // Forged iron muzzle spikes
+        fp([[bx - 11, by - 9], [bx - 17, by - 15], [bx - 5, by - 12]], steelHi);
+        fp([[bx - 3, by + 2], [bx - 11, by + 6], [bx - 8, by - 2]], steelHi);
+        g.fillStyle = ironBg; g.fillRect(bx - 5, by - 7, 3, 4); g.fillRect(bx, by - 4, 3, 4);
       } else if (m.barrel === "shroud") {
-        fp([[bx - 18, by - 13], [bx - 4, by - 18], [bx + 10, by - 4], [bx - 4, by + 4]], "#06080e");
-        fp([[bx - 16, by - 12], [bx - 4, by - 16], [bx + 8, by - 4], [bx - 4, by + 2]], "#2a354a");
-        fp([[bx - 14, by - 12], [bx - 4, by - 15], [bx + 4, by - 7], [bx - 6, by - 4]], "#788cb0");
+        // SERRATED IRON SHROUD: DOOM Dark Ages vented heat-shroud with saw-toothed lower bayonet blade!
+        fp([[bx - 19, by - 13], [bx - 4, by - 19], [bx + 10, by - 4], [bx - 4, by + 5]], ironBg);
+        fp([[bx - 17, by - 12], [bx - 4, by - 17], [bx + 8, by - 4], [bx - 4, by + 3]], oliveDk);
+        fp([[bx - 15, by - 12], [bx - 4, by - 15], [bx + 4, by - 7], [bx - 6, by - 4]], ironLt);
+        // Serrated saw-teeth along lower bayonet edge!
+        fp([[bx - 16, by - 3], [bx - 20, by + 3], [bx - 10, by + 1]], steelHi);
+        fp([[bx - 9, by + 1], [bx - 12, by + 7], [bx - 3, by + 4]], steelHi);
         fp([[bx - 12, by - 8], [bx + 2, by - 1], [bx, by + 1], [bx - 14, by - 6]], glowCol);
+        g.fillStyle = brass; g.fillRect(bx - 6, by - 13, 3, 12);
       } else if (m.barrel === "accelerator") {
-        fp([[bx - 22, by - 16], [bx - 6, by - 22], [bx + 10, by - 4], [bx - 6, by + 5]], "#06080e");
-        fp([[bx - 20, by - 14], [bx - 6, by - 20], [bx + 8, by - 4], [bx - 6, by + 3]], "#1d2638");
-        fp([[bx - 18, by - 14], [bx - 6, by - 18], [bx + 4, by - 7], [bx - 8, by - 3]], "#4f5f80");
+        // CRUCIBLE RAIL-SPIRE: Twin-pronged gothic iron barrel spire with blazing Argent rune coils!
+        fp([[bx - 23, by - 16], [bx - 6, by - 23], [bx + 10, by - 4], [bx - 6, by + 6]], ironBg);
+        fp([[bx - 21, by - 14], [bx - 6, by - 20], [bx + 8, by - 4], [bx - 6, by + 4]], ironDk);
+        fp([[bx - 19, by - 14], [bx - 6, by - 18], [bx + 4, by - 7], [bx - 8, by - 3]], ironMid);
+        // Twin forged steel gothic lance-spires at muzzle tip!
+        fp([[bx - 21, by - 15], [bx - 29, by - 22], [bx - 13, by - 18]], steelHi);
+        fp([[bx - 9, by + 3], [bx - 18, by + 7], [bx - 14, by - 1]], steelHi);
         for (let k = 0; k < 4; k++) {
-          g.fillStyle = k % 2 === 0 ? "#ffe84d" : glowCol;
-          g.fillRect(bx - 15 + k * 5.2, by - 12 + k * 3.1, 3, 6);
+          g.fillStyle = k % 2 === 0 ? brass : glowCol;
+          g.fillRect(bx - 15 + k * 5.2, by - 12 + k * 3.1, 3.2, 6.2);
         }
       }
 
-      // --- 4. SIGHT ATTACHMENT (mounted cleanly on upper tactical rail!) ---
+      // --- 4. SIGHT ATTACHMENT (DOOM Gothic Cathedral Arch Iron Optics mounted on upper rail!) ---
       if (m.sight === "reflex") {
-        fp([[2, -26], [22, -16], [19, -5], [-1, -15]], "#080a12");
-        fp([[4, -24], [20, -16], [18, -8], [2, -16]], "#2a3347");
-        fp([[6, -22], [17, -16], [16, -10], [5, -16]], "#4f0c1d");
-        g.fillStyle = "#ff244c"; g.fillRect(8, -19, 6, 4);
+        // BLOOD-RUNE REFLEX: Spiked gothic iron arch housing with glowing crimson blood-dot lens
+        fp([[1, -28], [11, -32], [23, -16], [19, -5], [-1, -15]], ironBg);
+        fp([[4, -25], [11, -28], [20, -16], [18, -8], [2, -16]], ironMid);
+        fp([[6, -22], [17, -16], [16, -10], [5, -16]], "#4a0a12");
+        g.fillStyle = "#ff2438"; g.fillRect(8, -19, 6, 4);
         g.fillStyle = "#ffffff"; g.fillRect(10, -18, 2, 2);
       } else if (m.sight === "holo") {
-        fp([[-2, -31], [24, -18], [20, -4], [-5, -17]], "#080b14");
-        fp([[0, -29], [22, -18], [19, -7], [-3, -18]], "#253047");
-        fp([[3, -27], [19, -19], [18, -15], [2, -23]], "#607399");
-        fp([[4, -24], [18, -17], [16, -10], [2, -17]], "#0d2e3d");
-        g.fillStyle = "#42fff0"; g.fillRect(6, -20, 8, 5);
+        // SENTINEL HOLO-ARCH: Gothic cathedral double-arch iron shroud with antique brass trim & cyan lens
+        fp([[-3, -32], [10, -35], [25, -18], [20, -4], [-5, -17]], ironBg);
+        fp([[0, -29], [10, -31], [22, -18], [19, -7], [-3, -18]], ironDk);
+        fp([[3, -27], [19, -19], [18, -15], [2, -23]], brass);
+        fp([[4, -24], [18, -17], [16, -10], [2, -17]], "#0b2430");
+        g.fillStyle = "#38e8ff"; g.fillRect(6, -20, 8, 5);
         g.fillStyle = "#ffffff"; g.fillRect(9, -19, 2.5, 2.5);
       } else if (m.sight === "thermal") {
-        fp([[-10, -34], [28, -15], [24, -3], [-14, -22]], "#070a12");
-        fp([[-8, -32], [26, -15], [23, -6], [-11, -23]], "#1f2a3d");
-        fp([[-6, -31], [23, -16], [21, -12], [-8, -27]], "#52668a");
-        fp([[-10, -29], [-2, -25], [-4, -19], [-12, -23]], "#ffe84d");
-        g.fillStyle = "#3bff9c"; g.fillRect(2, -22, 12, 4);
-        g.fillStyle = "#ff3858"; g.fillRect(16, -14, 4, 3);
+        // SLAYER TRI-OPTIC: Heavy bolted gothic scope housing with spiked brow hood & glowing triple demonic optics!
+        fp([[-11, -35], [8, -37], [29, -15], [24, -3], [-14, -22]], ironBg);
+        fp([[-8, -32], [8, -34], [26, -15], [23, -6], [-11, -23]], oliveDk);
+        fp([[-6, -31], [23, -16], [21, -12], [-8, -27]], brass);
+        fp([[-10, -29], [-2, -25], [-4, -19], [-12, -23]], "#ffae26");
+        g.fillStyle = "#4dff5e"; g.fillRect(2, -22, 12, 4);
+        g.fillStyle = "#ff2638"; g.fillRect(16, -14, 4, 3);
       } else {
-        fp([[14, -15], [24, -10], [22, -4], [12, -9]], "#0e131e");
-        g.fillStyle = glowCol; g.fillRect(16, -11, 2.5, 2.5); g.fillRect(20, -9, 2.5, 2.5);
+        // GOTHIC IRON SIGHTS: Twin spiked iron sight posts with glowing Argent tritium dots
+        fp([[13, -18], [16, -21], [25, -10], [22, -4], [12, -9]], ironBg);
+        fp([[14, -16], [23, -10], [21, -6], [13, -10]], ironLt);
+        g.fillStyle = glowCol; g.fillRect(15.5, -12, 2.5, 2.5); g.fillRect(20, -9.5, 2.5, 2.5);
       }
     }
 
