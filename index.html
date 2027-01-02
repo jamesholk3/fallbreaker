@@ -3232,11 +3232,15 @@
     let zoneBannerText = "";
     let zoneBannerSub = "";
     let cutsceneTime = 0;
-    const CUTSCENE_DUR = 10.2;
+    const CUTSCENE_DUR = 10.4;
+    let cutsceneSalvoPlayed = false;
+    let cutsceneBeamPlayed = false;
     let cutsceneKlaxonPlayed = false;
     let cutsceneChargePlayed = false;
     let cutsceneDoorSmashed = false;
+    let cutsceneShipExploded = false;
     let cutsceneDoorShards = [];
+    let cutsceneShipDebris = [];
     let cutsceneInterceptors = [];
     let deathTime = 0;
     const DEATH_DUR = 2.85;
@@ -3733,14 +3737,18 @@
       zoneBannerText = startEndless ? "ENDLESS SECTOR " + sector : BIOMES[0].name;
       zoneBannerSub = BIOMES[0].sub;
       cutsceneTime = 0;
+      cutsceneSalvoPlayed = false;
+      cutsceneBeamPlayed = false;
       cutsceneKlaxonPlayed = false;
       cutsceneChargePlayed = false;
       cutsceneDoorSmashed = false;
+      cutsceneShipExploded = false;
       cutsceneDoorShards = [];
+      cutsceneShipDebris = [];
       cutsceneInterceptors = [
-        { x: -30, y: 120, vx: 135, vy: -35, col: "#ff385c" },
-        { x: W + 35, y: 195, vx: -150, vy: -45, col: "#ff9d2e" },
-        { x: -24, y: 270, vx: 170, vy: -55, col: "#ff385c" }
+        { x: -30, y: 120, vx: 145, vy: -32, col: "#ff385c" },
+        { x: W + 35, y: 195, vx: -160, vy: -42, col: "#ff9d2e" },
+        { x: -24, y: 245, vx: 175, vy: -52, col: "#ff385c" }
       ];
       deathTime = 0;
       victoryTime = 0;
@@ -6326,7 +6334,7 @@
       const biome = BIOMES[zoneIdx];
       const previewSpeed = (gameState === STATE.TITLE) ? 72 :
         (gameState === STATE.EXECUTION) ? 16 :
-        (gameState === STATE.CUTSCENE) ? (cutsceneTime > 6.4 ? 210 : (cutsceneTime > 5.05 ? 140 : 28)) :
+        (gameState === STATE.CUTSCENE) ? (cutsceneTime > 6.8 ? 220 : (cutsceneTime > 5.65 ? 145 : 28)) :
         (gameState === STATE.PLANET_BREACH) ? (breach.smashed ? 260 : 145) :
         (gameState === STATE.DYING) ? 160 :
         (gameState === STATE.VICTORY) ? (victoryTime < 1.45 ? 120 : 12) :
@@ -6451,40 +6459,54 @@
 
       if (gameState === STATE.CUTSCENE) {
         cutsceneTime += dt;
-        // Beat 1: Hangar red alert klaxon & dreadnought cannon tremor
-        if (cutsceneTime >= 0.45 && !cutsceneKlaxonPlayed) {
+        // Act 1a (0.65s): Enemy Warship broadside missile salvo slams into UNS HYPERION!
+        if (cutsceneTime >= 0.65 && !cutsceneSalvoPlayed) {
+          cutsceneSalvoPlayed = true;
+          audio.playExplode(false);
+          triggerShake(5.5, 0.42);
+          triggerFlash("#ff5c2b", 0.16);
+        }
+        // Act 1b (1.55s): Enemy Dreadnought main plasma beam slices right through your ship's reactor!
+        if (cutsceneTime >= 1.55 && !cutsceneBeamPlayed) {
+          cutsceneBeamPlayed = true;
+          audio.playExplode(true);
+          triggerShake(10.5, 0.65);
+          triggerFlash("#ff2647", 0.30);
+        }
+        // Act 2a (2.65s): Inside burning, tilting hangar bay — red-alert core meltdown klaxon!
+        if (cutsceneTime >= 2.65 && !cutsceneKlaxonPlayed) {
           cutsceneKlaxonPlayed = true;
           audio.playCutsceneKlaxon();
-          triggerShake(3.2, 0.45);
+          triggerShake(4.2, 0.50);
         }
-        // Beat 2: Visor lock & Aegis kinetic reactor power surge!
-        if (cutsceneTime >= 2.55 && !cutsceneChargePlayed) {
+        // Act 2b (3.45s): Visor locks shut & Aegis kinetic shield overcharges for breakout!
+        if (cutsceneTime >= 3.45 && !cutsceneChargePlayed) {
           cutsceneChargePlayed = true;
           audio.playCutsceneCharge();
-          triggerFlash("#42f8ff", 0.22);
-          triggerShake(4.8, 0.65);
+          triggerFlash("#ff8c2b", 0.20);
+          triggerShake(5.2, 0.55);
         }
-        // Beat 3: At t = 5.05s, Valkyrie-07 OBLITERATES THE 400MM TITANIUM BLAST DOOR!
-        if (cutsceneTime >= 5.05 && !cutsceneDoorSmashed) {
+        // Act 3 (5.65s): Hero SMASHES STRAIGHT OUT through the sealed 400mm hull bulkhead!
+        if (cutsceneTime >= 5.65 && !cutsceneDoorSmashed) {
           cutsceneDoorSmashed = true;
           audio.playPlanetBreachSmash();
-          triggerShake(16, 0.85);
+          triggerShake(16, 0.80);
           triggerFlash("#ffe84d", 0.36);
-          hitstopTimer = 0.085;
+          hitstopTimer = 0.08;
           cutsceneDoorShards = [];
-          for (let i = 0; i < 46; i++) {
-            const ang = (i / 46) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
-            const spd = 115 + Math.random() * 270;
+          for (let i = 0; i < 52; i++) {
+            const ang = (i / 52) * Math.PI * 2 + (Math.random() - 0.5) * 0.26;
+            const spd = 120 + Math.random() * 280;
             cutsceneDoorShards.push({
               x: CX + Math.cos(ang) * 16,
-              y: CY + Math.sin(ang) * 26,
+              y: CY + Math.sin(ang) * 22,
               vx: Math.cos(ang) * spd,
               vy: Math.sin(ang) * spd,
               w: 10 + Math.random() * 28,
               h: 8 + Math.random() * 20,
               rot: Math.random() * Math.PI * 2,
               vrot: (Math.random() - 0.5) * 18,
-              col: i % 4 === 0 ? "#ff6a24" : (i % 3 === 0 ? "#ff9d2e" : (i % 2 === 0 ? "#394869" : "#1c253b"))
+              col: i % 4 === 0 ? "#ff5c24" : (i % 3 === 0 ? "#ffaa33" : (i % 2 === 0 ? "#38465e" : "#182030"))
             });
           }
         }
@@ -6493,8 +6515,37 @@
           ds.y += ds.vy * dt;
           ds.rot += ds.vrot * dt;
         }
-        // Beat 4: Enemy orbital interceptors streaking past during fiery re-entry plunge!
-        if (cutsceneTime >= 6.4 && cutsceneTime < 8.8) {
+        // Act 4 (7.05s): Downed UNS HYPERION detonates in a colossal orbital fireball right behind you!
+        if (cutsceneTime >= 7.05 && !cutsceneShipExploded) {
+          cutsceneShipExploded = true;
+          audio.playExplode(true);
+          audio.playShieldSmash(true);
+          triggerShake(14, 0.78);
+          triggerFlash("#fff0a8", 0.38);
+          cutsceneShipDebris = [];
+          for (let i = 0; i < 44; i++) {
+            const ang = (i / 44) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+            const spd = 55 + Math.random() * 195;
+            cutsceneShipDebris.push({
+              x: CX + (Math.random() - 0.5) * 34,
+              y: 52 + (Math.random() - 0.5) * 18,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd * 0.75 + 24,
+              w: 5 + Math.random() * 16,
+              h: 4 + Math.random() * 11,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 14,
+              col: i % 3 === 0 ? "#ff5924" : (i % 2 === 0 ? "#ffe066" : "#2b374d")
+            });
+          }
+        }
+        for (const sd of cutsceneShipDebris) {
+          sd.x += sd.vx * dt;
+          sd.y += sd.vy * dt;
+          sd.rot += sd.vrot * dt;
+        }
+        // Enemy interceptors streaking past during Act 4 orbital escape plunge!
+        if (cutsceneTime >= 6.8 && cutsceneTime < 9.0) {
           for (const ic of cutsceneInterceptors) {
             ic.x += ic.vx * dt;
             ic.y += ic.vy * dt;
@@ -6505,8 +6556,9 @@
         }
         if (cutsceneTime >= CUTSCENE_DUR) {
           gameState = STATE.PLAYING;
-          triggerFlash("#42f8ff", 0.24);
-          triggerShake(5.5, 0.30);
+          player.shieldDeploy = 0;
+          triggerFlash("#42f8ff", 0.20);
+          triggerShake(4.5, 0.26);
           syncTouchShieldUI();
         }
         return;
@@ -8652,201 +8704,356 @@
     // =========================================================================
     // 11. DRAMATIC 5-BEAT OPENING CUTSCENE (10.2s), DEATH & FINAL ENDING
     // =========================================================================
+    // 11. 10.4s OPENING CUTSCENE: ENEMY WARSHIP AMBUSH, SHIP BREAKOUT & DETONATION
+    // =========================================================================
     function drawOpeningCutscene() {
       const t = cutsceneTime;
       const armor = getEquippedArmor();
+      const heroName = getSelectedHero().name;
 
       ctx.save();
       if (shakeTimer > 0) {
         ctx.translate(Math.round((Math.random() - 0.5) * 2 * shakeMag), Math.round((Math.random() - 0.5) * 2 * shakeMag));
       }
 
-      if (t < 2.2) {
-        // --- BEAT 1: BURNING ORBITAL DREADNOUGHT HANGAR — WIDESCREEN RED ALERT REVEAL ---
-        const b1 = t / 2.2;
+      if (t < 2.6) {
+        // --- ACT 1 (0.0s - 2.6s): ENEMY WARSHIP ATTACKS & DOWNS YOUR SHIP IN ORBIT! ---
+        const a1 = t / 2.6;
         ctx.drawImage(BACKDROPS[0], -32, -32);
-        ctx.drawImage(PLANET_SPRITES[0], CX - 76, 30, 152, 152);
+        ctx.drawImage(PLANET_SPRITES[0], CX - 68, 128, 136, 136);
 
-        for (let k = 0; k < 5; k++) {
-          const phase = (t * 2.4 + k * 0.7) % 1.4;
-          if (phase < 0.45) {
-            const fx = 84 + ((k * 77) % 310);
-            const fy = 42 + ((k * 29) % 72);
-            const fr = Math.round(6 + phase * 24);
-            ctx.fillStyle = "rgba(255, 130, 48, " + (0.45 - phase * 0.9).toFixed(2) + ")";
-            ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#fff4a8";
-            ctx.fillRect(fx - 2, fy - 2, 4, 4);
+        // Distant orbital battle tracers & flak bursts
+        for (let k = 0; k < 6; k++) {
+          const sx = (k * 89 + Math.floor(t * 28)) % W;
+          const sy = 30 + ((k * 37) % 120);
+          ctx.fillStyle = "rgba(255, 220, 150, 0.35)";
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+
+        // --- COLOSSAL ENEMY DREADNOUGHT WARSHIP (upper right, menacing obsidian-crimson silhouette!) ---
+        const wx = Math.round(378 - a1 * 24);
+        const wy = Math.round(82 + Math.sin(t * 2.2) * 3);
+        ctx.save();
+        ctx.translate(wx, wy);
+        // Dark obsidian dreadnought engine flare
+        fillPoly([[66, -12], [116, -22], [108, -4]], "rgba(255, 42, 72, 0.55)");
+        fillPoly([[66, 8], [112, 18], [104, 2]], "rgba(255, 42, 72, 0.55)");
+        // Jagged winged battleship hull
+        fillPoly([[-96, 4], [-58, -22], [18, -36], [76, -20], [84, 0], [76, 22], [18, 34], [-58, 22]], "#090a10");
+        fillPoly([[-86, 4], [-52, -17], [16, -28], [68, -15], [74, 0], [68, 16], [16, 26], [-52, 17]], "#1b1d28");
+        fillPoly([[-66, 2], [-34, -13], [22, -18], [58, -8], [58, 8], [22, 18], [-34, 13]], "#322430");
+        // Armored dorsal command citadel & spiked prow
+        fillPoly([[-18, -26], [34, -32], [44, -16], [-12, -14]], "#262836");
+        fillPoly([[-98, 4], [-72, -8], [-64, 4], [-72, 16]], "#4f2634");
+        // Glowing crimson weapon batteries & bridge slits
+        ctx.fillStyle = "#ff2442";
+        ctx.fillRect(-10, -24, 26, 3);
+        for (let b = 0; b < 4; b++) {
+          ctx.fillRect(-52 + b * 24, -10, 8, 3);
+          ctx.fillRect(-52 + b * 24, 8, 8, 3);
+        }
+        // Main ventral plasma lance cannon port
+        ctx.fillStyle = t >= 1.25 ? "#ffffff" : "#ff3858";
+        ctx.fillRect(-92, 0, 14, 7);
+        ctx.restore();
+
+        // --- YOUR FRIENDLY ORBITAL CRUISER: UNS HYPERION (left side, getting crippled!) ---
+        const hitProg = Math.max(0, (t - 1.55) / 1.05);
+        const hx = Math.round(132 - hitProg * 14);
+        const hy = Math.round(138 + hitProg * 28 + (t > 0.65 ? Math.sin(t * 36) * 2.2 : 0));
+        const hTilt = hitProg * 0.28 + (t > 0.65 ? Math.sin(t * 24) * 0.03 : 0);
+
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(hTilt);
+        // Twin blue cruiser engines (sputtering/failing after reactor hit!)
+        const engLen = hitProg > 0.2 ? (16 + Math.sin(t * 48) * 10) : 34;
+        fillPoly([[-68, -10], [-68 - engLen, -6], [-68, -1]], hitProg > 0.35 ? "#ff5c2b" : "#38e8ff");
+        fillPoly([[-68, 4], [-68 - engLen * 0.85, 8], [-68, 13]], hitProg > 0.35 ? "#ffae33" : "#38e8ff");
+        // Friendly military carrier silhouette
+        fillPoly([[-70, -14], [-34, -22], [44, -16], [76, -2], [68, 12], [28, 18], [-44, 18], [-70, 14]], "#0c111a");
+        fillPoly([[-65, -11], [-30, -18], [40, -13], [68, -1], [60, 9], [24, 14], [-40, 14], [-65, 11]], "#2a3545");
+        fillPoly([[-42, -14], [32, -10], [54, -2], [24, 4], [-44, 4]], "#53647a");
+        // Dorsal bridge & drop bay 01 stencil stripe
+        fillPoly([[-26, -26], [8, -24], [14, -15], [-30, -16]], "#3c4b60");
+        ctx.fillStyle = "#5efaff";
+        ctx.fillRect(-18, -22, 18, 3);
+        ctx.fillStyle = "#ff9d2e";
+        ctx.fillRect(-12, 4, 34, 4);
+        // Growing glowing magma hull cracks & smoke/fire plumes once hit!
+        if (t > 0.65) {
+          for (let f = 0; f < 5; f++) {
+            const fx = -28 + f * 16;
+            const fy = -8 + (f % 2) * 11;
+            const fr = 4 + ((t * 18 + f * 5) % 8);
+            ctx.fillStyle = "rgba(30, 18, 16, 0.72)";
+            ctx.beginPath(); ctx.arc(fx - 8, fy - 12 - fr * 0.6, fr + 3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = f % 2 === 0 ? "#ff4d1a" : "#ffe047";
+            ctx.beginPath(); ctx.arc(fx, fy, fr * 0.75, 0, Math.PI * 2); ctx.fill();
           }
         }
-        ctx.strokeStyle = "rgba(255, 58, 92, 0.75)";
-        ctx.lineWidth = 2;
-        const lx = Math.round(((t * 420) % (W + 120)) - 60);
-        ctx.beginPath(); ctx.moveTo(lx, 128); ctx.lineTo(lx + 52, 92); ctx.stroke();
-
-        // Towering widescreen dreadnought bay gantry pillars & warning lights
-        ctx.fillStyle = "#0b1020";
-        ctx.fillRect(0, 0, 56, H);
-        ctx.fillRect(W - 56, 0, 56, H);
-        ctx.fillStyle = "#1a2542";
-        for (let y = 26; y < H; y += 22) {
-          ctx.fillRect(6, y, 42, 10);
-          ctx.fillRect(W - 48, y, 42, 10);
+        if (t >= 1.55) {
+          // Gaping reactor hull breach glowing white-orange right through midship!
+          ctx.strokeStyle = "#ff5c24";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-8, -14); ctx.lineTo(4, -2); ctx.lineTo(-4, 8); ctx.lineTo(10, 15);
+          ctx.moveTo(4, -2); ctx.lineTo(24, -6);
+          ctx.stroke();
+          ctx.fillStyle = "#fff4a8";
+          ctx.beginPath(); ctx.arc(4, -2, 8 + Math.sin(t * 42) * 3, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = "#ff9d2e";
-        for (let y = 24; y < H; y += 16) {
-          ctx.fillRect(50, y, 5, 8);
-          ctx.fillRect(W - 55, y, 5, 8);
-        }
-        fillPoly([[0, 20], [W, 20], [W - 44, 48], [44, 48]], "#10172b");
-        fillPoly([[62, 48], [136, 48], [108, 210], [48, 210]], "rgba(255, 72, 92, 0.14)");
-        fillPoly([[W - 136, 48], [W - 62, 48], [W - 48, 210], [W - 108, 210]], "rgba(66, 248, 255, 0.14)");
+        ctx.restore();
 
-        // Reinforced drop ramp deck
-        fillPoly([[40, 206], [W - 40, 206], [W, H], [0, H]], "#182038");
-        ctx.fillStyle = "#3c5280";
-        ctx.fillRect(42, 206, W - 84, 3);
+        // --- ENEMY WARSHIP MISSILE SALVO (0.20s - 1.35s) ---
+        if (t >= 0.20 && t < 1.45) {
+          for (let m = 0; m < 6; m++) {
+            const mt = (t - 0.20 - m * 0.09) / 0.55;
+            if (mt < 0 || mt > 1.15) continue;
+            const sx = wx - 56 + (m % 2) * 18;
+            const sy = wy - 10 + (m % 3) * 10;
+            const ex = hx - 22 + m * 11;
+            const ey = hy - 8 + (m % 3) * 8;
+            if (mt <= 1.0) {
+              const mx = sx + (ex - sx) * mt;
+              const my = sy + (ey - sy) * mt + Math.sin(mt * Math.PI) * ((m % 2 === 0 ? -1 : 1) * 14);
+              ctx.strokeStyle = "rgba(255, 72, 48, 0.85)";
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(mx + 14, my - 3); ctx.lineTo(mx, my); ctx.stroke();
+              ctx.fillStyle = "#ffe84d";
+              ctx.fillRect(Math.round(mx) - 2, Math.round(my) - 2, 4, 4);
+            } else {
+              const boom = (mt - 1.0) / 0.15;
+              ctx.fillStyle = "rgba(255, 110, 36, " + (1 - boom).toFixed(2) + ")";
+              ctx.beginPath(); ctx.arc(ex, ey, 6 + boom * 22, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.arc(ex, ey, 3 + boom * 8, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        // --- ENEMY WARSHIP SUPER PLASMA BEAM CRIPPLING YOUR SHIP (1.25s - 2.35s) ---
+        const bwStartX = wx - 90;
+        const bwStartY = wy + 3;
+        if (t >= 1.25 && t < 1.55) {
+          const ch = (t - 1.25) / 0.30;
+          ctx.fillStyle = "rgba(255, 38, 72, 0.55)";
+          ctx.beginPath(); ctx.arc(bwStartX, bwStartY, 6 + ch * 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(bwStartX, bwStartY, 3 + ch * 9, 0, Math.PI * 2); ctx.fill();
+        } else if (t >= 1.55 && t < 2.38) {
+          const bt = (t - 1.55) / 0.83;
+          const beamW = Math.max(4, Math.round(24 * (1 - bt * 0.55)));
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 32, 68, 0.65)";
+          ctx.lineWidth = beamW + 10;
+          ctx.beginPath(); ctx.moveTo(bwStartX, bwStartY); ctx.lineTo(hx + 4, hy - 2); ctx.stroke();
+          ctx.strokeStyle = "#ff4d24";
+          ctx.lineWidth = beamW;
+          ctx.beginPath(); ctx.moveTo(bwStartX, bwStartY); ctx.lineTo(hx + 4, hy - 2); ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, beamW * 0.38);
+          ctx.beginPath(); ctx.moveTo(bwStartX, bwStartY); ctx.lineTo(hx + 4, hy - 2); ctx.stroke();
+          // Blinding hull impact fireball
+          ctx.fillStyle = "rgba(255, 130, 38, 0.78)";
+          ctx.beginPath(); ctx.arc(hx + 4, hy - 2, 18 + Math.sin(t * 45) * 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(hx + 4, hy - 2, 9 + Math.sin(t * 45) * 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Letterbox & orbital combat telemetry
+        ctx.fillStyle = "#050710";
+        ctx.fillRect(0, 0, W, 20);
+        ctx.fillRect(0, H - 38, W, 38);
+        ctx.fillStyle = "#ff2e4d";
+        ctx.fillRect(0, 20, W, 1);
+        ctx.fillRect(0, H - 39, W, 1);
+        drawText("HIGH ORBIT // UNS HYPERION UNDER ATTACK", 10, 7, "#ff5c72", 1, "left");
+        drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
+        if (t < 1.55) {
+          drawText("MAYDAY!! ENEMY DREADNOUGHT WARSHIP AMBUSH IN HIGH ORBIT!", CX, H - 30, "#ff5c72", 1, "center");
+          drawText("UNS HYPERION TAKING HEAVY BROADSIDE FIRE - SHIELDS FAILING!", CX, H - 17, "#d4e6ff", 1, "center");
+        } else {
+          drawText("DIRECT REACTOR HIT!! SHIP DOWNED - CORE DETONATION IMMINENT!", CX, H - 30, "#ffe84d", 1, "center");
+          drawText("ALL ESCAPE PODS DESTROYED - BREAK OUT NOW!!", CX, H - 17, "#ff4558", 1, "center");
+        }
+      } else if (t < 4.8) {
+        // --- ACT 2 (2.6s - 4.8s): INSIDE THE BURNING, COLLAPSING SHIP — REACTOR MELTDOWN! ---
+        const a2 = (t - 2.6) / 2.2;
+        ctx.save();
+        // Violently listing, dying ship deck tilt
+        ctx.translate(CX, CY);
+        ctx.rotate(Math.sin(t * 5.2) * 0.045 + 0.035);
+        ctx.translate(-CX, -CY);
+
+        ctx.drawImage(BACKDROPS[0], -32, -32);
+        // Through the cracked panoramic hangar viewport: the Enemy Warship looming outside!
+        fillPoly([[250, 56], [340, 38], [430, 50], [420, 92], [330, 102], [256, 86]], "#0c0d14");
+        fillPoly([[272, 62], [344, 48], [412, 58], [404, 82], [332, 90], [276, 78]], "#241922");
+        ctx.fillStyle = "#ff2442";
+        ctx.fillRect(284, 66, 20, 4); ctx.fillRect(322, 62, 24, 4); ctx.fillRect(366, 68, 22, 4);
+        // Enemy broadside tracers flashing across window
+        ctx.strokeStyle = "rgba(255, 58, 72, 0.85)";
+        ctx.lineWidth = 2.5;
+        const lx = Math.round(((t * 480) % (W + 140)) - 70);
+        ctx.beginPath(); ctx.moveTo(lx + 70, 62); ctx.lineTo(lx, 118); ctx.stroke();
+
+        // Burning, buckled hangar bay walls & ceiling girders
+        ctx.fillStyle = "#0b0e16";
+        ctx.fillRect(0, 0, 58, H);
+        ctx.fillRect(W - 58, 0, 58, H);
+        ctx.fillStyle = "#1b2230";
+        for (let y = 24; y < H; y += 22) {
+          ctx.fillRect(6, y, 44, 10);
+          ctx.fillRect(W - 50, y, 44, 10);
+        }
+        fillPoly([[0, 18], [W, 18], [W - 44, 48], [44, 48]], "#121622");
+        // Live red-alert reactor countdown monitor bolted to hangar wall!
+        const countdown = Math.max(0.1, 7.05 - t).toFixed(1);
+        ctx.fillStyle = "#1c060a";
+        ctx.fillRect(64, 52, 134, 24);
+        ctx.strokeStyle = "#ff2e4d";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(64, 52, 134, 24);
+        drawText("CORE MELTDOWN: " + countdown + "S", 131, 60, ((Math.floor(t * 10) & 1) ? "#ffe84d" : "#ff3858"), 1, "center");
+
+        // Burning ceiling fireballs & showering sparks inside the dying bay!
+        for (let k = 0; k < 7; k++) {
+          const sx = 64 + ((k * 61 + Math.floor(t * 20)) % (W - 128));
+          const sy = 44 + ((Math.floor(t * 180) + k * 31) % 165);
+          ctx.fillStyle = k % 2 === 0 ? "#ffe84d" : "#ff5c24";
+          ctx.fillRect(sx, sy, 2, 7);
+        }
+        for (let f = 0; f < 4; f++) {
+          const fx = 82 + f * 98;
+          const fr = 12 + Math.sin(t * 18 + f) * 5;
+          ctx.fillStyle = "rgba(255, 76, 26, 0.45)";
+          ctx.beginPath(); ctx.arc(fx, 44, fr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffe84d";
+          ctx.beginPath(); ctx.arc(fx, 42, fr * 0.45, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Reinforced drop deck floor
+        fillPoly([[38, 206], [W - 38, 206], [W, H], [0, H]], "#181d29");
+        ctx.fillStyle = "#475266";
+        ctx.fillRect(40, 206, W - 80, 3);
         ctx.fillStyle = "#ff9d2e";
         for (let x = 58; x < W - 62; x += 30) ctx.fillRect(x, 214, 16, 4);
 
-        const heroName = getSelectedHero().name;
-        const zoom = 0.88 + b1 * 0.22;
-        const heroY = Math.round(142 - b1 * 6);
-        ctx.fillStyle = "rgba(66, 248, 255, 0.15)";
-        ctx.beginPath(); ctx.arc(CX, heroY - 6, Math.round(52 + b1 * 14), 0, Math.PI * 2); ctx.fill();
-        drawHeroCharacter(CX + 4, heroY, zoom, { visorClose: 0, wind: t * 1.3, pose: "stand" });
+        // Hero standing defiant in the burning bay — camera zooms in as visor locks & shield overcharges!
+        const visorClose = Math.max(0, Math.min(1, (t - 3.45) / 0.32));
+        const zoom = 0.96 + a2 * 0.54;
+        const heroY = Math.round(146 + a2 * 44);
+        if (t >= 3.45) {
+          ctx.fillStyle = "rgba(255, 140, 43, 0.22)";
+          ctx.beginPath(); ctx.arc(CX, heroY - 12, Math.round(54 + a2 * 28), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = armor.glow;
+          ctx.lineWidth = 2;
+          for (let bolt = 0; bolt < 4; bolt++) {
+            const bx = CX + Math.sin(t * 26 + bolt * 2.1) * 78;
+            const by = 64 + bolt * 36;
+            ctx.beginPath();
+            ctx.moveTo(bx - 16, by);
+            ctx.lineTo(bx + (Math.random() - 0.5) * 22, by + 14);
+            ctx.lineTo(bx + 18, by + 28);
+            ctx.stroke();
+          }
+        }
+        drawHeroCharacter(CX + 4, heroY, zoom, { visorClose, wind: t * 2.2, pose: "stand" });
 
-        const redPulse = 0.06 + Math.abs(Math.sin(t * 6.5)) * 0.12;
-        ctx.fillStyle = "rgba(255, 38, 62, " + redPulse.toFixed(2) + ")";
+        // Flashing red emergency bay strobe
+        const redPulse = 0.09 + Math.abs(Math.sin(t * 9)) * 0.16;
+        ctx.fillStyle = "rgba(255, 34, 54, " + redPulse.toFixed(2) + ")";
         ctx.fillRect(0, 0, W, H);
+        ctx.restore();
 
-        ctx.fillStyle = "#050712";
+        ctx.fillStyle = "#050710";
         ctx.fillRect(0, 0, W, 20);
         ctx.fillRect(0, H - 38, W, 38);
         ctx.fillStyle = "#ff3858";
         ctx.fillRect(0, 20, W, 1);
         ctx.fillRect(0, H - 39, W, 1);
-        drawText("HYPERION // ORBITAL BAY 01", 10, 7, "#ff6b86", 1, "left");
+        drawText("UNS HYPERION // BAY 01 - HULL COLLAPSING", 10, 7, "#ff6b86", 1, "left");
         drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
-        if (t < 1.15) {
-          drawText("RED ALERT: ALL DROP PODS LOST! ORBITAL BLOCKADE CLOSING!", CX, H - 30, "#ff5c72", 1, "center");
-          drawText("15 WORLDS & DREADNOUGHT FLEET STANDING BETWEEN US AND OMEGA PRIMUS...", CX, H - 17, "#d4e6ff", 1, "center");
+        if (t < 3.55) {
+          drawText("AIRLOCK JAMMED!! REACTOR CRITICAL - SHIP ABOUT TO BLOW!", CX, H - 30, "#ff5c72", 1, "center");
+          drawText("EVACUATION IMPOSSIBLE - BULKHEAD LOCKED AT 400MM STEEL!", CX, H - 17, "#d4e6ff", 1, "center");
         } else {
-          drawText(heroName + ": NO POD NEEDED. I AM THE BREACHING CHARGE.", CX, H - 30, "#ffffff", 1, "center");
-          drawText("FULL ARMOR LOCKED // TARGET: OMEGA PRIMUS (30,000M)!", CX, H - 17, "#ffe84d", 1, "center");
+          drawText(heroName + ": THEN I WILL TEAR MY OWN WAY OUT!!", CX, H - 30, "#ffffff", 1, "center");
+          drawText("VISOR LOCKED // AEGIS SHIELD 200% - BRACE FOR BREAKOUT!", CX, H - 17, "#ffe84d", 1, "center");
         }
-      } else if (t < 4.2) {
-        // --- BEAT 2: DRAMATIC HERO CLOSE-UP — VISOR LOCK & AEGIS OVERCHARGE ---
-        const heroName = getSelectedHero().name;
-        const b2 = (t - 2.2) / 2.0;
+      } else if (t < 6.8) {
+        // --- ACT 3 (4.8s - 6.8s): BREAKING OUT THROUGH THE SEALED BLAST HULL JUST BEFORE DETONATION! ---
         ctx.drawImage(BACKDROPS[0], -32, -32);
-        ctx.fillStyle = "rgba(8, 14, 34, 0.55)";
-        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(PLANET_SPRITES[0], CX - 72, 68, 144, 144);
 
-        for (let k = 0; k < 24; k++) {
-          const a = (k / 24) * Math.PI * 2 + t * 0.45;
-          ctx.strokeStyle = k % 2 === 0 ? armor.glow : "#ffe84d";
-          ctx.globalAlpha = 0.22 + b2 * 0.28;
-          ctx.lineWidth = k % 3 === 0 ? 2 : 1;
-          ctx.beginPath();
-          ctx.moveTo(CX + Math.cos(a) * 48, CY - 8 + Math.sin(a) * 48);
-          ctx.lineTo(CX + Math.cos(a) * 260, CY - 8 + Math.sin(a) * 260);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-
-        const visorClose = Math.max(0, Math.min(1, (t - 2.55) / 0.34));
-        const zoom = 1.32 + b2 * 0.32;
-        drawHeroCharacter(CX + 4, Math.round(186 + b2 * 22), zoom, { visorClose, wind: t * 2.4, pose: "stand" });
-
-        if (b2 > 0.22) {
-          ctx.strokeStyle = armor.glow;
-          ctx.lineWidth = 2;
-          for (let bolt = 0; bolt < 4; bolt++) {
-            const bx = CX + (Math.sin(t * 24 + bolt * 2.1) * 94);
-            const by = 48 + bolt * 42;
-            ctx.beginPath();
-            ctx.moveTo(bx - 18, by);
-            ctx.lineTo(bx + (Math.random() - 0.5) * 26, by + 16);
-            ctx.lineTo(bx + 20, by + 32);
-            ctx.stroke();
-          }
-        }
-
-        ctx.fillStyle = "#050712";
-        ctx.fillRect(0, 0, W, 20);
-        ctx.fillRect(0, H - 38, W, 38);
-        ctx.fillStyle = armor.glow;
-        ctx.fillRect(0, 20, W, 1);
-        ctx.fillRect(0, H - 39, W, 1);
-        drawText(heroName + " // " + armor.name, 10, 7, armor.glow, 1, "left");
-        drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
-        if (t < 3.2) {
-          drawText("VISOR LOCKED // REACTOR 200% // AEGIS SHIELD PRIMED!", CX, H - 30, "#ffe84d", 1, "center");
-          drawText("ALL WEAPONS & BALLISTIC SYSTEMS GREEN!", CX, H - 17, "#42fff0", 1, "center");
-        } else {
-          drawText("AIRLOCK SEALED? 400MM TITANIUM BULKHEAD?", CX, H - 30, "#ff6b86", 1, "center");
-          drawText("WATCH ME TEAR RIGHT THROUGH IT.", CX, H - 17, "#ffffff", 1, "center");
-        }
-      } else if (t < 6.4) {
-        // --- BEAT 3: SUPERSONIC CHARGE & CATACLYSMIC TITANIUM BULKHEAD OBLITERATION! ---
-        const heroName = getSelectedHero().name;
-        ctx.drawImage(BACKDROPS[0], -32, -32);
-        ctx.drawImage(PLANET_SPRITES[0], CX - 76, 54, 152, 152);
-
-        if (t < 5.05) {
-          const charge = (t - 4.2) / 0.85;
-          ctx.fillStyle = "#141c2e";
-          ctx.fillRect(18, 22, W - 36, H - 62);
-          ctx.fillStyle = "#26324d";
-          ctx.fillRect(30, 32, W - 60, H - 82);
-          ctx.fillStyle = "#0e1424";
-          ctx.fillRect(18, CY - 16, W - 36, 32);
-          ctx.fillRect(CX - 14, 22, 28, H - 62);
-          ctx.fillStyle = ((Math.floor(t * 14)) & 1) ? "#ff2e4d" : "#9c142c";
-          ctx.fillRect(CX - 120, 44, 240, 16);
-          drawText("400MM BLAST DOOR // LOCKED", CX, 48, "#ffffff", 1, "center");
+        if (t < 5.65) {
+          const charge = (t - 4.8) / 0.85;
+          const rem = Math.max(0.1, 7.05 - t).toFixed(1);
+          // Buckled, glowing-hot 400mm titanium emergency bulkhead sealing you inside!
+          ctx.fillStyle = "#161c26";
+          ctx.fillRect(16, 22, W - 32, H - 60);
+          ctx.fillStyle = "#262f3e";
+          ctx.fillRect(28, 32, W - 56, H - 80);
+          // Fire & magma glowing through buckling door seams!
+          ctx.fillStyle = "#ff4d1a";
+          ctx.fillRect(16, CY - 4, W - 32, 8);
+          ctx.fillRect(CX - 4, 22, 8, H - 60);
+          ctx.fillStyle = "#ffe84d";
+          ctx.fillRect(16, CY - 1, W - 32, 2);
+          ctx.fillRect(CX - 1, 22, 2, H - 60);
+          // Flashing red bulkhead lock banner
+          ctx.fillStyle = ((Math.floor(t * 16)) & 1) ? "#ff2638" : "#8c1020";
+          ctx.fillRect(CX - 134, 40, 268, 18);
+          drawText("SEALED HULL // DETONATION IN " + rem + "S", CX, 45, "#ffffff", 1, "center");
           ctx.fillStyle = "#ff9d2e";
           for (let x = 36; x < W - 44; x += 26) {
             ctx.fillRect(x, H - 54, 14, 6);
-            ctx.fillRect(x, 34, 14, 6);
+            ctx.fillRect(x, 30, 14, 6);
           }
 
-          const scale = 0.78 + charge * charge * 0.92;
-          ctx.fillStyle = "rgba(66, 248, 255, " + (0.20 + charge * 0.42).toFixed(2) + ")";
-          ctx.beginPath(); ctx.arc(CX, CY + 6, Math.round(36 + charge * 64), 0, Math.PI * 2); ctx.fill();
+          // Hero rocketing straight at the bulkhead with blazing kinetic shield aura!
+          const scale = 0.82 + charge * charge * 0.96;
+          ctx.fillStyle = "rgba(255, 130, 40, " + (0.22 + charge * 0.44).toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(CX, CY + 6, Math.round(36 + charge * 68), 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = "#ffe84d";
-          ctx.lineWidth = 2 + Math.round(charge * 4);
-          ctx.beginPath(); ctx.arc(CX, CY + 6, Math.round(44 + charge * 74), 0, Math.PI * 2); ctx.stroke();
-          drawHeroCharacter(CX, Math.round(CY + 34 - charge * 26), scale, { visorClose: 1, wind: t * 3.8, pose: "stand" });
+          ctx.lineWidth = 2 + Math.round(charge * 5);
+          ctx.beginPath(); ctx.arc(CX, CY + 6, Math.round(44 + charge * 78), 0, Math.PI * 2); ctx.stroke();
+          drawHeroCharacter(CX, Math.round(CY + 34 - charge * 26), scale, { visorClose: 1, wind: t * 4.2, pose: "stand" });
         } else {
-          const st = (t - 5.05) / 1.35;
-          fillPoly([[0,0],[W,0],[W,56],[390,38],[285,62],[185,34],[95,60],[0,42]], "#141b2d");
-          fillPoly([[0,H],[W,H],[W,214],[385,232],[280,206],[180,234],[88,210],[0,224]], "#141b2d");
-          ctx.strokeStyle = "#ff7c24";
+          // CATACLYSMIC HULL BREAKOUT — BLASTING OUT OF THE DOOMED SHIP INTO OPEN SPACE!
+          const st = (t - 5.65) / 1.15;
+          fillPoly([[0, 0], [W, 0], [W, 56], [390, 36], [285, 62], [185, 32], [95, 58], [0, 42]], "#141822");
+          fillPoly([[0, H], [W, H], [W, 214], [385, 232], [280, 204], [180, 234], [88, 208], [0, 224]], "#141822");
+          // Molten glowing sheared hull edges
+          ctx.strokeStyle = "#ff5c24";
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(0, 42); ctx.lineTo(95, 60); ctx.lineTo(185, 34); ctx.lineTo(285, 62); ctx.lineTo(390, 38); ctx.lineTo(W, 56);
+          ctx.moveTo(0, 42); ctx.lineTo(95, 58); ctx.lineTo(185, 32); ctx.lineTo(285, 62); ctx.lineTo(390, 36); ctx.lineTo(W, 56);
           ctx.stroke();
 
-          const rRing = 30 + st * 240;
+          // Triple expanding breakout shockwave rings
+          const rRing = 30 + st * 255;
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = Math.max(2, Math.round(12 * (1 - st)));
           ctx.beginPath(); ctx.arc(CX, CY, rRing, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "#42fff0";
+          ctx.strokeStyle = "#ff8c2b";
           ctx.lineWidth = Math.max(2, Math.round(8 * (1 - st)));
           ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.78, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = "#ffe84d";
+          ctx.strokeStyle = "#42fff0";
           ctx.lineWidth = Math.max(1, Math.round(5 * (1 - st)));
           ctx.beginPath(); ctx.arc(CX, CY, rRing * 0.56, 0, Math.PI * 2); ctx.stroke();
 
-          drawHeroCharacter(CX, Math.round(CY + 4 + st * 22), 1.34 - st * 0.30, { visorClose: 1, wind: t * 4.6, pose: "dive" });
+          // Hero rocketing headfirst out of the breached hull into free space!
+          drawHeroCharacter(CX, Math.round(CY + 4 + st * 24), 1.36 - st * 0.34, { visorClose: 1, wind: t * 4.8, pose: "dive" });
 
+          // 52 spinning titanium hull shards flying outward!
           for (const ds of cutsceneDoorShards) {
             ctx.save();
             ctx.translate(Math.round(ds.x), Math.round(ds.y));
             ctx.rotate(ds.rot);
-            ctx.fillStyle = "#070912";
+            ctx.fillStyle = "#07090e";
             ctx.fillRect(-(ds.w >> 1) - 1, -(ds.h >> 1) - 1, ds.w + 2, ds.h + 2);
             ctx.fillStyle = ds.col;
             ctx.fillRect(-(ds.w >> 1), -(ds.h >> 1), ds.w, ds.h);
@@ -8856,51 +9063,107 @@
           }
         }
 
-        ctx.fillStyle = "#050712";
+        ctx.fillStyle = "#050710";
         ctx.fillRect(0, 0, W, 20);
         ctx.fillRect(0, H - 36, W, 36);
         ctx.fillStyle = "#ffe84d";
         ctx.fillRect(0, 20, W, 1);
         ctx.fillRect(0, H - 37, W, 1);
-        drawText(heroName + " // FALLBREAKER", 10, 7, "#42f8ff", 1, "left");
+        drawText(heroName + " // EMERGENCY BREAKOUT", 10, 7, "#ffe84d", 1, "left");
         drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
-        if (t < 5.05) {
-          drawText("ACCELERATING TO MACH 2 // AEGIS KINETIC RAM ENGAGED!", CX, H - 24, "#ffe84d", 1, "center");
+        if (t < 5.65) {
+          drawText("REACTOR OVERLOAD IMMINENT!! SMASHING THROUGH THE HULL!", CX, H - 24, "#ffe84d", 1, "center");
         } else {
-          drawText("BULKHEAD OBLITERATED!! DECOMPRESSING INTO DEEP ORBIT!", CX, H - 24, "#42fff0", 1, "center");
+          drawText("HULL BREACHED!! EJECTED CLEAR INTO DEEP ORBIT!", CX, H - 24, "#42fff0", 1, "center");
         }
-      } else if (t < 8.8) {
-        // --- BEAT 4: DRAMATIC ATMOSPHERIC PLUNGE & ENEMY INTERCEPTOR FLYBY ---
-        const dt2 = (t - 6.4) / 2.4;
+      } else if (t < 9.0) {
+        // --- ACT 4 (6.8s - 9.0s): YOUR DOWNED SHIP EXPLODES BEHIND YOU AS YOU PLUNGE FREE! ---
+        const a4 = (t - 6.8) / 2.2;
         ctx.drawImage(BACKDROPS[0], -32, -32);
 
-        for (let i = 0; i < 36; i++) {
+        // High-velocity orbital dive speed streaks
+        for (let i = 0; i < 38; i++) {
           const sx = (i * 41) % W;
-          const sy = ((i * 53 - Math.floor(t * 580)) % H + H) % H;
-          ctx.fillStyle = i % 3 === 0 ? "rgba(255, 224, 96, 0.45)" : "rgba(110, 245, 255, 0.38)";
+          const sy = ((i * 53 - Math.floor(t * 620)) % H + H) % H;
+          ctx.fillStyle = i % 3 === 0 ? "rgba(255, 200, 80, 0.48)" : "rgba(110, 245, 255, 0.36)";
           ctx.fillRect(sx, sy, 2, 16 + (i % 3) * 10);
         }
 
-        const pSize = Math.round(138 * (1 + dt2 * 0.72));
-        ctx.drawImage(PLANET_SPRITES[0], Math.round(CX - pSize / 2), Math.round(168 - dt2 * 44), pSize, pSize);
+        // Approaching planet rising from below
+        const pSize = Math.round(132 * (1 + a4 * 0.72));
+        ctx.drawImage(PLANET_SPRITES[0], Math.round(CX - pSize / 2), Math.round(170 - a4 * 46), pSize, pSize);
 
-        // Burning colossal Hyperion dreadnought receding high above!
-        const shipY = Math.round(-6 - dt2 * 110);
-        fillPoly([[48, shipY], [W - 48, shipY], [W - 86, shipY + 66], [86, shipY + 66]], "#121a30");
-        fillPoly([[86, shipY + 12], [W - 86, shipY + 12], [W - 112, shipY + 52], [112, shipY + 52]], "#2a3b66");
-        ctx.fillStyle = "#ff4d24";
-        ctx.fillRect(CX - 48, shipY + 46, 96, 12);
-        ctx.fillStyle = "#fff5b0";
-        ctx.fillRect(CX - 30, shipY + 49, 60, 6);
-        ctx.fillStyle = "#3bf7ff";
-        ctx.fillRect(92, shipY + 34, 28, 8);
-        ctx.fillRect(W - 120, shipY + 34, 28, 8);
+        // Enemy Dreadnought Warship looming ominously in upper-right distance!
+        fillPoly([[322, 34], [362, 22], [430, 26], [462, 38], [434, 52], [358, 50]], "#10121a");
+        fillPoly([[340, 34], [374, 27], [422, 30], [442, 38], [420, 46], [368, 44]], "#281c24");
+        ctx.fillStyle = "#ff2442";
+        ctx.fillRect(354, 35, 16, 3); ctx.fillRect(384, 35, 20, 3);
 
+        // --- THE DOWNED UNS HYPERION EXPLODING BEHIND YOUR DIVING HERO! ---
+        const shipY = Math.round(52 - a4 * 26);
+        if (t < 7.05) {
+          // Final critical fraction of a second before detonation — blinding white-orange fissures!
+          const pre = (t - 6.8) / 0.25;
+          fillPoly([[CX - 86, shipY - 12], [CX + 86, shipY - 12], [CX + 62, shipY + 18], [CX - 62, shipY + 18]], "#1c2434");
+          ctx.fillStyle = "#ff5c24";
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, 18 + pre * 28, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, 10 + pre * 18, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // COLOSSAL SHIP DETONATION FIREBALL & SPLITTING HULL HALVES!
+          const ex = Math.min(1, (t - 7.05) / 1.95);
+          const split = ex * 88;
+          // Left & right burning ship halves blown apart!
+          ctx.save();
+          ctx.translate(CX - 34 - split, shipY + ex * 18);
+          ctx.rotate(-0.18 - ex * 0.65);
+          fillPoly([[-56, -12], [18, -14], [10, 14], [-46, 14]], "#1d2534");
+          ctx.fillStyle = "#ff5c24"; ctx.fillRect(4, -10, 12, 22);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(CX + 34 + split, shipY + ex * 14);
+          ctx.rotate(0.18 + ex * 0.60);
+          fillPoly([[-18, -14], [56, -10], [44, 14], [-10, 14]], "#1d2534");
+          ctx.fillStyle = "#ff5c24"; ctx.fillRect(-16, -10, 12, 22);
+          ctx.restore();
+
+          // Expanding shockwave rings from the exploding ship!
+          const ringR = 26 + ex * 230;
+          ctx.strokeStyle = "rgba(255, 220, 110, " + Math.max(0, 0.9 - ex * 0.95).toFixed(2) + ")";
+          ctx.lineWidth = Math.max(1, Math.round(9 * (1 - ex)));
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, ringR, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 90, 36, " + Math.max(0, 0.8 - ex * 0.85).toFixed(2) + ")";
+          ctx.lineWidth = Math.max(1, Math.round(6 * (1 - ex)));
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, ringR * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+          // Roaring multi-layered fireball cloud
+          const fbR = Math.round(32 + Math.sin(Math.min(1, ex * 1.4) * Math.PI * 0.65) * 62);
+          const fbAlpha = Math.max(0, 1 - ex * 0.85);
+          ctx.fillStyle = "rgba(255, 68, 24, " + (fbAlpha * 0.85).toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, fbR, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255, 190, 56, " + (fbAlpha * 0.92).toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, Math.round(fbR * 0.68), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 240, " + Math.max(0, 1 - ex * 1.6).toFixed(2) + ")";
+          ctx.beginPath(); ctx.arc(CX, shipY + 2, Math.round(fbR * 0.36), 0, Math.PI * 2); ctx.fill();
+
+          // Flaming hull debris tumbling across space
+          for (const sd of cutsceneShipDebris) {
+            ctx.save();
+            ctx.translate(Math.round(sd.x), Math.round(sd.y));
+            ctx.rotate(sd.rot);
+            ctx.fillStyle = sd.col;
+            ctx.fillRect(-(sd.w >> 1), -(sd.h >> 1), sd.w, sd.h);
+            ctx.restore();
+          }
+        }
+
+        // Enemy pursuit interceptors streaking across screen
         for (const ic of cutsceneInterceptors) {
           const ix = Math.round(ic.x);
           const iy = Math.round(ic.y);
           const dir = ic.vx > 0 ? 1 : -1;
-          fillPoly([[ix - 12 * dir, iy], [ix + 10 * dir, iy - 5], [ix + 14 * dir, iy], [ix + 10 * dir, iy + 5]], "#2c344d");
+          fillPoly([[ix - 12 * dir, iy], [ix + 10 * dir, iy - 5], [ix + 14 * dir, iy], [ix + 10 * dir, iy + 5]], "#282c38");
           ctx.fillStyle = ic.col;
           ctx.fillRect(ix - 14 * dir, iy - 1, 6, 2);
           ctx.strokeStyle = "rgba(255, 56, 92, 0.72)";
@@ -8908,54 +9171,66 @@
           ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ix + dir * 56, iy + 16); ctx.stroke();
         }
 
-        const heroY = Math.round(62 + dt2 * 102);
-        const heroScale = 0.68 + dt2 * 0.92;
+        // Your hero diving headfirst away from the explosion into orbital combat!
+        const heroY = Math.round(92 + a4 * 82);
+        const heroScale = 0.72 + a4 * 0.88;
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 118, 42, 0.58)";
+        ctx.strokeStyle = "rgba(255, 118, 42, 0.62)";
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(CX - 58 * heroScale, heroY - 24 * heroScale);
-        ctx.quadraticCurveTo(CX, heroY + 62 * heroScale, CX + 58 * heroScale, heroY - 24 * heroScale);
+        ctx.moveTo(CX - 56 * heroScale, heroY - 22 * heroScale);
+        ctx.quadraticCurveTo(CX, heroY + 60 * heroScale, CX + 56 * heroScale, heroY - 22 * heroScale);
         ctx.stroke();
         ctx.strokeStyle = "rgba(66, 248, 255, 0.65)";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(CX - 46 * heroScale, heroY - 18 * heroScale);
-        ctx.quadraticCurveTo(CX, heroY + 52 * heroScale, CX + 46 * heroScale, heroY - 18 * heroScale);
+        ctx.moveTo(CX - 44 * heroScale, heroY - 16 * heroScale);
+        ctx.quadraticCurveTo(CX, heroY + 50 * heroScale, CX + 44 * heroScale, heroY - 16 * heroScale);
         ctx.stroke();
         ctx.restore();
+        drawHeroCharacter(CX, heroY, heroScale, { visorClose: 1, wind: t * 3.0, pose: "dive" });
 
-        drawHeroCharacter(CX, heroY, heroScale, { visorClose: 1, wind: t * 2.6, pose: "dive" });
-
-        ctx.fillStyle = "#050712";
+        ctx.fillStyle = "#050710";
         ctx.fillRect(0, 0, W, 20);
         ctx.fillRect(0, H - 36, W, 36);
         ctx.fillStyle = "#ff7c29";
         ctx.fillRect(0, 20, W, 1);
         ctx.fillRect(0, H - 37, W, 1);
-        drawText("ALTITUDE: 30,000M // 15 WORLDS // MACH 8", 10, 7, "#ffe84d", 1, "left");
+        drawText("UNS HYPERION LOST // ORBITAL FREEFALL MACH 8", 10, 7, "#ffe84d", 1, "left");
         drawText("SKIP [CLICK/SPACE]", W - 10, 7, "#88a4d4", 1, "right");
-        if (dt2 < 0.5) {
-          drawText("HOSTILE WARSHIPS & INTERCEPTORS INBOUND! PLUNGING THROUGH!", CX, H - 24, "#ff5c72", 1, "center");
+        if (t < 7.95) {
+          drawText("UNS HYPERION DESTROYED!! ESCAPED THE BLAST BY MILLISECONDS!", CX, H - 24, "#ff5c2b", 1, "center");
         } else {
-          drawText("SMASH EVERY PLANET & WARSHIP ALL THE WAY TO OMEGA PRIMUS!", CX, H - 24, "#42f8ff", 1, "center");
+          drawText("ENEMY WARSHIP DEPLOYING TROOPERS - HUNT THEM ALL DOWN!", CX, H - 24, "#42f8ff", 1, "center");
         }
       } else {
-        // --- BEAT 5: DRAMATIC FIRST-PERSON VISOR BOOT & WEAPONS HOT! ---
-        const dt3 = (t - 8.8) / (CUTSCENE_DUR - 8.8);
+        // --- ACT 5 (9.0s - 10.4s): SEAMLESS FIRST-PERSON VISOR BOOT DIRECTLY INTO LIVE GAMEPLAY! ---
+        const a5 = Math.max(0, Math.min(1, (t - 9.0) / (CUTSCENE_DUR - 9.0)));
         drawBackdrop(BIOMES[0]);
-        player.shieldDeploy = Math.sin(dt3 * Math.PI) * 0.62;
+        // Shield cycles smoothly down from full breakout posture to combat ready stance!
+        player.shieldDeploy = Math.max(0, (1 - a5) * 0.78);
         drawMechCockpitAndArms(BIOMES[0]);
         drawHUD(BIOMES[0]);
 
-        const barY = Math.round(dt3 * H);
-        ctx.fillStyle = "rgba(66, 248, 255, 0.38)";
-        ctx.fillRect(0, barY - 8, W, 16);
+        // Fading orange blast afterglow from the exploding ship above you
+        if (a5 < 0.65) {
+          const glowA = (1 - a5 / 0.65) * 0.32;
+          const grad = ctx.createLinearGradient(0, 0, 0, 120);
+          grad.addColorStop(0, "rgba(255, 130, 40, " + glowA.toFixed(2) + ")");
+          grad.addColorStop(1, "rgba(255, 130, 40, 0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, 120);
+        }
+
+        // Visor calibration scanline sweep handing directly into live control!
+        const barY = Math.round(a5 * H);
+        ctx.fillStyle = "rgba(66, 248, 255, 0.34)";
+        ctx.fillRect(0, barY - 7, W, 14);
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, barY - 1, W, 2);
 
         drawText("FALLBREAKER", CX, CY - 24, "#ffe84d", 2, "center");
-        drawText(dt3 < 0.55 ? "VISOR CALIBRATING..." : "WEAPONS HOT // DROP LIVE!", CX, CY + 4, "#42fff0", 1, "center");
+        drawText(a5 < 0.55 ? "BREAKOUT CONFIRMED // VISOR ONLINE" : "WEAPONS HOT // DROP LIVE!", CX, CY + 4, "#42fff0", 1, "center");
       }
 
       if (flashTimer > 0 && flashColor) {
