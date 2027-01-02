@@ -3354,7 +3354,9 @@
       EXECUTION: 8
     };
 
-    const EXEC_DUR = 3.0;
+    const EXEC_IN_DUR = 0.42;
+    const EXEC_OUT_DUR = 0.48;
+    const EXEC_DUR = 3.65;
     const EXEC_TYPES = ["implode", "oxygen_rip", "visor_crush", "point_blank"];
     const exec = {
       type: "implode",
@@ -3364,6 +3366,10 @@
       charge: 0,
       imploded: false,
       implodeTime: 0,
+      exitStart: EXEC_DUR - EXEC_OUT_DUR,
+      totalDur: EXEC_DUR,
+      startX: CX,
+      startY: CY,
       punchFlash: 0,
       hoseDetached: false,
       weaponId: "pulse",
@@ -4599,6 +4605,11 @@
       exec.charge = 0;
       exec.imploded = false;
       exec.implodeTime = 0;
+      exec.exitStart = EXEC_DUR - EXEC_OUT_DUR;
+      exec.totalDur = EXEC_DUR;
+      const impactSc = FOCAL / Math.max((o && o.z) || 24, 10);
+      exec.startX = o ? Math.max(76, Math.min(W - 76, CX + (o.x - player.x) * impactSc)) : CX;
+      exec.startY = o ? Math.max(52, Math.min(H - 64, CY + (o.y - player.y) * impactSc)) : CY;
       exec.punchFlash = 0.25;
       exec.hoseDetached = false;
       exec.enemyKind = (o && o.kind) || "enemy_trooper";
@@ -4663,7 +4674,7 @@
     }
 
     function tapExecutionStrike() {
-      if (gameState !== STATE.EXECUTION || exec.imploded) return;
+      if (gameState !== STATE.EXECUTION || exec.imploded || exec.timer < 0.15) return;
       exec.taps++;
       exec.charge = Math.min(1.0, exec.charge + 0.28);
       exec.punchFlash = 0.18;
@@ -4819,6 +4830,8 @@
       exec.imploded = true;
       exec.hoseDetached = true;
       exec.implodeTime = 0;
+      exec.exitStart = Math.max(exec.timer + 0.85, Math.min(EXEC_DUR - EXEC_OUT_DUR, exec.timer + 0.92));
+      exec.totalDur = exec.exitStart + EXEC_OUT_DUR;
       const totalBonus = 1000 + exec.bonusAwarded;
       score += 1000;
       if (score > highScore) {
@@ -4994,15 +5007,15 @@
         pushVisorMsg("ROCKET TROOPER NEUTRALIZED", "#ffae42");
       }
 
-      // 5% INTERACTIVE 3-SECOND SLOW-MOTION TROOPER EXECUTION CLOSE-UP!
-      if (gameState === STATE.PLAYING && Math.random() < 0.05) {
-        startTrooperExecution(o);
-        return;
-      }
-
       const prefix = o.kind === "enemy_glider" ? "glider" : ((o.kind === "enemy_heavy" || o.kind === "enemy_rocket") ? "heavy" : "trooper");
 
       if (cause === "shield_crush") {
+        // Execution cutscenes ONLY occur when smashing an enemy trooper with your shield!
+        if (gameState === STATE.PLAYING && Math.random() < 0.28) {
+          audio.playShieldSmash(false);
+          startTrooperExecution(o);
+          return;
+        }
         audio.playShieldSmash(false);
         audio.playGoreSplat(true);
         audio.playBoneCrack();
@@ -6601,14 +6614,25 @@
       if (zoneBannerTimer > 0) zoneBannerTimer = Math.max(0, zoneBannerTimer - dt);
 
       const biome = BIOMES[zoneIdx];
+      let execHold = 0;
+      if (gameState === STATE.EXECUTION) {
+        const inP = Math.max(0, Math.min(1, exec.timer / EXEC_IN_DUR));
+        const inE = 1 - Math.pow(1 - inP, 3);
+        const outP = exec.timer > exec.exitStart
+          ? Math.max(0, Math.min(1, (exec.timer - exec.exitStart) / EXEC_OUT_DUR))
+          : 0;
+        const outE = outP * outP * (3 - 2 * outP);
+        execHold = Math.max(0, Math.min(1, inE * (1 - outE)));
+      }
+      const playSpeed = (biome.speedBase + (sector - 1) * 18) * (player.shieldUp ? 0.86 : 1.0);
       const previewSpeed = (gameState === STATE.TITLE) ? 72 :
-        (gameState === STATE.EXECUTION) ? 16 :
+        (gameState === STATE.EXECUTION) ? (16 + (1 - execHold) * (playSpeed - 16)) :
         (gameState === STATE.CUTSCENE) ? (cutsceneTime > 7.05 ? 220 : (cutsceneTime > 6.00 ? 145 : 28)) :
         (gameState === STATE.PLANET_BREACH) ? (breach.smashed ? 260 : 145) :
         (gameState === STATE.DYING) ? 160 :
         (gameState === STATE.VICTORY) ? (victoryTime < 1.45 ? 120 : 12) :
         (gameState === STATE.PAUSED || gameState === STATE.GAMEOVER) ? 14 :
-        (biome.speedBase + (sector - 1) * 18) * (player.shieldUp ? 0.86 : 1.0);
+        playSpeed;
 
       for (const st of stars) {
         st.z -= previewSpeed * dt * (biome.isSpace ? 1.15 : 1.55);
@@ -6631,6 +6655,7 @@
       if (gameState === STATE.EXECUTION) {
         exec.timer += dt;
         if (exec.punchFlash > 0) exec.punchFlash = Math.max(0, exec.punchFlash - dt);
+        audio.updateMusic(dt * (0.68 + (1 - execHold) * 0.32), zoneIdx, !!(boss && boss.active), "play");
 
         // Slow-motion particle simulation (~0.34x motion speed for dramatic bullet-time gore!)
         const slowDt = dt * 0.34;
@@ -6659,9 +6684,22 @@
           if (oj.life <= 0) exec.o2Jets.splice(i, 1);
         }
 
+        // Gently coast background gameplay particles so the live world behind the window stays alive!
+        const bgDt = dt * (0.14 + (1 - execHold) * 0.55);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * bgDt;
+          p.y += p.vy * bgDt;
+          p.z += (p.vz - previewSpeed * 0.35) * bgDt;
+          p.life -= bgDt;
+          if (p.life <= 0 || p.z < 5) particles.splice(i, 1);
+        }
+
         // Continuous slow-mo particle stream tailored to each execution type!
         if (!exec.imploded) {
-          exec.charge = Math.min(1.0, exec.charge + dt * 0.36);
+          if (exec.timer >= EXEC_IN_DUR * 0.5) {
+            exec.charge = Math.min(1.0, exec.charge + dt * 0.35);
+          }
           if (exec.type === "oxygen_rip") {
             if (!exec.hoseDetached && exec.charge >= 0.25) {
               exec.hoseDetached = true;
@@ -6705,8 +6743,8 @@
               col: Math.random() < 0.65 ? "#e8102c" : "#800516"
             });
           }
-          // Auto-trigger cataclysmic climax at t = 2.05s (or earlier via interactive player taps!)
-          if (exec.timer >= 2.05) {
+          // Auto-trigger cataclysmic climax at t = 2.32s (0.42s smooth entry + 1.90s slow-mo, or earlier via player taps!)
+          if (exec.timer >= 2.32) {
             detonateExecutionImplosion();
           }
         } else {
@@ -6718,9 +6756,9 @@
           visorSplatters[i].dripY += 5 * dt;
         }
 
-        if (exec.timer >= EXEC_DUR) {
+        if (exec.timer >= exec.totalDur) {
           gameState = STATE.PLAYING;
-          player.iFrames = Math.max(player.iFrames, 0.8);
+          player.iFrames = Math.max(player.iFrames, 0.85);
           syncTouchShieldUI();
         }
         return;
@@ -13194,22 +13232,84 @@
       const armor = getEquippedArmor();
       const isTitan = saveData.selectedHero === "titan";
       const t = exec.timer;
-      const prog = Math.min(1, t / EXEC_DUR);
+      const totalDur = Math.max(0.5, exec.totalDur || EXEC_DUR);
+      const prog = Math.min(1, t / totalDur);
       const ch = exec.charge;
       const eType = exec.type || "implode";
+      const accentCol = eType === "oxygen_rip" ? "#42fff0" : (eType === "point_blank" ? exec.weaponCol : "#ff2e4c");
+
+      // Smooth entry (gameplay -> execution window) and smooth exit (execution window -> gameplay)!
+      const inP = Math.max(0, Math.min(1, t / EXEC_IN_DUR));
+      const inEase = 1 - Math.pow(1 - inP, 3);
+      const outP = t > exec.exitStart
+        ? Math.max(0, Math.min(1, (t - exec.exitStart) / EXEC_OUT_DUR))
+        : 0;
+      const outEase = outP * outP * (3 - 2 * outP);
+      const winEase = Math.max(0, Math.min(1, inEase * (1 - outEase)));
+
+      // Execution window smoothly expands from the shield-smashed trooper on entry, and retracts cleanly on exit!
+      const winCx = outEase > 0 ? CX : (exec.startX + (CX - exec.startX) * inEase);
+      const winCy = outEase > 0 ? CY : (exec.startY + (CY - exec.startY) * inEase);
+      const winW = Math.round(118 + (W - 118) * winEase);
+      const winH = Math.round(68 + (H - 68) * winEase);
+      const winX = Math.round(winCx - winW / 2);
+      const winY = Math.round(winCy - winH / 2);
+      const winScale = 0.54 + 0.46 * winEase;
 
       ctx.save();
       if (shakeTimer > 0) {
         ctx.translate(Math.round((Math.random() - 0.5) * 2 * shakeMag), Math.round((Math.random() - 0.5) * 2 * shakeMag));
       }
 
-      // Slow-motion live orbital backdrop darkened with tailored fatality vignette!
+      // 1. LIVE GAMEPLAY LAYER UNDERNEATH: smooth camera punch-in on entry & pull-back on exit!
+      const bgZoom = 1.0 + winEase * 0.22;
+      const bgFocusX = CX + (exec.startX - CX) * winEase * 0.42;
+      const bgFocusY = CY + (exec.startY - CY) * winEase * 0.42;
+      ctx.save();
+      ctx.translate(CX, CY);
+      ctx.scale(bgZoom, bgZoom);
+      ctx.translate(-bgFocusX, -bgFocusY);
       drawBackdrop(biome);
-      ctx.fillStyle = eType === "oxygen_rip" ? "rgba(8, 14, 34, 0.78)" : "rgba(28, 3, 10, 0.74)";
-      ctx.fillRect(0, 0, W, H);
+      drawEntities();
+      ctx.restore();
 
-      // Converging dramatic slow-motion speed lines around widescreen close-up
-      for (let k = 0; k < 28; k++) {
+      // Smoothly fade the live mech shield/weapon cockpit & blue visor HUD out on entry and back in on exit!
+      const playHudAlpha = Math.max(0, Math.min(1, 1 - winEase * 1.18));
+      if (playHudAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = playHudAlpha;
+        ctx.translate(0, Math.round((1 - playHudAlpha) * 14));
+        drawMechCockpitAndArms(biome);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = playHudAlpha;
+        drawHUD(biome);
+        ctx.restore();
+      }
+
+      // 2. SMOOTHLY FADING FATALITY VIGNETTE & EXPANDING/RETRACTING EXECUTION WINDOW
+      if (winEase > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = winEase;
+        ctx.fillStyle = eType === "oxygen_rip" ? "rgba(8, 14, 34, 0.78)" : "rgba(28, 3, 10, 0.74)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      if (winEase > 0.02) {
+        ctx.save();
+        if (winEase < 0.995) {
+          ctx.beginPath();
+          ctx.rect(winX, winY, winW, winH);
+          ctx.clip();
+        }
+        ctx.globalAlpha = Math.min(1, winEase * 1.15);
+        ctx.translate(winCx, winCy);
+        ctx.scale(winScale, winScale);
+        ctx.translate(-CX, -CY);
+
+        // Converging dramatic slow-motion speed lines around widescreen close-up
+        for (let k = 0; k < 28; k++) {
         const a = (k / 28) * Math.PI * 2 + t * 0.25;
         const rIn = exec.imploded ? (24 + exec.implodeTime * 130) : (52 - ch * 20);
         const rOut = 265;
@@ -13780,61 +13880,99 @@
         ctx.fillStyle = bj.col;
         ctx.fillRect(Math.round(bj.x) - (s >> 1), Math.round(bj.y) - (s >> 1), s, s);
       }
+        ctx.restore();
+
+        // Glowing tactical execution window aperture frame & corner brackets while opening/closing!
+        if (winEase < 0.99) {
+          const brAlpha = Math.sin(winEase * Math.PI) * 0.95;
+          ctx.save();
+          ctx.globalAlpha = brAlpha;
+          ctx.strokeStyle = accentCol;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(winX + 0.5, winY + 0.5, winW - 1, winH - 1);
+          const bLen = 14;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(winX, winY + bLen); ctx.lineTo(winX, winY); ctx.lineTo(winX + bLen, winY);
+          ctx.moveTo(winX + winW - bLen, winY); ctx.lineTo(winX + winW, winY); ctx.lineTo(winX + winW, winY + bLen);
+          ctx.moveTo(winX, winY + winH - bLen); ctx.lineTo(winX, winY + winH); ctx.lineTo(winX + bLen, winY + winH);
+          ctx.moveTo(winX + winW - bLen, winY + winH); ctx.lineTo(winX + winW, winY + winH); ctx.lineTo(winX + winW, winY + winH - bLen);
+          ctx.stroke();
+          // Subtle visor recalibration scanline sweeping across the expanding/retracting window
+          const scanY = winY + Math.round(((t * 3.8) % 1) * winH);
+          ctx.fillStyle = "rgba(140, 246, 255, 0.28)";
+          ctx.fillRect(winX, scanY, winW, 2);
+          ctx.restore();
+        }
+      }
 
       drawVisorBloodSplatters();
 
-      // Compact widescreen slow-motion execution letterbox HUD & interactive meter tailored per cutscene!
-      const accentCol = eType === "oxygen_rip" ? "#42fff0" : (eType === "point_blank" ? exec.weaponCol : "#ff2e4c");
-      ctx.fillStyle = "#060812";
-      ctx.fillRect(0, 0, W, 26);
-      ctx.fillRect(0, H - 40, W, 40);
-      ctx.fillStyle = accentCol;
-      ctx.fillRect(0, 26, W, 2);
-      ctx.fillRect(0, H - 42, W, 2);
+      // 3. SMOOTHLY SLIDING WIDESCREEN EXECUTION LETTERBOX BARS & HUD
+      const topBarH = Math.round(26 * winEase);
+      const botBarH = Math.round(40 * winEase);
+      const hudAlpha = Math.max(0, Math.min(1, (winEase - 0.30) / 0.70));
+      if (topBarH > 0) {
+        ctx.fillStyle = "#060812";
+        ctx.fillRect(0, 0, W, topBarH);
+        ctx.fillRect(0, H - botBarH, W, botBarH);
+        ctx.fillStyle = accentCol;
+        ctx.fillRect(0, topBarH, W, 2);
+        ctx.fillRect(0, H - botBarH - 2, W, 2);
+      }
 
-      const topLabel =
-        eType === "oxygen_rip"  ? "EXECUTION // OXYGEN RIP" :
-        eType === "visor_crush" ? "EXECUTION // FIST CRUSH" :
-        eType === "point_blank" ? "EXECUTION // POINT-BLANK" :
-                                  "EXECUTION // SLOW-MO";
-      drawText(topLabel, 14, 9, accentCol, 1, "left");
-      const rem = Math.max(0, 1 - t / EXEC_DUR);
-      ctx.fillStyle = "#22101a";
-      ctx.fillRect(178, 9, W - 192, 8);
-      ctx.fillStyle = exec.imploded ? "#ffe84d" : accentCol;
-      ctx.fillRect(178, 9, Math.round((W - 192) * rem), 8);
+      if (hudAlpha > 0.02) {
+        const topOff = topBarH - 26;
+        const botOff = 40 - botBarH;
+        ctx.save();
+        ctx.globalAlpha = hudAlpha;
 
-      if (!exec.imploded) {
-        const flash = ((Math.floor(elapsed * 16)) & 1);
-        const promptA =
-          eType === "oxygen_rip"  ? "CLICK / SPACE TO RIP O2 HOSE!!" :
-          eType === "visor_crush" ? "CLICK / SPACE TO SMASH VISOR!!" :
-          eType === "point_blank" ? "CLICK / SPACE TO PULL TRIGGER!!" :
-                                    "CLICK / SPACE TO CRUSH!!";
-        const promptB =
-          eType === "oxygen_rip"  ? "SUFFOCATE TROOPER IN VACUUM!" :
-          eType === "visor_crush" ? "DRIVE MECH FIST THROUGH HELMET!" :
-          eType === "point_blank" ? "JAM BARREL & EXECUTE!" :
-                                    "SHATTER HELMET & IMPLODE!";
-        const meterLabel =
-          eType === "oxygen_rip"  ? "ASPHYXIA " :
-          eType === "visor_crush" ? "CRUSH FORCE " :
-          eType === "point_blank" ? "OVERCHARGE " :
-                                    "PRESSURE ";
-        drawText(flash ? promptA : promptB, CX, H - 35, flash ? "#ffe84d" : "#ffffff", 1, "center");
+        const topLabel =
+          eType === "oxygen_rip"  ? "EXECUTION // OXYGEN RIP" :
+          eType === "visor_crush" ? "EXECUTION // FIST CRUSH" :
+          eType === "point_blank" ? "EXECUTION // POINT-BLANK" :
+                                    "EXECUTION // SLOW-MO";
+        drawText(topLabel, 14, 9 + topOff, accentCol, 1, "left");
+        const rem = Math.max(0, 1 - t / Math.max(0.1, exec.exitStart));
         ctx.fillStyle = "#22101a";
-        ctx.fillRect(72, H - 20, W - 144, 12);
-        ctx.fillStyle = ch > 0.7 ? "#ffe84d" : accentCol;
-        ctx.fillRect(72, H - 20, Math.round((W - 144) * ch), 12);
-        drawText(meterLabel + Math.round(ch * 100) + "%", CX, H - 17, "#ffffff", 1, "center");
-      } else {
-        const finishHeadline =
-          eType === "oxygen_rip"  ? "VACUUM SUFFOCATED!!" :
-          eType === "visor_crush" ? "VISOR CAVED IN!!" :
-          eType === "point_blank" ? "HEAD VAPORIZED!!" :
-                                    "HEAD IMPLODED!!";
-        drawText(finishHeadline, CX, 36, "#ffe84d", 2, "center");
-        drawText("EXECUTION +" + (1000 + exec.bonusAwarded) + " PTS!", CX, H - 24, "#42fff0", 1, "center");
+        ctx.fillRect(178, 9 + topOff, W - 192, 8);
+        ctx.fillStyle = exec.imploded ? "#ffe84d" : accentCol;
+        ctx.fillRect(178, 9 + topOff, Math.round((W - 192) * rem), 8);
+
+        if (!exec.imploded) {
+          const flash = ((Math.floor(elapsed * 16)) & 1);
+          const promptA =
+            eType === "oxygen_rip"  ? "CLICK / SPACE TO RIP O2 HOSE!!" :
+            eType === "visor_crush" ? "CLICK / SPACE TO SMASH VISOR!!" :
+            eType === "point_blank" ? "CLICK / SPACE TO PULL TRIGGER!!" :
+                                      "CLICK / SPACE TO CRUSH!!";
+          const promptB =
+            eType === "oxygen_rip"  ? "SUFFOCATE TROOPER IN VACUUM!" :
+            eType === "visor_crush" ? "DRIVE MECH FIST THROUGH HELMET!" :
+            eType === "point_blank" ? "JAM BARREL & EXECUTE!" :
+                                      "SHATTER HELMET & IMPLODE!";
+          const meterLabel =
+            eType === "oxygen_rip"  ? "ASPHYXIA " :
+            eType === "visor_crush" ? "CRUSH FORCE " :
+            eType === "point_blank" ? "OVERCHARGE " :
+                                      "PRESSURE ";
+          drawText(flash ? promptA : promptB, CX, H - 35 + botOff, flash ? "#ffe84d" : "#ffffff", 1, "center");
+          ctx.fillStyle = "#22101a";
+          ctx.fillRect(72, H - 20 + botOff, W - 144, 12);
+          ctx.fillStyle = ch > 0.7 ? "#ffe84d" : accentCol;
+          ctx.fillRect(72, H - 20 + botOff, Math.round((W - 144) * ch), 12);
+          drawText(meterLabel + Math.round(ch * 100) + "%", CX, H - 17 + botOff, "#ffffff", 1, "center");
+        } else {
+          const finishHeadline =
+            eType === "oxygen_rip"  ? "VACUUM SUFFOCATED!!" :
+            eType === "visor_crush" ? "VISOR CAVED IN!!" :
+            eType === "point_blank" ? "HEAD VAPORIZED!!" :
+                                      "HEAD IMPLODED!!";
+          drawText(finishHeadline, CX, 36 + topOff, "#ffe84d", 2, "center");
+          drawText("EXECUTION +" + (1000 + exec.bonusAwarded) + " PTS!", CX, H - 24 + botOff, "#42fff0", 1, "center");
+        }
+        ctx.restore();
       }
 
       if (flashTimer > 0 && flashColor) {

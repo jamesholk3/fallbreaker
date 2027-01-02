@@ -1,4 +1,4 @@
-const CACHE_NAME = "fallbreaker-v14";
+const CACHE_NAME = "fallbreaker-v15";
 const ASSETS = [
   "./",
   "./index.html",
