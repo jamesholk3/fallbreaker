@@ -1690,25 +1690,86 @@
       }
 
       playVictoryLanding() {
-        // Retro-thruster braking roar + heavy landing shockwave + heroic fanfare!
-        this.noise(0.95, 0.12, 420, 0.0);
-        this.tone(280, 0.85, "sawtooth", 0.07, 90, 0.1);
-        // Touchdown slam at 1.45s
-        this.noise(0.45, 0.18, 190, 1.42);
-        this.tone(140, 0.4, "triangle", 0.13, 38, 1.42);
-        // Heroic victory fanfare at 2.1s
-        const fanfare = [
-          [523.25, 0.14, 2.15],
-          [659.25, 0.14, 2.32],
-          [783.99, 0.14, 2.49],
-          [1046.5, 0.42, 2.66],
-          [783.99, 0.16, 3.12],
-          [1046.5, 0.62, 3.30]
+        // ACT 1 (0.0-2.6s): Distant dreadnought supernova boom + rising orbital shimmer
+        this.noise(1.1, 0.20, 140, 0.05);
+        this.tone(92, 1.0, "sawtooth", 0.12, 34, 0.05);
+        this.tone(220, 0.9, "triangle", 0.06, 330, 0.8);
+        this.tone(330, 0.9, "triangle", 0.055, 440, 1.2);
+
+        // ACT 2 (2.8-4.5s): Retro-thruster braking roar + heavy 3-point touchdown shockwave!
+        this.noise(1.35, 0.13, 440, 2.75);
+        this.tone(310, 1.25, "sawtooth", 0.075, 86, 2.85);
+        this.noise(0.55, 0.22, 175, 4.22);
+        this.tone(148, 0.48, "triangle", 0.15, 36, 4.22);
+        this.tone(74, 0.52, "sawtooth", 0.11, 28, 4.24);
+
+        // ACT 3 & 4 (5.0-9.8s): Soaring multi-voice heroic endgame anthem + rank award flourish!
+        const anthem = [
+          [392.00, 0.22, 5.05],
+          [523.25, 0.22, 5.30],
+          [659.25, 0.24, 5.55],
+          [783.99, 0.46, 5.82],
+          [659.25, 0.20, 6.32],
+          [783.99, 0.22, 6.55],
+          [880.00, 0.30, 6.80],
+          [1046.50, 0.58, 7.12],
+          // Rank commendation flourish at 7.85s
+          [523.25, 0.16, 7.85],
+          [659.25, 0.16, 8.02],
+          [783.99, 0.16, 8.19],
+          [1046.50, 0.28, 8.36],
+          [1318.51, 0.42, 8.68],
+          [1567.98, 0.72, 9.12]
         ];
-        for (const [f, d, dl] of fanfare) {
-          this.tone(f, d, "square", 0.07, null, dl);
+        for (const [f, d, dl] of anthem) {
+          this.tone(f, d, "square", 0.065, null, dl);
           this.tone(f * 0.5, d, "triangle", 0.06, null, dl);
+          if (dl >= 7.85) this.tone(f * 0.75, d * 0.9, "sine", 0.04, null, dl + 0.02);
         }
+      }
+
+      playBossAlarm() {
+        // Menacing orbital dreadnought klaxon + sub-bass war horn
+        for (let i = 0; i < 3; i++) {
+          const dl = i * 0.42;
+          this.tone(540, 0.18, "sawtooth", 0.09, 320, dl);
+          this.tone(270, 0.22, "square", 0.07, 160, dl + 0.04);
+        }
+        this.tone(68, 1.35, "sawtooth", 0.12, 48, 0.05);
+        this.noise(0.8, 0.10, 260, 0.1);
+      }
+
+      playBossPlasmaCharge() {
+        // Rising harmonic plasma focus whine
+        this.tone(170, 1.15, "sawtooth", 0.065, 860, 0.0);
+        this.tone(340, 1.15, "sine", 0.055, 1320, 0.04);
+        this.noise(0.9, 0.04, 1400, 0.2);
+      }
+
+      playBossPlasmaBeam() {
+        // Blinding high-energy warship plasma beam roar
+        this.noise(1.05, 0.16, 720, 0.0);
+        this.tone(145, 1.05, "sawtooth", 0.11, 88, 0.0);
+        this.tone(290, 0.95, "square", 0.065, 180, 0.02);
+      }
+
+      playBossWeakpointBreak() {
+        // Resonant weak-point armor breach + crystal shatter
+        this.noise(0.55, 0.22, 220, 0.0);
+        this.noise(0.32, 0.15, 1600, 0.04);
+        this.tone(180, 0.48, "sawtooth", 0.14, 42, 0.0);
+        [660, 880, 1175].forEach((f, i) => this.tone(f, 0.11, "square", 0.06, null, 0.08 + i * 0.05));
+      }
+
+      playBossDefeat() {
+        // Staggered 2.5s dreadnought chain-reaction detonation!
+        for (let i = 0; i < 6; i++) {
+          const dl = i * 0.36;
+          this.noise(0.45, 0.18 + i * 0.015, 190 + i * 65, dl);
+          this.tone(160 - i * 16, 0.42, "sawtooth", 0.12, 34, dl);
+        }
+        this.noise(1.05, 0.26, 130, 2.05);
+        this.tone(110, 0.95, "sawtooth", 0.16, 26, 2.05);
       }
 
       playAlienShriek() {
@@ -2919,6 +2980,45 @@
       embers: []
     };
 
+    // STAGE 15 FINAL BOSS: OBSIDIAN SOVEREIGN DREADNOUGHT WARSHIP
+    const boss = {
+      active: false,
+      defeated: false,
+      phase: "intro", // "intro" | "fight" | "dying"
+      name: "OBSIDIAN SOVEREIGN",
+      x: 0,
+      y: -14,
+      z: 290,
+      targetZ: 158,
+      vx: 0,
+      vy: 0,
+      bank: 0,
+      time: 0,
+      phaseTimer: 0,
+      coreExposed: false,
+      hullFlash: 0,
+      armorHintCd: 0,
+      missileTimer: 2.2,
+      beamTimer: 4.4,
+      trooperTimer: 2.6,
+      trooperWaveCount: 0,
+      beamState: "idle", // "idle" | "charge" | "fire"
+      beamPhaseTime: 0,
+      beamEmitterX: 0,
+      beamEmitterY: 0,
+      beamAimX: 0,
+      beamAimY: 0,
+      beamSweepDir: 1,
+      beamHitCd: 0,
+      beamBlockSoundCd: 0,
+      weakPoints: [],
+      dyingTimer: 0,
+      nextExplodeTimer: 0,
+      splitGap: 0
+    };
+    let victoryBountyAwarded = false;
+    let victoryFireworks = [];
+
     let gameState = STATE.TITLE;
     let highScore = 0;
     try {
@@ -3473,6 +3573,27 @@
       ];
       deathTime = 0;
       victoryTime = 0;
+      victoryBountyAwarded = false;
+      victoryFireworks = [];
+      boss.active = false;
+      boss.defeated = false;
+      boss.phase = "intro";
+      boss.x = 0;
+      boss.y = -14;
+      boss.z = 290;
+      boss.vx = 0;
+      boss.vy = 0;
+      boss.bank = 0;
+      boss.time = 0;
+      boss.phaseTimer = 0;
+      boss.coreExposed = false;
+      boss.hullFlash = 0;
+      boss.armorHintCd = 0;
+      boss.beamState = "idle";
+      boss.beamPhaseTime = 0;
+      boss.weakPoints = [];
+      boss.dyingTimer = 0;
+      boss.splitGap = 0;
       hitstopTimer = 0;
       shakeTimer = 0;
       shakeMag = 0;
@@ -3684,9 +3805,12 @@
         return;
       }
       if (gameState === STATE.VICTORY) {
-        if (victoryTime > 3.6) {
-          if (pt.rawY >= 214 && pt.rawY <= 248) startNewRun(true, true);
+        if (victoryTime >= 10.2) {
+          if (pt.rawY >= 166 && pt.rawY <= 185 && pt.rawX >= 214) openStore("armor");
+          else if (pt.rawY >= 220 && pt.rawY <= 250 && pt.rawX >= 214) startNewRun(true, true);
           else startNewRun(false);
+        } else if (victoryTime > 2.2) {
+          victoryTime = 10.4;
         }
         return;
       }
@@ -3775,7 +3899,7 @@
         audio.toggle();
       } else if (code === "KeyC" && !e.repeat && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
         selectHero(saveData.selectedHero === "titan" ? "valkyrie" : "titan");
-      } else if (code === "KeyB" && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
+      } else if (code === "KeyB" && (gameState === STATE.TITLE || gameState === STATE.GAMEOVER || gameState === STATE.PAUSED || (gameState === STATE.VICTORY && victoryTime >= 10.2))) {
         openStore("armor");
       } else if (code === "KeyP" || code === "Escape") {
         if (gameState === STATE.PLAYING) {
@@ -3790,8 +3914,9 @@
       } else if (code === "Space" || code === "Enter") {
         if (gameState === STATE.TITLE || gameState === STATE.GAMEOVER) {
           startNewRun(false);
-        } else if (gameState === STATE.VICTORY && victoryTime > 3.6) {
-          startNewRun(false);
+        } else if (gameState === STATE.VICTORY) {
+          if (victoryTime >= 10.2) startNewRun(false);
+          else if (victoryTime > 2.2) victoryTime = 10.4;
         } else if (gameState === STATE.DYING && deathTime > 0.65) {
           gameState = STATE.GAMEOVER;
         } else if (gameState === STATE.CUTSCENE && cutsceneTime > 0.45) {
@@ -3799,7 +3924,7 @@
           triggerFlash("#42f8ff", 0.18);
           syncTouchShieldUI();
         }
-      } else if (code === "KeyE" && gameState === STATE.VICTORY && victoryTime > 3.6) {
+      } else if (code === "KeyE" && gameState === STATE.VICTORY && victoryTime >= 10.2) {
         startNewRun(true, true);
       } else if (code === "KeyR" && (gameState === STATE.GAMEOVER || gameState === STATE.PAUSED)) {
         startNewRun(true);
@@ -4756,6 +4881,431 @@
       }
     }
 
+    // =========================================================================
+    // STAGE 15 FINAL BOSS: OBSIDIAN SOVEREIGN DREADNOUGHT WARSHIP
+    // =========================================================================
+    function getBossWeakPointWorldPos(wp) {
+      const bSin = Math.sin(boss.bank);
+      const bCos = Math.cos(boss.bank);
+      return {
+        x: boss.x + wp.dx * bCos - wp.dy * bSin,
+        y: boss.y + wp.dx * bSin + wp.dy * bCos,
+        z: boss.z
+      };
+    }
+
+    function startFinalBoss() {
+      const hpMult = 1 + (sector - 1) * 0.35;
+      boss.active = true;
+      boss.defeated = false;
+      boss.phase = "intro";
+      boss.x = 0;
+      boss.y = -32;
+      boss.z = 290;
+      boss.targetZ = 158;
+      boss.vx = 0;
+      boss.vy = 0;
+      boss.bank = 0;
+      boss.time = 0;
+      boss.phaseTimer = 0;
+      boss.coreExposed = false;
+      boss.hullFlash = 0;
+      boss.armorHintCd = 0;
+      boss.missileTimer = 2.1;
+      boss.beamTimer = 4.6;
+      boss.trooperTimer = 2.4;
+      boss.trooperWaveCount = 0;
+      boss.beamState = "idle";
+      boss.beamPhaseTime = 0;
+      boss.beamEmitterX = 0;
+      boss.beamEmitterY = 0;
+      boss.beamAimX = 0;
+      boss.beamAimY = 0;
+      boss.beamSweepDir = 1;
+      boss.beamHitCd = 0;
+      boss.beamBlockSoundCd = 0;
+      boss.dyingTimer = 0;
+      boss.nextExplodeTimer = 0;
+      boss.splitGap = 0;
+
+      boss.weakPoints = [
+        { id: "shield_l",  label: "PORT GEN",      dx: -54, dy: -8, rx: 13, ry: 12, hp: Math.round(14 * hpMult), maxHp: Math.round(14 * hpMult), color: "#42fff0", isCore: false, destroyed: false, hitFlash: 0 },
+        { id: "shield_r",  label: "STBD GEN",      dx:  54, dy: -8, rx: 13, ry: 12, hp: Math.round(14 * hpMult), maxHp: Math.round(14 * hpMult), color: "#42fff0", isCore: false, destroyed: false, hitFlash: 0 },
+        { id: "missile_l", label: "MISSILE BAY",   dx: -30, dy: 11, rx: 13, ry: 11, hp: Math.round(16 * hpMult), maxHp: Math.round(16 * hpMult), color: "#ff8c2e", isCore: false, destroyed: false, hitFlash: 0 },
+        { id: "plasma_r",  label: "PLASMA CANNON", dx:  30, dy: 11, rx: 13, ry: 11, hp: Math.round(16 * hpMult), maxHp: Math.round(16 * hpMult), color: "#e252ff", isCore: false, destroyed: false, hitFlash: 0 },
+        { id: "core",      label: "REACTOR CORE",  dx:   0, dy: -2, rx: 17, ry: 16, hp: Math.round(28 * hpMult), maxHp: Math.round(28 * hpMult), color: "#ff3355", isCore: true,  destroyed: false, hitFlash: 0 }
+      ];
+
+      // Clear ambient debris cleanly as the colossal flagship drops in!
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        if (!o.isEnemy && !o.isPickup) {
+          spawnExplosion(o.x, o.y, o.z, ["#ffffff", "#ff8c2e", "#5efaff"], 10, 42);
+          obstacles.splice(i, 1);
+        }
+      }
+
+      audio.playBossAlarm();
+      triggerShake(7.5, 0.55);
+      triggerFlash("#ff2647", 0.28);
+      zoneBannerTimer = 3.2;
+      zoneBannerText = "FINAL BOSS // OBSIDIAN SOVEREIGN";
+      zoneBannerSub = "DESTROY ALL WEAK POINTS ON THE WARSHIP!";
+      pushVisorMsg("WARNING: FLAGSHIP DREADNOUGHT!", "#ff2e4d");
+      pushVisorMsg("TARGET GLOWING WEAK POINTS!", "#ffe84d");
+    }
+
+    function spawnBossTrooperWave() {
+      boss.trooperWaveCount++;
+      // Every 4th reinforcement wave drops an emergency repair or overdrive pod!
+      if (boss.trooperWaveCount % 4 === 0) {
+        const isRepair = player.hp < player.maxHp && Math.random() < 0.78;
+        obstacles.push({
+          kind: isRepair ? "repair" : "overdrive",
+          x: (Math.random() - 0.5) * 165,
+          y: (Math.random() - 0.5) * 84,
+          z: FAR_Z - 20,
+          vx: 0, vy: 0, hitRx: 14, hitRy: 14, hp: 1, maxHp: 1,
+          sprite: isRepair ? SPRITES.repair : SPRITES.overdrive,
+          isPickup: true, shootable: false, hitFlash: 0, grazed: false
+        });
+      }
+
+      // Deploy enemy troopers from the dreadnought's ventral drop bays!
+      const roll = Math.random();
+      const hangarSide = Math.random() < 0.5 ? -1 : 1;
+      const spawnX = Math.max(-104, Math.min(104, boss.x + hangarSide * (24 + Math.random() * 24)));
+      const spawnY = Math.max(-54, Math.min(54, boss.y + 14 + (Math.random() - 0.5) * 18));
+      const spawnZ = Math.max(132, boss.z - 10);
+      const fireDelay = 0.72 + Math.random() * 0.42;
+
+      if (roll < 0.48) {
+        // Pair of orbital drop troopers
+        const count = Math.random() < 0.55 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          obstacles.push({
+            kind: "enemy_trooper",
+            x: Math.max(-108, Math.min(108, spawnX + (i - (count - 1) * 0.5) * 26)),
+            y: Math.max(-56, Math.min(56, spawnY + i * 8)),
+            z: spawnZ + i * 10,
+            vx: (Math.random() - 0.5) * 24, vy: (Math.random() - 0.5) * 14,
+            hitRx: 12, hitRy: 14, hp: 2, maxHp: 2,
+            frames: SPRITES.trooper, shootable: true, destructible: true, isEnemy: true,
+            fireTimer: fireDelay + i * 0.18, hitFlash: 0, grazed: false, points: 280
+          });
+        }
+      } else if (roll < 0.72) {
+        // Flanking glider trooper
+        const fromLeft = Math.random() < 0.5;
+        obstacles.push({
+          kind: "enemy_glider",
+          x: fromLeft ? -128 : 128,
+          y: Math.max(-52, Math.min(52, player.y * 0.5 + (Math.random() - 0.5) * 44)),
+          z: FAR_Z - 35,
+          vx: (fromLeft ? 1 : -1) * 58, vy: Math.sin(elapsed * 2) * 10,
+          hitRx: 15, hitRy: 11, hp: 2, maxHp: 2,
+          frames: SPRITES.glider, shootable: true, destructible: true, isEnemy: true,
+          fireTimer: fireDelay * 0.9, hitFlash: 0, grazed: false, points: 340
+        });
+      } else if (roll < 0.88) {
+        // Armored heavy trooper
+        obstacles.push({
+          kind: "enemy_heavy",
+          x: spawnX, y: spawnY, z: spawnZ,
+          vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 10,
+          hitRx: 14, hitRy: 15, hp: 4, maxHp: 4,
+          frames: SPRITES.heavy, shootable: true, destructible: true, isEnemy: true,
+          fireTimer: fireDelay + 0.12, hitFlash: 0, grazed: false, points: 460
+        });
+      } else {
+        // Jetpack Rocket Trooper escort
+        obstacles.push({
+          kind: "enemy_rocket",
+          x: spawnX, y: spawnY, z: spawnZ,
+          vx: (Math.random() - 0.5) * 26, vy: (Math.random() - 0.5) * 14,
+          hitRx: 15, hitRy: 15, hp: 3, maxHp: 3,
+          frames: SPRITES.rocketTrooper, shootable: true, destructible: true, isEnemy: true, isRocket: true,
+          aiming: false, aimTime: 0, fireTimer: 0.85, hitFlash: 0, grazed: false, points: 540
+        });
+      }
+      pushVisorMsg("DROPSHIP BAY: TROOPERS INBOUND!", "#ff758f");
+    }
+
+    function damageBossWeakPoint(wp, dmg, explosive = false) {
+      if (!boss.active || boss.phase !== "fight" || wp.destroyed) return;
+      if (wp.isCore && !boss.coreExposed) return;
+
+      const pos = getBossWeakPointWorldPos(wp);
+      wp.hp = Math.max(0, wp.hp - dmg);
+      wp.hitFlash = 0.14;
+      boss.hullFlash = 0.06;
+
+      const sc = FOCAL / Math.max(pos.z, 8);
+      const sx = CX + (pos.x - player.x) * sc;
+      const sy = CY + (pos.y - player.y) * sc;
+
+      spawnExplosion(pos.x, pos.y, pos.z - 4, ["#ffffff", wp.color, "#ffe84d"], explosive ? 14 : 7, explosive ? 54 : 34);
+
+      if (wp.hp <= 0) {
+        wp.destroyed = true;
+        audio.playBossWeakpointBreak();
+        triggerShake(wp.isCore ? 12 : 7.5, wp.isCore ? 0.55 : 0.34);
+        triggerFlash(wp.isCore ? "#ffe84d" : wp.color, wp.isCore ? 0.38 : 0.2);
+        hitstopTimer = wp.isCore ? 0.075 : 0.045;
+        spawnExplosion(pos.x, pos.y, pos.z - 6, ["#ffffff", "#ffe84d", wp.color, "#ff3b5c"], wp.isCore ? 48 : 30, wp.isCore ? 105 : 78);
+        spawnLonsdaleiteDrop(pos.x, pos.y, pos.z - 6, wp.isCore ? 45 : 25, wp.isCore ? 6 : 4);
+        bumpCombo(wp.isCore ? 5000 : 2000, sx, sy, wp.label + " DESTROYED!", "#ffe84d");
+        pushVisorMsg("BREACHED: " + wp.label + "!", "#42fff0");
+
+        if (wp.isCore) {
+          // FINAL BOSS DEFEATED — TRIGGER CHAIN-REACTION WARSHIP DETONATION!
+          boss.phase = "dying";
+          boss.dyingTimer = 0;
+          boss.nextExplodeTimer = 0.05;
+          boss.beamState = "idle";
+          boss.splitGap = 0;
+          enemyBolts = [];
+          score += 15000;
+          saveData.lonsdaleite += 120;
+          runLonsdaleite += 120;
+          persistSaveData();
+          if (score > highScore) {
+            highScore = score;
+            try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+          }
+          audio.playBossDefeat();
+          addFloatText("DREADNOUGHT DESTROYED!! +15000", CX, CY - 34, "#ffe84d");
+          pushVisorMsg("KILL CONFIRMED: OBSIDIAN SOVEREIGN!", "#ffe84d");
+        } else {
+          // Check if all 4 outer weak points are down -> unlock Central Reactor Core!
+          const outerRemaining = boss.weakPoints.filter((n) => !n.isCore && !n.destroyed).length;
+          if (outerRemaining === 0 && !boss.coreExposed) {
+            boss.coreExposed = true;
+            audio.playBossAlarm();
+            triggerShake(8.5, 0.45);
+            triggerFlash("#ff3355", 0.25);
+            addFloatText("REACTOR CORE EXPOSED!!", CX, CY - 36, "#ff3355");
+            pushVisorMsg("CORE EXPOSED - FINISH WARSHIP!", "#ff3355");
+          } else {
+            pushVisorMsg(outerRemaining + " WEAK POINTS REMAINING", "#ffe84d");
+          }
+        }
+      } else {
+        audio.playHit();
+        score += 35;
+      }
+    }
+
+    function triggerVictoryCampaign() {
+      altitude = 0;
+      score += 5000;
+      if (!victoryBountyAwarded) {
+        victoryBountyAwarded = true;
+        saveData.lonsdaleite += 250;
+        runLonsdaleite += 250;
+        persistSaveData();
+      }
+      if (score > highScore) {
+        highScore = score;
+        try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
+      }
+      gameState = STATE.VICTORY;
+      victoryTime = 0;
+      victoryFireworks = [];
+      audio.playVictoryLanding();
+      syncTouchShieldUI();
+    }
+
+    function updateBoss(dt, previewSpeed) {
+      if (!boss.active) return;
+      boss.time += dt;
+      if (boss.hullFlash > 0) boss.hullFlash = Math.max(0, boss.hullFlash - dt);
+      if (boss.armorHintCd > 0) boss.armorHintCd = Math.max(0, boss.armorHintCd - dt);
+      if (boss.beamHitCd > 0) boss.beamHitCd = Math.max(0, boss.beamHitCd - dt);
+      if (boss.beamBlockSoundCd > 0) boss.beamBlockSoundCd = Math.max(0, boss.beamBlockSoundCd - dt);
+      for (const wp of boss.weakPoints) {
+        if (wp.hitFlash > 0) wp.hitFlash = Math.max(0, wp.hitFlash - dt);
+        // Smoking/sparking destroyed weak-point craters!
+        if (wp.destroyed && Math.random() < dt * 16) {
+          const p = getBossWeakPointWorldPos(wp);
+          particles.push({
+            x: p.x + (Math.random() - 0.5) * 10, y: p.y + (Math.random() - 0.5) * 8, z: p.z - 4,
+            vx: (Math.random() - 0.5) * 24, vy: -18 - Math.random() * 22, vz: -16,
+            color: Math.random() < 0.5 ? "#ff6b26" : (Math.random() < 0.7 ? "#ffe84d" : "#5e6a82"),
+            size: 3, life: 0.36, maxLife: 0.36
+          });
+        }
+      }
+
+      if (boss.phase === "intro") {
+        boss.phaseTimer += dt;
+        const p = Math.min(1, boss.phaseTimer / 1.9);
+        const ease = 1 - Math.pow(1 - p, 3);
+        boss.z = 290 + (boss.targetZ - 290) * ease;
+        boss.y = -36 + (-12 - (-36)) * ease;
+        boss.x = Math.sin(boss.time * 0.9) * 14 * (1 - p);
+        if (p >= 1) {
+          boss.phase = "fight";
+          boss.phaseTimer = 0;
+        }
+        return;
+      }
+
+      if (boss.phase === "dying") {
+        boss.dyingTimer += dt;
+        boss.splitGap = Math.min(48, boss.dyingTimer * 18);
+        boss.bank = Math.sin(boss.dyingTimer * 14) * 0.08;
+        boss.nextExplodeTimer -= dt;
+        if (boss.nextExplodeTimer <= 0) {
+          boss.nextExplodeTimer = 0.16 + Math.random() * 0.12;
+          const ex = boss.x + (Math.random() - 0.5) * 128;
+          const ey = boss.y + (Math.random() - 0.5) * 40;
+          spawnExplosion(ex, ey, boss.z - 8, ["#ffffff", "#ffe84d", "#ff5c2b", "#42fff0"], 24, 92);
+          triggerShake(6.5, 0.22);
+        }
+        if (boss.dyingTimer >= 2.8) {
+          // Final colossal detonation!
+          spawnExplosion(boss.x, boss.y, boss.z - 10, ["#ffffff", "#ffe84d", "#42fff0", "#ff2e4d"], 60, 140);
+          triggerFlash("#ffffff", 0.45);
+          boss.active = false;
+          boss.defeated = true;
+          obstacles = [];
+          enemyBolts = [];
+          if (!endlessMode) {
+            triggerVictoryCampaign();
+          } else {
+            sector++;
+            altitude = START_ALTITUDE;
+            boss.defeated = false;
+            player.hp = Math.min(player.maxHp, player.hp + 2);
+            score += 4000;
+            startPlanetBreach(0);
+          }
+        }
+        return;
+      }
+
+      // --- BOSS PHASE: "fight" ---
+      // 1. Slowly fly around the screen in a smooth sweeping orbital patrol pattern!
+      const moveMult = boss.beamState === "fire" ? 0.35 : (boss.beamState === "charge" ? 0.55 : 1.0);
+      const speedScale = boss.coreExposed ? 1.22 : 1.0;
+      const targetX = Math.sin(boss.time * 0.42 * speedScale) * 56 + Math.cos(boss.time * 0.21 * speedScale) * 16;
+      const targetY = -12 + Math.sin(boss.time * 0.58 * speedScale) * 18;
+      const prevX = boss.x;
+      boss.x += (targetX - boss.x) * Math.min(1, dt * 1.45 * moveMult);
+      boss.y += (targetY - boss.y) * Math.min(1, dt * 1.45 * moveMult);
+      boss.vx = (boss.x - prevX) / Math.max(0.001, dt);
+      const targetBank = Math.max(-0.14, Math.min(0.14, boss.vx * 0.0028));
+      boss.bank += (targetBank - boss.bank) * Math.min(1, dt * 4.5);
+
+      // 2. Enemy Troopers still spawn during the boss fight!
+      boss.trooperTimer -= dt;
+      if (boss.trooperTimer <= 0) {
+        const activeEnemies = obstacles.filter((o) => o.isEnemy).length;
+        if (activeEnemies < 4) {
+          spawnBossTrooperWave();
+        }
+        boss.trooperTimer = (boss.coreExposed ? 2.8 : 3.4) + Math.random() * 1.2;
+      }
+
+      // 3. Missile Salvos from warship pods!
+      boss.missileTimer -= dt;
+      if (boss.missileTimer <= 0 && boss.beamState === "idle") {
+        const missileNode = boss.weakPoints.find((w) => w.id === "missile_l");
+        const count = boss.coreExposed ? 3 : (missileNode && !missileNode.destroyed ? 2 : 1);
+        for (let k = 0; k < count; k++) {
+          const offsetSide = count === 1 ? 0 : (k - (count - 1) * 0.5);
+          const mx = boss.x + (missileNode && !missileNode.destroyed ? -30 : 0) + offsetSide * 26;
+          const my = boss.y + 12 + (k % 2) * 5;
+          const travel = (boss.z - HIT_Z) / (previewSpeed * 1.42);
+          enemyBolts.push({
+            x: mx, y: my, z: boss.z - 10,
+            vx: ((player.x + offsetSide * 24) - mx) / Math.max(0.35, travel) * 0.88,
+            vy: ((player.y + (Math.random() - 0.5) * 16) - my) / Math.max(0.35, travel) * 0.88,
+            vz: -previewSpeed * 1.42,
+            rocket: true,
+            bossMissile: true
+          });
+          spawnExplosion(mx, my, boss.z - 10, ["#ffffff", "#ffe84d", "#ff6b26"], 8, 30);
+        }
+        audio.playRocketLaunch();
+        pushVisorMsg("BOSS: MISSILE SALVO LAUNCHED!", "#ff8c2e");
+        boss.missileTimer = (boss.coreExposed ? 2.6 : 3.3) + Math.random() * 1.1;
+      }
+
+      // 4. Sweeping / Focused Plasma Beam Attack!
+      if (boss.beamState === "idle") {
+        boss.beamTimer -= dt;
+        if (boss.beamTimer <= 0) {
+          const plasmaNode = boss.weakPoints.find((w) => w.id === "plasma_r");
+          const usePlasmaPod = plasmaNode && !plasmaNode.destroyed && !boss.coreExposed;
+          boss.beamEmitterX = usePlasmaPod ? plasmaNode.dx : 0;
+          boss.beamEmitterY = usePlasmaPod ? plasmaNode.dy : 4;
+          boss.beamState = "charge";
+          boss.beamPhaseTime = 0;
+          boss.beamAimX = player.x;
+          boss.beamAimY = player.y;
+          boss.beamSweepDir = player.x >= 0 ? -1 : 1;
+          audio.playBossPlasmaCharge();
+          pushVisorMsg("WARN: PLASMA BEAM CHARGING!", "#e252ff");
+        }
+      } else if (boss.beamState === "charge") {
+        boss.beamPhaseTime += dt;
+        // Track player gently during first 0.8s, then lock aim so player can dodge or raise shield!
+        if (boss.beamPhaseTime < 0.82) {
+          boss.beamAimX += (player.x - boss.beamAimX) * Math.min(1, dt * 3.8);
+          boss.beamAimY += (player.y - boss.beamAimY) * Math.min(1, dt * 3.8);
+        }
+        if (boss.beamPhaseTime >= 1.25) {
+          boss.beamState = "fire";
+          boss.beamPhaseTime = 0;
+          audio.playBossPlasmaBeam();
+          triggerShake(5.5, 0.45);
+          pushVisorMsg("ALERT: PLASMA BEAM FIRING!", "#ff38b8");
+        }
+      } else if (boss.beamState === "fire") {
+        boss.beamPhaseTime += dt;
+        // Slow horizontal sweep across player flight corridor!
+        boss.beamAimX = Math.max(-108, Math.min(108, boss.beamAimX + boss.beamSweepDir * 36 * dt));
+        boss.beamAimY += (player.y - boss.beamAimY) * Math.min(1, dt * 0.9);
+
+        const dist = Math.hypot(player.x - boss.beamAimX, player.y - boss.beamAimY);
+        if (dist < 26) {
+          const shieldActive = player.shieldBreakLock <= 0 && player.shieldDeploy > 0.55 && player.shieldEnergy > 0;
+          if (shieldActive) {
+            player.shieldImpact = 0.92;
+            player.shieldEnergy = Math.max(0, player.shieldEnergy - 28 * dt);
+            player.shieldCrack = Math.min(1, player.shieldCrack + 0.16 * dt);
+            if (boss.beamBlockSoundCd <= 0) {
+              boss.beamBlockSoundCd = 0.22;
+              shieldBlocks++;
+              audio.playShieldBlock();
+              spawnExplosion(player.x, player.y, HIT_Z + 12, ["#ffffff", "#42fff0", "#e252ff"], 10, 44);
+              bumpCombo(60, CX, CY - 28, "BEAM DEFLECTED!", "#42fff0");
+            }
+            if (player.shieldEnergy <= 0) {
+              player.shieldEnergy = 0;
+              player.shieldUp = false;
+              player.shieldBreakLock = 3.0;
+              audio.playShieldRecharge(3.0);
+              pushVisorMsg("SHIELD RECHARGING 3.0S", "#75d8ff");
+              syncTouchShieldUI();
+            }
+          } else if (boss.beamHitCd <= 0) {
+            boss.beamHitCd = 0.55;
+            pushVisorMsg("HULL BURN: PLASMA BEAM!", "#ff2e4d");
+            damagePlayer("enemy_blast");
+          }
+        }
+
+        if (boss.beamPhaseTime >= 1.15) {
+          boss.beamState = "idle";
+          boss.beamPhaseTime = 0;
+          boss.beamTimer = (boss.coreExposed ? 3.8 : 4.9) + Math.random() * 1.4;
+        }
+      }
+    }
+
     // Exact live screen coordinates of the enlarged overhauled gun's physical barrel/attachment muzzle!
     function getGunMuzzleScreenPos() {
       const scale = 1.06;
@@ -4833,6 +5383,21 @@
               bumpCombo(o.points + 120, osx, osy, "RAIL SHATTER!", "#ffe84d");
             }
             obstacles.splice(j, 1);
+          }
+        }
+        // Rail Pistol also pierces exposed Stage 15 Boss Warship weak points!
+        if (boss.active && boss.phase === "fight") {
+          const bsc = FOCAL / Math.max(boss.z, 8);
+          for (const wp of boss.weakPoints) {
+            if (wp.destroyed || (wp.isCore && !boss.coreExposed)) continue;
+            const pos = getBossWeakPointWorldPos(wp);
+            const wsx = CX + (pos.x - player.x) * bsc;
+            const wsy = CY + (pos.y - player.y) * bsc;
+            const hitRad = Math.max(22, wp.rx * bsc * 1.15) * mod.assistMult;
+            if (Math.hypot(wsx - player.aimX, wsy - player.aimY) < hitRad) {
+              damageBossWeakPoint(wp, 6 + mod.dmgBonus * 2, true);
+              break;
+            }
           }
         }
       } else if (w.id === "deagle") {
@@ -5662,6 +6227,30 @@
 
       if (gameState === STATE.VICTORY) {
         victoryTime += dt;
+        // Celebratory orbital fireworks bursts during Acts 3-5!
+        if (victoryTime > 5.0 && Math.random() < dt * 1.45 && victoryFireworks.length < 72) {
+          const fx = 54 + Math.random() * (W - 108);
+          const fy = 26 + Math.random() * 88;
+          const palette = ["#ffe84d", "#42fff0", "#ff52a8", "#8cf8ff", "#ffffff"];
+          const col = palette[Math.floor(Math.random() * palette.length)];
+          for (let k = 0; k < 14; k++) {
+            const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.2;
+            const spd = 18 + Math.random() * 44;
+            victoryFireworks.push({
+              x: fx, y: fy,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              col, life: 0.9 + Math.random() * 0.65, maxLife: 1.55
+            });
+          }
+        }
+        for (let i = victoryFireworks.length - 1; i >= 0; i--) {
+          const fw = victoryFireworks[i];
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+          fw.vy += 26 * dt;
+          fw.life -= dt;
+          if (fw.life <= 0) victoryFireworks.splice(i, 1);
+        }
         return;
       }
 
@@ -5787,34 +6376,42 @@
 
       // Altitude & 15-World Stage Breach Trigger (2,500M per world, alternating Warship & Planet!)
       const dropRate = previewSpeed * 0.92;
-      altitude -= dropRate * dt;
-      totalDropped += dropRate * dt;
-      score += Math.round(dropRate * dt * 0.35);
+      if (boss.active) {
+        // Hold final landing altitude at 450M until the Stage 15 Dreadnought Boss is destroyed!
+        altitude = Math.max(450, altitude - dropRate * 0.22 * dt);
+        totalDropped += dropRate * 0.22 * dt;
+      } else {
+        altitude -= dropRate * dt;
+        totalDropped += dropRate * dt;
+        score += Math.round(dropRate * dt * 0.35);
+      }
 
       const seg = START_ALTITUDE / BIOMES.length;
       const newZone = Math.min(BIOMES.length - 1, Math.max(0, Math.floor((START_ALTITUDE - altitude) / seg)));
 
-      if (newZone !== zoneIdx && altitude > 0) {
+      if (newZone !== zoneIdx && altitude > 0 && !boss.active) {
         startPlanetBreach(newZone);
         return;
       }
 
-      if (altitude <= 0) {
+      // STAGE 15 FINAL BOSS TRIGGER: OBSIDIAN SOVEREIGN DREADNOUGHT WARSHIP!
+      if (zoneIdx === BIOMES.length - 1 && !boss.active && !boss.defeated && altitude <= 1650) {
+        startFinalBoss();
+      }
+
+      if (boss.active) {
+        updateBoss(dt, previewSpeed);
+        if (gameState !== STATE.PLAYING) return;
+      }
+
+      if (altitude <= 0 && !boss.active) {
         if (!endlessMode) {
-          altitude = 0;
-          score += 5000;
-          if (score > highScore) {
-            highScore = score;
-            try { localStorage.setItem("fallbreaker_hi", String(highScore)); } catch (_) {}
-          }
-          gameState = STATE.VICTORY;
-          victoryTime = 0;
-          audio.playVictoryLanding();
-          syncTouchShieldUI();
+          triggerVictoryCampaign();
           return;
         } else {
           sector++;
           altitude = START_ALTITUDE;
+          boss.defeated = false;
           player.hp = Math.min(player.maxHp, player.hp + 1);
           score += 3000;
           startPlanetBreach(0);
@@ -5822,13 +6419,15 @@
         }
       }
 
-      spawnTimer -= dt;
-      if (spawnTimer <= 0) {
-        spawnWave();
-        // -12% reduced wave spawn cadence (+10% net vs original) + 6% faster per stage until Stage 15 endgame
-        const levelScale = Math.pow(1.06, zoneIdx);
-        const baseCadence = Math.max(0.36, (1.03 / levelScale) - (sector - 1) * 0.05);
-        spawnTimer = baseCadence * (0.82 + Math.random() * 0.36);
+      if (!boss.active) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnWave();
+          // -12% reduced wave spawn cadence (+10% net vs original) + 6% faster per stage until Stage 15 endgame
+          const levelScale = Math.pow(1.06, zoneIdx);
+          const baseCadence = Math.max(0.36, (1.03 / levelScale) - (sector - 1) * 0.05);
+          spawnTimer = baseCadence * (0.82 + Math.random() * 0.36);
+        }
       }
 
       // Update Rail beams & shell casings
@@ -5910,6 +6509,29 @@
               score += 50;
               enemyBolts.splice(j, 1);
               break;
+            }
+          }
+        }
+
+        // Check Stage 15 Boss Warship exposed weak points (and armored hull ricochets)!
+        if (!consumed && boss.active && boss.phase === "fight" && Math.abs(b.z - boss.z) < 26) {
+          const hitScale = 1.18 * (b.assistMult || 1.0);
+          for (const wp of boss.weakPoints) {
+            if (wp.destroyed || (wp.isCore && !boss.coreExposed)) continue;
+            const pos = getBossWeakPointWorldPos(wp);
+            if (Math.abs(b.x - pos.x) < wp.rx * hitScale + 7 && Math.abs(b.y - pos.y) < wp.ry * hitScale + 7) {
+              consumed = true;
+              damageBossWeakPoint(wp, b.dmg || 1, !!b.explosive);
+              break;
+            }
+          }
+          if (!consumed && Math.abs(b.x - boss.x) < 76 && Math.abs(b.y - boss.y) < 24) {
+            consumed = true;
+            audio.playHit();
+            spawnExplosion(b.x, b.y, boss.z - 5, ["#9fb8d8", "#ffffff", "#42fff0"], 4, 24);
+            if (boss.armorHintCd <= 0) {
+              boss.armorHintCd = 2.6;
+              pushVisorMsg(boss.coreExposed ? "SHOOT THE CENTRAL REACTOR CORE!" : "ARMOR DEFLECTED - HIT WEAK PTS!", "#ffe84d");
             }
           }
         }
@@ -7812,125 +8434,359 @@
 
     function drawVictoryEndingCutscene() {
       const t = victoryTime;
+      const heroName = getSelectedHero().name;
+      const rankInfo =
+        score >= 90000 ? { grade: "S+", title: "FALLBREAKER LEGEND", col: "#ffe84d" } :
+        score >= 60000 ? { grade: "S",  title: "ORBITAL APEX ACE",   col: "#42fff0" } :
+        score >= 35000 ? { grade: "A",  title: "VANGUARD COMMANDER", col: "#7cff88" } :
+                         { grade: "B",  title: "DROP CORPS VETERAN", col: "#9ed8ff" };
+
+      // =====================================================================
+      // ACT 1 (0.0s - 2.8s): ORBITAL DREADNOUGHT SUPERNOVA & FINAL RE-ENTRY!
+      // =====================================================================
+      if (t < 2.8) {
+        const p = t / 2.8;
+        ctx.fillStyle = "#040612";
+        ctx.fillRect(0, 0, W, H);
+
+        // Starfield streaking slightly upward as hero plunges toward Omega Primus
+        for (let i = 0; i < 64; i++) {
+          const sx = (i * 73 + 19) % W;
+          const sy = (((i * 41) % H) - t * (35 + (i % 4) * 18) + H * 10) % H;
+          ctx.fillStyle = i % 5 === 0 ? "#8cf8ff" : (i % 7 === 0 ? "#ffe899" : "#cfdfff");
+          ctx.fillRect(sx, sy, 1 + (i % 2), 2 + (i % 3));
+        }
+
+        // Massive curved planetary horizon of OMEGA PRIMUS rising from bottom
+        const planetY = 398 - p * 42;
+        ctx.fillStyle = "rgba(66, 248, 255, 0.24)";
+        ctx.beginPath(); ctx.arc(CX, planetY, 218, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#361854";
+        ctx.beginPath(); ctx.arc(CX, planetY, 206, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#5c2578";
+        ctx.beginPath(); ctx.arc(CX, planetY + 8, 198, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#52ffe8";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(CX, planetY, 206, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+
+        // Shattered Obsidian Sovereign Dreadnought splitting apart in upper orbit!
+        const shipX = CX + 48;
+        const shipY = 74 - p * 12;
+        const split = 12 + p * 54;
+        ctx.save();
+        ctx.translate(shipX, shipY);
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(side * split, side * p * 14);
+          ctx.rotate(side * (0.08 + p * 0.26));
+          fillPoly([[0, -22], [side * 28, -20], [side * 78, -8], [side * 96, 4], [side * 66, 18], [0, 22]], "#0d1326");
+          fillPoly([[0, -16], [side * 24, -15], [side * 66, -5], [side * 82, 4], [side * 56, 13], [0, 16]], "#2b3b60");
+          ctx.fillStyle = "#ff4558";
+          ctx.fillRect(side > 0 ? 2 : -18, -10, 16, 20);
+          ctx.restore();
+        }
+        // Expanding supernova blast rings & blinding white-gold reactor flare
+        const blastR = 16 + p * 135;
+        ctx.strokeStyle = "rgba(255, 232, 77, " + Math.max(0, 0.9 - p * 0.75).toFixed(2) + ")";
+        ctx.lineWidth = Math.max(1, 5 - p * 4);
+        ctx.beginPath(); ctx.arc(0, 0, blastR, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(66, 248, 255, " + Math.max(0, 0.85 - p * 0.7).toFixed(2) + ")";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, blastR * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+        const coreR = Math.max(4, (1 - p * 0.65) * 44 + Math.sin(t * 28) * 4);
+        ctx.fillStyle = "rgba(255, 110, 42, 0.55)";
+        ctx.beginPath(); ctx.arc(0, 0, coreR * 1.45, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe84d";
+        ctx.beginPath(); ctx.arc(0, 0, coreR * 0.88, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(0, 0, coreR * 0.46, 0, Math.PI * 2); ctx.fill();
+
+        // Tumbling fiery hull shards bursting outward
+        for (let k = 0; k < 16; k++) {
+          const ang = (k / 16) * Math.PI * 2 + 0.25;
+          const dist = 20 + p * (90 + (k % 4) * 28);
+          ctx.fillStyle = k % 3 === 0 ? "#ffe84d" : (k % 2 === 0 ? "#ff5c2b" : "#526896");
+          ctx.fillRect(Math.round(Math.cos(ang) * dist) - 2, Math.round(Math.sin(ang) * dist) - 2, 5, 4);
+        }
+        ctx.restore();
+
+        // Hero blasting away from the dreadnought supernova in blazing atmospheric re-entry fire!
+        const hx = Math.round(200 - p * 68);
+        const hy = Math.round(126 + p * 62);
+        // Blazing re-entry plasma bow wave
+        fillPoly([[hx - 48, hy + 24], [hx + 16, hy + 42], [hx + 74, hy - 34]], "rgba(255, 128, 36, 0.45)");
+        fillPoly([[hx - 32, hy + 18], [hx + 8, hy + 28], [hx + 52, hy - 22]], "rgba(255, 232, 92, 0.65)");
+        fillPoly([[hx - 18, hy + 14], [hx + 4, hy + 20], [hx + 34, hy - 14]], "rgba(66, 248, 255, 0.55)");
+        drawHeroCharacter(hx, hy, 0.78, { visorClose: 1, wind: t * 3.5, pose: "dive" });
+
+        // White transition flash into Act 2
+        if (t > 2.55) {
+          ctx.fillStyle = "rgba(255, 244, 210, " + ((t - 2.55) / 0.25).toFixed(2) + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Cinematic letterbox bars + caption
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, 22);
+        ctx.fillRect(0, H - 30, W, 30);
+        drawText("OBSIDIAN SOVEREIGN DESTROYED // FINAL RE-ENTRY", CX, H - 19, "#ffe84d", 1, "center");
+        if (t > 2.2) drawText("CLICK / SPACE TO SKIP", W - 8, 8, "#7aa8d8", 1, "right");
+        return;
+      }
+
+      // =====================================================================
+      // ACTS 2 - 5 (2.8s+): PANORAMIC OMEGA PRIMUS SURFACE FINALE!
+      // =====================================================================
+      const pt = t - 2.8;
 
       // Dramatic Widescreen Alien Exoplanet Sky (OMEGA PRIMUS Surface Horizon!)
-      ctx.fillStyle = "#160c2e";
+      ctx.fillStyle = "#120929";
       ctx.fillRect(0, 0, W, H);
-      fillPoly([[0, 36], [W, 36], [W, 118], [0, 118]], "#471952");
-      fillPoly([[0, 96], [W, 96], [W, 162], [0, 162]], "#b8325e");
-      fillPoly([[0, 140], [W, 140], [W, 188], [0, 188]], "#ff8552");
-      fillPoly([[0, 168], [W, 168], [W, 198], [0, 198]], "#ffd86b");
+      fillPoly([[0, 32], [W, 32], [W, 114], [0, 114]], "#3d164e");
+      fillPoly([[0, 92], [W, 92], [W, 158], [0, 158]], "#ad2d5b");
+      fillPoly([[0, 138], [W, 138], [W, 186], [0, 186]], "#ff7d4d");
+      fillPoly([[0, 166], [W, 166], [W, 198], [0, 198]], "#ffd86b");
 
-      // Distant twin moons across widescreen exoplanet sky
+      // Shimmering animated alien aurora ribbons across the upper sky!
+      ctx.save();
+      for (let band = 0; band < 2; band++) {
+        ctx.strokeStyle = band === 0 ? "rgba(66, 255, 232, 0.24)" : "rgba(182, 110, 255, 0.20)";
+        ctx.lineWidth = 10 - band * 3;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const y = 34 + band * 18 + Math.sin(x * 0.018 + t * (1.2 + band * 0.4)) * 12;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Distant twin moons + ringed gas giant glow
       ctx.fillStyle = "#69e8ff";
-      ctx.beginPath(); ctx.arc(386, 54, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(388, 52, 24, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#1c4a8a";
-      ctx.beginPath(); ctx.arc(394, 58, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(396, 56, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(140, 248, 255, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(388, 54, 40, 7, -0.22, 0, Math.PI * 2); ctx.stroke();
+
       ctx.fillStyle = "#ffe899";
-      ctx.beginPath(); ctx.arc(82, 44, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(82, 42, 11, 0, Math.PI * 2); ctx.fill();
+
+      // Burning dreadnought wreckage trails streaking across the distant sky like shooting stars!
+      for (let m = 0; m < 4; m++) {
+        const mp = ((pt * 0.26 + m * 0.31) % 1.4);
+        const mx = Math.round(420 - mp * 260 + m * 35);
+        const my = Math.round(18 + mp * 115 + (m % 2) * 14);
+        if (my < 176) {
+          ctx.strokeStyle = "rgba(255, 168, 66, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 22, my - 10); ctx.stroke();
+          ctx.fillStyle = "#ffe84d";
+          ctx.fillRect(mx - 1, my - 1, 3, 3);
+        }
+      }
+
+      // ACT 3+ (t >= 5.2s): Allied Rescue Fleet V-Formation Flyby & Celebratory Fireworks!
+      if (t >= 5.2) {
+        const ft = t - 5.2;
+        const fleetCycle = (ft * 78) % (W + 240);
+        const leadX = -90 + fleetCycle;
+        const leadY = 66 + Math.sin(t * 1.4) * 5;
+        const offsets = [[0, 0], [-24, -12], [-24, 12], [-48, -22], [-48, 22]];
+        for (const [ox, oy] of offsets) {
+          const sx = Math.round(leadX + ox);
+          const sy = Math.round(leadY + oy);
+          if (sx < -40 || sx > W + 40) continue;
+          // Cyan plasma contrail
+          ctx.fillStyle = "rgba(66, 255, 240, 0.38)";
+          ctx.fillRect(sx - 34, sy, 28, 2);
+          // Sleek Allied Cruiser silhouette
+          fillPoly([[sx + 10, sy + 1], [sx - 6, sy - 4], [sx - 2, sy + 1], [sx - 6, sy + 6]], "#d8e9ff");
+          ctx.fillStyle = "#42fff0";
+          ctx.fillRect(sx - 6, sy, 4, 2);
+        }
+
+        // Celebratory Fireworks in the sky!
+        for (const fw of victoryFireworks) {
+          const a = Math.max(0, Math.min(1, fw.life / fw.maxLife));
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = fw.col;
+          ctx.fillRect(Math.round(fw.x), Math.round(fw.y), 2, 2);
+          ctx.restore();
+        }
+      }
 
       // Jagged alien mountain silhouettes & glowing crystal spires across 480px width
-      fillPoly([[0,194],[44,148],[96,178],[156,138],[222,174],[292,142],[356,174],[418,144],[W,168],[W,198],[0,198]], "#29143d");
-      fillPoly([[62,192],[70,154],[78,192]], "#42fff0");
-      fillPoly([[192,192],[200,158],[208,192]], "#42fff0");
-      fillPoly([[376,192],[386,152],[396,192]], "#42fff0");
+      fillPoly([[0,194],[44,148],[96,178],[156,138],[222,174],[292,142],[356,174],[418,144],[W,168],[W,198],[0,198]], "#251238");
+      fillPoly([[62,192],[70,152],[78,192]], "#42fff0");
+      fillPoly([[192,192],[200,156],[208,192]], "#42fff0");
+      fillPoly([[376,192],[386,150],[396,192]], "#42fff0");
+      fillPoly([[314,192],[320,164],[326,192]], "#8cf8ff");
 
       // Fractured planet surface ground plane
-      fillPoly([[0, 194], [W, 194], [W, H], [0, H]], "#221836");
-      fillPoly([[0, 200], [W, 200], [W, 224], [0, 224]], "#3b2654");
+      fillPoly([[0, 194], [W, 194], [W, H], [0, H]], "#1f1533");
+      fillPoly([[0, 200], [W, 200], [W, 224], [0, 224]], "#382352");
       ctx.fillStyle = "#52ffe8";
       ctx.fillRect(0, 194, W, 2);
 
-      if (t < 1.55) {
-        // --- SHOT 1: TERMINAL RETRO-THRUSTER DESCENT & 3-POINT LANDING IMPACT! ---
-        const lt = Math.min(1, t / 1.42);
-        const heroY = Math.round(-36 + lt * lt * 212);
+      // ACT 2 (2.8s - 4.35s): Terminal Retro-Thruster Descent & 3-Point Landing Impact!
+      if (t < 4.35) {
+        const lt = Math.min(1, pt / 1.45);
+        const heroY = Math.round(-36 + lt * lt * 204);
         if (lt < 0.98) {
-          fillPoly([[CX - 18, heroY + 14], [CX, heroY + 86], [CX + 18, heroY + 14]], "#3bf7ff");
-          fillPoly([[CX - 9, heroY + 18], [CX, heroY + 62], [CX + 9, heroY + 18]], "#ffffff");
+          fillPoly([[CX - 20, heroY + 14], [CX, heroY + 92], [CX + 20, heroY + 14]], "#3bf7ff");
+          fillPoly([[CX - 10, heroY + 18], [CX, heroY + 66], [CX + 10, heroY + 18]], "#ffffff");
         }
-        drawHeroCharacter(CX, heroY, 0.88, { visorClose: 1, wind: t * 2, pose: lt > 0.85 ? "crouch" : "dive" });
-        if (t > 1.38) {
-          ctx.fillStyle = "rgba(255, 240, 180, 0.55)";
+        drawHeroCharacter(CX, heroY, 0.88, { visorClose: 1, wind: t * 2.2, pose: lt > 0.84 ? "crouch" : "dive" });
+        if (t > 4.18) {
+          ctx.fillStyle = "rgba(255, 240, 180, 0.65)";
           ctx.fillRect(0, 0, W, H);
         }
-      } else {
-        // --- SHOT 2 & 3: HEROIC LANDING SHOCKWAVE -> STANDING UP & VISOR RETRACT ---
-        const st = t - 1.55;
-        const standBlend = Math.max(0, Math.min(1, (st - 0.55) / 0.55));
-        const visorOpen = Math.max(0, Math.min(1, (st - 1.25) / 0.45));
-        const slide = Math.max(0, Math.min(1, (st - 1.75) / 0.45));
-        const heroX = Math.round(CX - slide * (CX - 108));
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, 22);
+        ctx.fillRect(0, H - 30, W, 30);
+        drawText("RETRO-THRUSTERS ENGAGED // OMEGA PRIMUS APPROACH", CX, H - 19, "#42fff0", 1, "center");
+        drawText("CLICK / SPACE TO SKIP", W - 8, 8, "#7aa8d8", 1, "right");
+        return;
+      }
 
-        if (st < 1.2) {
-          const rad = 28 + st * 155;
-          ctx.strokeStyle = "#ffe89e";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(heroX, 242, rad, rad * 0.2, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+      // ACTS 2B - 5 (4.35s+): Touchdown Shockwave -> Hero Rises -> Rank Ceremony -> Victory Debrief!
+      const st = t - 4.35;
+      const standBlend = Math.max(0, Math.min(1, (st - 0.85) / 0.75));
+      const visorOpen = Math.max(0, Math.min(1, (st - 1.85) / 0.65));
+      const slide = Math.max(0, Math.min(1, (t - 7.4) / 0.65));
+      const heroX = Math.round(CX - slide * (CX - 104));
 
-        ctx.strokeStyle = "#52ffe8";
+      // Expanding dual golden & cyan landing shockwaves!
+      if (st < 1.45) {
+        const rad = 26 + st * 165;
+        ctx.strokeStyle = "#ffe89e";
+        ctx.lineWidth = Math.max(1, 3.5 - st * 2);
+        ctx.beginPath(); ctx.ellipse(heroX, 242, rad, rad * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#42fff0";
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(heroX - 54, 246); ctx.lineTo(heroX - 18, 238); ctx.lineTo(heroX + 24, 240); ctx.lineTo(heroX + 58, 248);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(heroX, 242, rad * 0.68, rad * 0.14, 0, 0, Math.PI * 2); ctx.stroke();
+      }
 
-        // Active Fallbreaker rises proudly on the left!
-        drawHeroCharacter(heroX, 168, 0.88, {
-          visorClose: 1 - visorOpen,
-          wind: t,
-          pose: standBlend < 0.5 ? "crouch" : "stand"
-        });
+      // Glowing crystalline touchdown crater fractures beneath hero's boots
+      ctx.strokeStyle = "#52ffe8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(heroX - 58, 246); ctx.lineTo(heroX - 18, 238); ctx.lineTo(heroX + 24, 240); ctx.lineTo(heroX + 62, 248);
+      ctx.stroke();
 
-        if (st < 2.05) {
-          ctx.fillStyle = "#050712";
-          ctx.fillRect(0, 0, W, 20);
-          ctx.fillRect(0, H - 30, W, 30);
-          drawText(
-            st < 1.1 ? "TOUCHDOWN // OMEGA PRIMUS SURFACE" : "ALL 15 WORLDS CONQUERED // VICTORY!",
-            CX, H - 18, "#ffe84d", 1, "center"
-          );
-        } else {
-          // Widescreen Right-Side Victory Debrief Card while Valkyrie stands proudly on the left!
-          const px = 214;
-          const pw = 252;
-          const pcx = px + pw / 2;
-          ctx.fillStyle = "rgba(7, 11, 28, 0.90)";
-          ctx.fillRect(px, 14, pw, 242);
-          ctx.fillStyle = "#42fff0";
-          ctx.fillRect(px, 14, pw, 2);
-          ctx.fillRect(px, 254, pw, 2);
+      // Active Fallbreaker standing proudly on Omega Primus!
+      drawHeroCharacter(heroX, 168, 0.88, {
+        visorClose: 1 - visorOpen,
+        wind: t,
+        pose: standBlend < 0.5 ? "crouch" : "stand"
+      });
 
-          drawText("MISSION COMPLETE", pcx, 24, "#ffe84d", 2, "center");
-          drawText("ALL 15 WORLDS // OMEGA PRIMUS!", pcx, 45, "#42fff0", 1, "center");
+      if (t < 7.8) {
+        // ACT 2B & ACT 3 (4.35s - 7.8s): Touchdown -> Hero Rises -> Allied Fleet Flyby!
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, 22);
+        ctx.fillRect(0, H - 30, W, 30);
+        const cap = t < 5.4
+          ? "TOUCHDOWN // OMEGA PRIMUS SURFACE LIBERATED"
+          : (heroName + " // ALLIED FLEET INBOUND // 15 WORLDS WON!");
+        drawText(cap, CX, H - 19, t < 5.4 ? "#ffe84d" : "#42fff0", 1, "center");
+        drawText("CLICK / SPACE TO SKIP", W - 8, 8, "#7aa8d8", 1, "right");
+      } else if (t < 10.2) {
+        // ACT 4 (7.8s - 10.2s): LEGENDARY RANK COMMENDATION & ENDGAME BOUNTY CEREMONY!
+        const ct = t - 7.8;
+        const pop = Math.min(1, ct / 0.35);
+        const badgeCx = 328;
+        const badgeCy = 112;
 
-          drawText("SCORE: " + String(score).padStart(7, "0"), pcx, 63, "#ffffff", 1, "center");
-          drawText("BEST : " + String(highScore).padStart(7, "0"), pcx, 76, "#ffe84d", 1, "center");
-
-          ctx.fillStyle = "#263c6e";
-          ctx.fillRect(px + 16, 90, pw - 32, 1);
-
-          drawText("ENEMIES SHREDDED: " + enemiesDestroyed, pcx, 99, "#ff6b86", 1, "center");
-          drawText("ROCKS SMASHED   : " + rocksSmashed, pcx, 112, "#9ef6ff", 1, "center");
-          drawText("SHIELD BLOCKS   : " + shieldBlocks, pcx, 125, "#47ff94", 1, "center");
-          drawText("RARE WEAPONS    : " + rareWeaponsFound, pcx, 138, "#ffe84d", 1, "center");
-          drawText("LONSDALEITE     : +" + runLonsdaleite + " (^" + saveData.lonsdaleite + ")", pcx, 152, "#8cf8ff", 1, "center");
-          drawText("PRESS [B] OR STORE FOR ARMORY", pcx, 168, "#c07cff", 1, "center");
-
-          if (((Math.floor(elapsed * 3.5)) & 1) === 0) {
-            ctx.fillStyle = "#198cff";
-            ctx.fillRect(px + 20, 186, pw - 40, 22);
-            drawText("CLICK / SPACE: PLAY AGAIN", pcx, 194, "#ffffff", 1, "center");
-          }
-          ctx.fillStyle = "#1c3354";
-          ctx.fillRect(px + 20, 216, pw - 40, 24);
-          ctx.strokeStyle = "#42fff0";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px + 20, 216, pw - 40, 24);
-          drawText("CLICK HERE / E: ENDLESS", pcx, 225, "#42fff0", 1, "center");
+        // Rotating golden victory light rays behind the commendation medal
+        ctx.save();
+        ctx.translate(badgeCx, badgeCy);
+        ctx.rotate(t * 0.45);
+        for (let r = 0; r < 12; r++) {
+          ctx.rotate((Math.PI * 2) / 12);
+          fillPoly([[0, 0], [-7, -92 * pop], [7, -92 * pop]], "rgba(255, 232, 77, 0.14)");
         }
+        ctx.restore();
+
+        // Commendation Crest Card
+        const cw = Math.round(234 * pop);
+        const ch = Math.round(138 * pop);
+        ctx.fillStyle = "rgba(8, 12, 32, 0.90)";
+        ctx.fillRect(badgeCx - (cw >> 1), badgeCy - (ch >> 1), cw, ch);
+        ctx.strokeStyle = rankInfo.col;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(badgeCx - (cw >> 1), badgeCy - (ch >> 1), cw, ch);
+
+        if (pop >= 0.92) {
+          drawText("CAMPAIGN COMPLETE", badgeCx, badgeCy - 56, "#42fff0", 1, "center");
+          drawText("RANK " + rankInfo.grade, badgeCx, badgeCy - 34, rankInfo.col, 3, "center");
+          drawText(rankInfo.title, badgeCx, badgeCy + 2, "#ffffff", 1, "center");
+          drawText("BOSS SLAIN: OBSIDIAN SOVEREIGN", badgeCx, badgeCy + 20, "#ff758f", 1, "center");
+          drawText("ENDGAME BOUNTY: +250 LSD!", badgeCx, badgeCy + 38, "#8cf8ff", 1, "center");
+          drawText("DREADNOUGHT KILL: +120 LSD!", badgeCx, badgeCy + 51, "#ffe84d", 1, "center");
+        }
+
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, 22);
+        ctx.fillRect(0, H - 30, W, 30);
+        drawText("HONOR ROLL // CHAMPION OF THE ORBITAL CORPS", CX, H - 19, "#ffe84d", 1, "center");
+        drawText("CLICK / SPACE TO SKIP", W - 8, 8, "#7aa8d8", 1, "right");
+      } else {
+        // ACT 5 (10.2s+): GRAND LIVING VICTORY DEBRIEF CARD!
+        const px = 214;
+        const pw = 254;
+        const pcx = px + pw / 2;
+        ctx.fillStyle = "rgba(7, 11, 28, 0.92)";
+        ctx.fillRect(px, 10, pw, 250);
+        ctx.fillStyle = rankInfo.col;
+        ctx.fillRect(px, 10, pw, 2);
+        ctx.fillStyle = "#42fff0";
+        ctx.fillRect(px, 258, pw, 2);
+
+        drawText("MISSION COMPLETE", pcx, 18, "#ffe84d", 2, "center");
+        drawText("RANK " + rankInfo.grade + " // " + rankInfo.title, pcx, 38, rankInfo.col, 1, "center");
+        drawText("BOSS SLAIN: OBSIDIAN SOVEREIGN", pcx, 50, "#ff758f", 1, "center");
+
+        ctx.fillStyle = "#263c6e";
+        ctx.fillRect(px + 14, 62, pw - 28, 1);
+
+        drawText("SCORE: " + String(score).padStart(7, "0"), pcx, 68, "#ffffff", 1, "center");
+        drawText("BEST : " + String(highScore).padStart(7, "0"), pcx, 80, "#ffe84d", 1, "center");
+
+        ctx.fillStyle = "#263c6e";
+        ctx.fillRect(px + 14, 92, pw - 28, 1);
+
+        drawText("ENEMIES SHREDDED: " + enemiesDestroyed, pcx, 98, "#ff6b86", 1, "center");
+        drawText("ROCKS SMASHED   : " + rocksSmashed, pcx, 110, "#9ef6ff", 1, "center");
+        drawText("SHIELD BLOCKS   : " + shieldBlocks, pcx, 122, "#47ff94", 1, "center");
+        drawText("RARE WEAPONS    : " + rareWeaponsFound, pcx, 134, "#ffe84d", 1, "center");
+        drawText("LONSDALEITE     : +" + runLonsdaleite + " (^" + saveData.lonsdaleite + ")", pcx, 148, "#8cf8ff", 1, "center");
+
+        // Clickable Armory Store button
+        ctx.fillStyle = "#2a1647";
+        ctx.fillRect(px + 20, 165, pw - 40, 18);
+        ctx.strokeStyle = "#c07cff";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 20, 165, pw - 40, 18);
+        drawText("CLICK / B: ARMORY STORE", pcx, 171, "#d9a6ff", 1, "center");
+
+        const playPulse = ((Math.floor(elapsed * 3.5)) & 1) === 0;
+        ctx.fillStyle = playPulse ? "#198cff" : "#1368c9";
+        ctx.fillRect(px + 20, 190, pw - 40, 22);
+        ctx.strokeStyle = playPulse ? "#ffe84d" : "#7ceeff";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 20, 190, pw - 40, 22);
+        drawText("CLICK / SPACE: PLAY AGAIN", pcx, 198, "#ffffff", 1, "center");
+        ctx.fillStyle = "#1c3354";
+        ctx.fillRect(px + 20, 220, pw - 40, 24);
+        ctx.strokeStyle = "#42fff0";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 20, 220, pw - 40, 24);
+        drawText("CLICK HERE / E: ENDLESS", pcx, 229, "#42fff0", 1, "center");
       }
     }
 
@@ -9076,9 +9932,229 @@
       }
     }
 
+    function drawBossWarship() {
+      const sc = FOCAL / Math.max(boss.z, 12);
+      const sx = Math.round(CX + (boss.x - player.x) * sc);
+      const sy = Math.round(CY + (boss.y - player.y) * sc);
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 10);
+      const split = boss.splitGap || 0;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(boss.bank);
+      ctx.scale(sc, sc);
+
+      // Engine thruster plumes roaring behind the rear nacelles
+      for (const side of [-1, 1]) {
+        const fl = 14 + Math.sin(elapsed * 32 + side) * 4;
+        fillPoly([[side * (42 + split * 0.6), -18], [side * (56 + split * 0.6), -18], [side * (49 + split * 0.6), -18 - fl]], "rgba(66, 248, 255, 0.72)");
+        fillPoly([[side * (45 + split * 0.6), -18], [side * (53 + split * 0.6), -18], [side * (49 + split * 0.6), -18 - fl * 0.6]], "#ffffff");
+      }
+
+      // Colossal left & right obsidian dreadnought hull halves (split apart when dying!)
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * split, side * split * 0.12);
+        ctx.rotate(side * split * 0.005);
+
+        // Outer heavy armored dreadnought wing & prow
+        fillPoly([
+          [0, -24], [side * 22, -23], [side * 58, -15], [side * 78, -4],
+          [side * 74, 12], [side * 52, 20], [side * 24, 24], [0, 26]
+        ], "#0a0e1d");
+        fillPoly([
+          [0, -20], [side * 20, -19], [side * 54, -12], [side * 73, -2],
+          [side * 69, 9], [side * 48, 16], [side * 22, 19], [0, 21]
+        ], boss.hullFlash > 0 ? "#485d87" : "#1d2844");
+        fillPoly([
+          [0, -15], [side * 18, -14], [side * 46, -8], [side * 62, -1],
+          [side * 44, 10], [side * 18, 14], [0, 15]
+        ], "#324369");
+
+        // Crimson Sovereign war stripes & armored ribs
+        fillPoly([[side * 16, -15], [side * 42, -10], [side * 40, -6], [side * 16, -11]], "#8c152d");
+        ctx.fillStyle = "#526896";
+        ctx.fillRect(side > 0 ? 18 : -38, -2, 20, 2);
+        ctx.fillRect(side > 0 ? 40 : -62, 2, 22, 2);
+
+        // Upper Command Citadel Tower & menacing crimson bridge slits
+        fillPoly([[0, -27], [side * 15, -27], [side * 19, -15], [0, -15]], "#141d34");
+        fillPoly([[0, -24], [side * 12, -24], [side * 14, -17], [0, -17]], "#4a5f8c");
+        ctx.fillStyle = "#ff2e4d";
+        ctx.fillRect(side > 0 ? 2 : -11, -22, 9, 2.5);
+
+        // Ventral Trooper Dropship Hangar Bay (glowing amber/red bay doors)
+        ctx.fillStyle = "#080b16";
+        ctx.fillRect(side > 0 ? 14 : -34, 14, 20, 6);
+        ctx.fillStyle = "rgba(255, 110, 48, 0.72)";
+        ctx.fillRect(side > 0 ? 16 : -32, 16, 16, 2.5);
+
+        ctx.restore();
+      }
+
+      // Central Reactor Core bay (armored shutters while outer 4 weak points stand -> open blazing core in Phase 2!)
+      const coreWp = boss.weakPoints.find((w) => w.isCore);
+      if (split < 14 && coreWp) {
+        if (!boss.coreExposed && !coreWp.destroyed) {
+          // Heavy interlocked blast doors protecting the core
+          ctx.fillStyle = "#10172b";
+          ctx.fillRect(-13, -13, 26, 24);
+          ctx.fillStyle = "#3a4c74";
+          ctx.fillRect(-11, -11, 10, 20);
+          ctx.fillRect(1, -11, 10, 20);
+          ctx.fillStyle = "#ff8c2e";
+          ctx.fillRect(-1, -10, 2, 18);
+          // Subtle blue shield shimmer while outer generators are online
+          ctx.strokeStyle = "rgba(66, 248, 255, " + (0.35 + pulse * 0.35).toFixed(2) + ")";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(-14, -14, 28, 26);
+        } else if (coreWp.destroyed) {
+          ctx.fillStyle = "#09060d";
+          ctx.beginPath(); ctx.arc(0, -2, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ff6b26";
+          ctx.beginPath(); ctx.arc(0, -2, 5 + pulse * 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Render all 5 Weak Points directly on the warship chassis
+      for (const wp of boss.weakPoints) {
+        if (wp.isCore && !boss.coreExposed && !wp.destroyed) continue;
+        const sideShift = wp.dx === 0 ? 0 : (wp.dx < 0 ? -split : split);
+        const wx = wp.dx + sideShift;
+        const wy = wp.dy;
+
+        if (wp.destroyed) {
+          // Charred smoking hull breach crater
+          ctx.fillStyle = "#07060d";
+          ctx.beginPath(); ctx.arc(wx, wy, wp.isCore ? 12 : 8.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#9c2a12";
+          ctx.beginPath(); ctx.arc(wx, wy, wp.isCore ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ff8c2e";
+          ctx.fillRect(wx - 2, wy - 2, 4, 4);
+          continue;
+        }
+
+        const r = wp.isCore ? 12 : 8.5;
+        // Glowing outer energy halo
+        ctx.fillStyle = wp.hitFlash > 0 ? "#ffffff" : wp.color;
+        ctx.globalAlpha = 0.28 + pulse * 0.24;
+        ctx.beginPath(); ctx.arc(wx, wy, r + 4.5 + pulse * 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Armored collar ring + bright glowing core crystal/emitter
+        ctx.fillStyle = "#0a0d1a";
+        ctx.beginPath(); ctx.arc(wx, wy, r + 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = wp.hitFlash > 0 ? "#ffffff" : wp.color;
+        ctx.beginPath(); ctx.arc(wx, wy, r - 1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = wp.isCore ? "#ffe84d" : "#ffffff";
+        ctx.beginPath(); ctx.arc(wx, wy, Math.max(2.5, r * 0.45), 0, Math.PI * 2); ctx.fill();
+
+        // Pulsing holographic target lock diamond so players immediately spot every weak point!
+        const dr = r + 5.5 + pulse * 2;
+        ctx.strokeStyle = wp.hitFlash > 0 ? "#ffffff" : (wp.isCore ? "#ffe84d" : wp.color);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy - dr);
+        ctx.lineTo(wx + dr, wy);
+        ctx.lineTo(wx, wy + dr);
+        ctx.lineTo(wx - dr, wy);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Crisp micro HP bar directly above the weak point
+        const bw = wp.isCore ? 30 : 20;
+        const bx = wx - bw * 0.5;
+        const by = wy - dr - 6;
+        ctx.fillStyle = "#070914";
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 4.5);
+        ctx.fillStyle = wp.isCore ? "#ff3355" : wp.color;
+        ctx.fillRect(bx, by, Math.max(1, bw * (wp.hp / wp.maxHp)), 2.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawBossPlasmaBeam() {
+      if (!boss.active || boss.phase !== "fight" || boss.beamState === "idle") return;
+      const bSin = Math.sin(boss.bank);
+      const bCos = Math.cos(boss.bank);
+      const emWorldX = boss.x + boss.beamEmitterX * bCos - boss.beamEmitterY * bSin;
+      const emWorldY = boss.y + boss.beamEmitterX * bSin + boss.beamEmitterY * bCos;
+      const emSc = FOCAL / Math.max(boss.z, 12);
+      const ex = Math.round(CX + (emWorldX - player.x) * emSc);
+      const ey = Math.round(CY + (emWorldY - player.y) * emSc);
+
+      // Project aimed target corridor point near the player's plane (z = 26)
+      const tgtSc = FOCAL / 38;
+      const tx = Math.round(CX + (boss.beamAimX - player.x) * tgtSc);
+      const ty = Math.round(CY + (boss.beamAimY - player.y) * tgtSc);
+
+      ctx.save();
+      if (boss.beamState === "charge") {
+        const p = Math.min(1, boss.beamPhaseTime / 1.25);
+        const pulse = ((Math.floor(elapsed * 24)) & 1);
+        // Thin pulsing targeting laser sightline warning where the plasma beam will fire!
+        ctx.strokeStyle = pulse ? "rgba(255, 68, 224, 0.85)" : "rgba(255, 232, 77, 0.65)";
+        ctx.lineWidth = 1.5 + p * 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Converging charging rings on the warship plasma emitter
+        const cr = Math.max(4, Math.round(28 * (1 - p * 0.72)));
+        ctx.strokeStyle = "#e252ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ex, ey, cr, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = pulse ? "#ffffff" : "#ff42d6";
+        ctx.beginPath(); ctx.arc(ex, ey, 4 + p * 8, 0, Math.PI * 2); ctx.fill();
+
+        // Target danger reticle ring in player flight corridor
+        ctx.strokeStyle = pulse ? "#ff2e4d" : "#ffe84d";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(tx, ty, 16 + (1 - p) * 14, 0, Math.PI * 2); ctx.stroke();
+        drawText("PLASMA LOCK!", Math.max(48, Math.min(W - 48, tx)), Math.max(32, Math.min(H - 38, ty - 24)), pulse ? "#ffe84d" : "#ff42d6", 1, "center");
+      } else if (boss.beamState === "fire") {
+        // Blinding 3-layer sweeping plasma beam shooting from warship emitter to player plane!
+        const jitter = (Math.random() - 0.5) * 4;
+        const wOuter = 26 + Math.sin(elapsed * 55) * 5;
+        ctx.lineCap = "round";
+
+        // Outer violet-magenta plasma aura
+        ctx.strokeStyle = "rgba(218, 52, 255, 0.45)";
+        ctx.lineWidth = wOuter;
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx + jitter, ty + jitter); ctx.stroke();
+
+        // Mid intense neon magenta beam
+        ctx.strokeStyle = "#ff2ee2";
+        ctx.lineWidth = wOuter * 0.54;
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx + jitter * 0.6, ty + jitter * 0.6); ctx.stroke();
+
+        // Blinding incandescent white-cyan inner core
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(4, wOuter * 0.22);
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx, ty); ctx.stroke();
+
+        // Blazing source flare & impact glow
+        ctx.fillStyle = "rgba(255, 92, 240, 0.65)";
+        ctx.beginPath(); ctx.arc(ex, ey, 16 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "rgba(226, 82, 255, 0.42)";
+        ctx.beginPath(); ctx.arc(tx, ty, 22 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawEntities() {
       const renderList = ENTITY_RENDER_LIST;
       renderList.length = 0;
+      if (boss.active) renderList.push({ type: "boss", z: boss.z, obj: boss });
       for (const o of obstacles) renderList.push({ type: "obs", z: o.z, obj: o });
       for (const lc of lonsdaleiteCrystals) renderList.push({ type: "lsd", z: lc.z, obj: lc });
       for (const c of corpses) renderList.push({ type: "corpse", z: c.z, obj: c });
@@ -9091,6 +10167,10 @@
       const animFrame = (Math.floor(elapsed * 9)) & 1;
 
       for (const item of renderList) {
+        if (item.type === "boss") {
+          drawBossWarship();
+          continue;
+        }
         const o = item.obj;
         const sc = FOCAL / Math.max(o.z, 6);
         const sx = Math.round(CX + (o.x - player.x) * sc);
@@ -9327,6 +10407,10 @@
         ctx.lineWidth = Math.max(1, Math.round(4 * a));
         ctx.beginPath(); ctx.moveTo(rb.x1, rb.y1); ctx.lineTo(rb.x2, rb.y2); ctx.stroke();
         ctx.restore();
+      }
+
+      if (boss.active) {
+        drawBossPlasmaBeam();
       }
     }
 
@@ -9629,19 +10713,38 @@
         }
       }
 
-      // Distance to Next Planet / Warship + Approach Progress Bar (Top-Center Visor)
+      // Distance to Next Planet / Warship + Approach Progress Bar (or Stage 15 BOSS INTEGRITY BAR!)
       const seg = START_ALTITUDE / BIOMES.length;
       const nextThresh = Math.max(0, START_ALTITUDE - (zoneIdx + 1) * seg);
       const distToNext = Math.max(0, Math.round(altitude - nextThresh));
       const stageProg = Math.max(0, Math.min(1, 1 - distToNext / seg));
       const nextIsShip = ((zoneIdx + 1) % 2 === 1) && zoneIdx < BIOMES.length - 1;
-      const nextLabel = zoneIdx >= BIOMES.length - 1 ? "LANDING" : (nextIsShip ? "WARSHIP" : "PLANET");
-      drawText(nextLabel + " " + distToNext + "M", 206, 4, distToNext < 400 ? "#ffe84d" : "#7ceeff", 1, "center");
-      // Slim blue-cyan approach progress bar right beneath distance readout
-      ctx.fillStyle = "rgba(14, 42, 90, 0.85)";
-      ctx.fillRect(150, 15, 112, 3);
-      ctx.fillStyle = distToNext < 400 ? "#ffe84d" : "#42e8ff";
-      ctx.fillRect(150, 15, Math.round(112 * stageProg), 3);
+      const nextLabel = boss.active ? "BOSS" : (zoneIdx >= BIOMES.length - 1 ? "LANDING" : (nextIsShip ? "WARSHIP" : "PLANET"));
+      if (boss.active) {
+        let totalHp = 0, totalMax = 0, outerAlive = 0;
+        for (const wp of boss.weakPoints) {
+          totalHp += Math.max(0, wp.hp);
+          totalMax += wp.maxHp;
+          if (!wp.isCore && !wp.destroyed) outerAlive++;
+        }
+        const pct = totalMax > 0 ? totalHp / totalMax : 0;
+        const bossLbl = boss.phase === "dying" ? "BOSS DESTROYED!!" :
+          (boss.coreExposed ? "BOSS: CORE EXPOSED!" : "BOSS // " + outerAlive + " WEAK PTS");
+        drawText(bossLbl, 206, 4, boss.coreExposed ? "#ff3355" : "#ffe84d", 1, "center");
+        ctx.fillStyle = "rgba(44, 10, 24, 0.92)";
+        ctx.fillRect(142, 14, 128, 5);
+        ctx.fillStyle = boss.coreExposed ? "#ff2e4d" : "#ff8c2e";
+        ctx.fillRect(142, 14, Math.round(128 * pct), 5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(142, 14, Math.round(128 * pct), 1);
+      } else {
+        drawText(nextLabel + " " + distToNext + "M", 206, 4, distToNext < 400 ? "#ffe84d" : "#7ceeff", 1, "center");
+        // Slim blue-cyan approach progress bar right beneath distance readout
+        ctx.fillStyle = "rgba(14, 42, 90, 0.85)";
+        ctx.fillRect(150, 15, 112, 3);
+        ctx.fillStyle = distToNext < 400 ? "#ffe84d" : "#42e8ff";
+        ctx.fillRect(150, 15, Math.round(112 * stageProg), 3);
+      }
 
       // Stage / Combo & Score
       if (combo > 1) {
