@@ -1091,6 +1091,46 @@
         ammoMax: 20,
         cost: 13500,
         perk: "Heavy one-handed titanium hand-cannon • 4x explosive blast!"
+      },
+      burst: {
+        id: "burst",
+        name: "V-33 VIPER BURST",
+        color: "#00e5ff",
+        accent: "#fff275",
+        cd: 0.24,
+        ammoMax: 45,
+        cost: 3200,
+        perk: "One-handed 3-round hyper-burst tactical sidearm!"
+      },
+      needle: {
+        id: "needle",
+        name: "N-8 CRYO FLECHETTE",
+        color: "#70d6ff",
+        accent: "#ffffff",
+        cd: 0.11,
+        ammoMax: 52,
+        cost: 7800,
+        perk: "One-handed cryo-shard needler • High-velocity smart shards!"
+      },
+      incinerator: {
+        id: "incinerator",
+        name: "F-9 HELLFIRE PISTOL",
+        color: "#ff4d1a",
+        accent: "#ffe84d",
+        cd: 0.29,
+        ammoMax: 22,
+        cost: 11400,
+        perk: "One-handed thermite flare-pistol • 3-orb incendiary blast!"
+      },
+      annihilator: {
+        id: "annihilator",
+        name: "X-0 SINGULARITY",
+        color: "#ff2e93",
+        accent: "#5efaff",
+        cd: 0.44,
+        ammoMax: 14,
+        cost: 19500,
+        perk: "Apex one-handed grav-pistol • Piercing beam + AoE blast!"
       }
     };
 
@@ -1140,6 +1180,21 @@
         trim: "#ff47c2", glow: "#c85cff", crest: "#ff47c2",
         hairDk: "#130d24", hairHi: "#5e339e", eye: "#ff5ce6"
       },
+      venom: {
+        id: "venom",
+        name: "BIO-VIPER MK-IV",
+        cost: 4500,
+        swatch: "#47ff6b",
+        perk: "6 HP • +18% Fire Rate • +30% Shield Regen • +20% LSD",
+        maxHp: 6,
+        fireMult: 0.82,
+        shieldDrainMult: 0.88,
+        shieldRegenMult: 1.30,
+        lsdMult: 1.20,
+        dk: "#081710", mid: "#154229", lt: "#36b863", hi: "#a8ffba",
+        trim: "#ffe84d", glow: "#47ff6b", crest: "#b8ff38",
+        hairDk: "#0b1a14", hairHi: "#289c54", eye: "#7cff52"
+      },
       empress: {
         id: "empress",
         name: "SOLAR EMPRESS",
@@ -1170,6 +1225,21 @@
         trim: "#d978ff", glow: "#5effec", crest: "#d978ff",
         hairDk: "#151a38", hairHi: "#528cff", eye: "#5effec"
       },
+      frostbite: {
+        id: "frostbite",
+        name: "CRYO VALKYRION",
+        cost: 10200,
+        swatch: "#75c8ff",
+        perk: "8 HP • -38% Shield Drain • +40% Shield Regen • +25% LSD",
+        maxHp: 8,
+        fireMult: 0.86,
+        shieldDrainMult: 0.62,
+        shieldRegenMult: 1.40,
+        lsdMult: 1.25,
+        dk: "#0a162b", mid: "#1d3d73", lt: "#8cc8ff", hi: "#eef8ff",
+        trim: "#42fff0", glow: "#75d8ff", crest: "#ffffff",
+        hairDk: "#0f2142", hairHi: "#5da6ff", eye: "#42fff0"
+      },
       nova: {
         id: "nova",
         name: "NOVA VALKYRIE",
@@ -1199,11 +1269,26 @@
         dk: "#0b0812", mid: "#2b1224", lt: "#5e1832", hi: "#ff4769",
         trim: "#ffe047", glow: "#ff3352", crest: "#ffe047",
         hairDk: "#140914", hairHi: "#9e1c42", eye: "#ffe047"
+      },
+      apex: {
+        id: "apex",
+        name: "ASTRAL OVERLORD",
+        cost: 24000,
+        swatch: "#ffb833",
+        perk: "9 HP • +35% Fire Rate • -42% Shield Drain • +60% Regen & LSD",
+        maxHp: 9,
+        fireMult: 0.65,
+        shieldDrainMult: 0.58,
+        shieldRegenMult: 1.60,
+        lsdMult: 1.60,
+        dk: "#0d0914", mid: "#2e1f47", lt: "#f2c14e", hi: "#fff9db",
+        trim: "#42fff0", glow: "#ffae33", crest: "#42fff0",
+        hairDk: "#140e24", hairHi: "#d49b2a", eye: "#ffe84d"
       }
     };
 
-    const ARMOR_ORDER = ["valkyrie", "seraph", "phantom", "empress", "lonsdaleite", "nova", "eclipse"];
-    const WEAPON_ORDER = ["pulse", "magnum", "smg", "breacher", "railpistol", "deagle"];
+    const ARMOR_ORDER = ["valkyrie", "seraph", "phantom", "venom", "empress", "lonsdaleite", "frostbite", "nova", "eclipse", "apex"];
+    const WEAPON_ORDER = ["pulse", "magnum", "burst", "smg", "breacher", "needle", "railpistol", "incinerator", "deagle", "annihilator"];
 
     // 3-Slot Weapon Customization Catalog (GRIP, SIGHT, BARREL — independently purchasable per unlocked gun!)
     const WEAPON_ATTACHMENTS = {
@@ -1416,7 +1501,25 @@
       }
 
       playWeaponFire(id) {
-        if (id === "railpistol") {
+        if (id === "annihilator") {
+          this.tone(1420, 0.28, "sawtooth", 0.11, 88);
+          this.tone(240, 0.30, "triangle", 0.11, 42, 0.02);
+          this.noise(0.24, 0.15, 780);
+          this.tone(680, 0.16, "square", 0.06, 1380, 0.04);
+        } else if (id === "incinerator") {
+          this.noise(0.24, 0.16, 540);
+          this.tone(220, 0.20, "sawtooth", 0.10, 64);
+          this.tone(540, 0.12, "triangle", 0.06, 140, 0.03);
+        } else if (id === "needle") {
+          this.tone(1980 + Math.random() * 180, 0.055, "sine", 0.065, 740);
+          this.tone(1280, 0.048, "triangle", 0.045, 420);
+          this.noise(0.03, 0.04, 3100);
+        } else if (id === "burst") {
+          for (let b = 0; b < 3; b++) {
+            this.tone(1060 - b * 85, 0.042, "square", 0.052, 340, b * 0.036);
+            this.noise(0.025, 0.035, 1850, b * 0.036);
+          }
+        } else if (id === "railpistol") {
           this.tone(1850, 0.22, "sawtooth", 0.095, 160);
           this.tone(480, 0.24, "square", 0.075, 75, 0.02);
           this.noise(0.18, 0.12, 960);
@@ -2703,6 +2806,31 @@
           g.fillRect(5, 9, 3, 3);
           g.fillStyle = "#ffae33";
           g.fillRect(8, 7, 3, 2);
+        } else if (tag === "annihilator") {
+          g.fillRect(4, 5, 14, 2);
+          g.fillRect(4, 8, 14, 2);
+          g.fillRect(5, 9, 4, 3);
+          g.fillStyle = "#ff2e93";
+          g.fillRect(10, 6, 4, 3);
+          g.fillStyle = "#5efaff";
+          g.fillRect(11, 7, 2, 1);
+        } else if (tag === "incinerator") {
+          g.fillRect(4, 5, 13, 3);
+          g.fillRect(5, 9, 4, 3);
+          g.fillStyle = "#ff4d1a";
+          g.fillRect(9, 8, 7, 3);
+          g.fillStyle = "#ffe84d";
+          g.fillRect(15, 5, 3, 3);
+        } else if (tag === "needle") {
+          g.fillRect(4, 6, 14, 3);
+          g.fillRect(5, 9, 4, 3);
+          g.fillStyle = "#70d6ff";
+          g.fillRect(6, 4, 2, 2); g.fillRect(9, 4, 2, 2); g.fillRect(12, 4, 2, 2);
+        } else if (tag === "burst") {
+          g.fillRect(4, 5, 14, 3);
+          g.fillRect(5, 8, 4, 4);
+          g.fillStyle = "#00e5ff";
+          g.fillRect(6, 6, 3, 1); g.fillRect(10, 6, 3, 1); g.fillRect(14, 6, 3, 1);
         } else {
           // smg compact machine pistol
           g.fillRect(4, 5, 13, 3);
@@ -2716,10 +2844,14 @@
 
       SPRITES.weaponDrops = {
         magnum: makeWeaponPickup("#ffae33", "#cbd8ed", "magnum"),
+        burst: makeWeaponPickup("#00e5ff", "#cbd8ed", "burst"),
         smg: makeWeaponPickup("#3bff9c", "#cbd8ed", "smg"),
         breacher: makeWeaponPickup("#ff5c2b", "#cbd8ed", "breacher"),
+        needle: makeWeaponPickup("#70d6ff", "#d8e4f5", "needle"),
         railpistol: makeWeaponPickup("#ffe44d", "#d8e4f5", "railpistol"),
-        deagle: makeWeaponPickup("#d978ff", "#d8e4f5", "deagle")
+        incinerator: makeWeaponPickup("#ff4d1a", "#d8e4f5", "incinerator"),
+        deagle: makeWeaponPickup("#d978ff", "#d8e4f5", "deagle"),
+        annihilator: makeWeaponPickup("#ff2e93", "#d8e4f5", "annihilator")
       };
 
       // --- LONSDALEITE CRYSTAL (Hexagonal Shock-Diamond Currency!) ---
@@ -4103,7 +4235,15 @@
       if (Math.random() > chance) return;
 
       const wr = Math.random();
-      const wId = wr < 0.28 ? "magnum" : (wr < 0.54 ? "smg" : (wr < 0.76 ? "breacher" : (wr < 0.91 ? "railpistol" : "deagle")));
+      const wId =
+        wr < 0.16 ? "magnum" :
+        wr < 0.30 ? "burst" :
+        wr < 0.44 ? "smg" :
+        wr < 0.58 ? "breacher" :
+        wr < 0.71 ? "needle" :
+        wr < 0.81 ? "railpistol" :
+        wr < 0.89 ? "incinerator" :
+        wr < 0.95 ? "deagle" : "annihilator";
       obstacles.push({
         kind: "weapon_drop",
         weaponId: wId,
@@ -4515,7 +4655,7 @@
 
       if (o.z < 135) addVisorBloodSplatter(o.z < 75 ? 4 : 2, sx, false);
 
-      // 7 DISTINCT HYPER-GORY HUMAN TROOPER DEATH ANIMATIONS!
+      // 10 DISTINCT HYPER-GORY HUMAN TROOPER DEATH ANIMATIONS!
       // 0: Chest Rupture -> Delayed Gore Detonation
       // 1: Decapitation -> Spinning Headless Arterial Fountain
       // 2: Horizontal Bisection -> Upper & Lower Halves Trailing Stretched Guts
@@ -4523,10 +4663,16 @@
       // 4: Flayed / Vaporized Skeleton -> Screaming Bloody Skeleton Rattles & Shatters!
       // 5: 4-Way Dismemberment -> Limbs & Head Blast Off Leaving Spinning Bleeding Stump!
       // 6: Cranial Head-Pop -> Massive Skull/Brain Mist & Heavy Visor Blood Splatter!
-      let deathRoll = Math.floor(Math.random() * 7);
-      if (cause === "railpistol") deathRoll = Math.random() < 0.55 ? 4 : 2;
-      else if (cause === "deagle") deathRoll = Math.random() < 0.5 ? 5 : 6;
-      else if (player.overdriveTimer > 0 && Math.random() < 0.4) deathRoll = 5;
+      // 7: Thermal Flesh Meltdown -> Liquefying Crimson-Orange Meat Slag & Emerging Charred Skull!
+      // 8: Spinal Column Ejection -> Bloody Skull & Whipping 6-Segment Spine Ripped Out of Shoulders!
+      // 9: Inside-Out Ribcage Burst -> Bloating Crimson Torso with Jutting Broken Ribs -> 10-Gib Explosion!
+      let deathRoll = Math.floor(Math.random() * 10);
+      if (cause === "railpistol") deathRoll = Math.random() < 0.45 ? 4 : (Math.random() < 0.5 ? 2 : 8);
+      else if (cause === "deagle") deathRoll = Math.random() < 0.45 ? 5 : (Math.random() < 0.5 ? 6 : 9);
+      else if (cause === "incinerator") deathRoll = Math.random() < 0.65 ? 7 : 9;
+      else if (cause === "annihilator") deathRoll = Math.random() < 0.5 ? 8 : 9;
+      else if (cause === "needle") deathRoll = Math.random() < 0.5 ? 8 : 2;
+      else if (player.overdriveTimer > 0 && Math.random() < 0.4) deathRoll = Math.random() < 0.5 ? 5 : 9;
 
       audio.playGoreSplat(deathRoll >= 2);
       if (deathRoll >= 4) audio.playBoneCrack();
@@ -4620,7 +4766,7 @@
           sprite: SPRITES[prefix + "Stump"],
           timer: 0.85, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 15
         });
-      } else {
+      } else if (deathRoll === 6) {
         // 7. CRANIAL HEAD-POP & VISOR BLOOD MIST!
         spawnExplosion(o.x, o.y - 8, o.z, ["#7a0415", "#e8102c", "#ff2e4c", "#ff8da3", "#f5efdc"], 32, 74);
         addVisorBloodSplatter(4, sx, false);
@@ -4640,6 +4786,39 @@
           vx: o.vx * 0.35 + (Math.random() - 0.5) * 28, vy: 22,
           sprite: SPRITES[prefix + "Decap"],
           timer: 0.68, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 12
+        });
+      } else if (deathRoll === 7) {
+        // 8. THERMAL FLESH MELTDOWN (Armor & meat liquefy downward into bubbling crimson slag, revealing charred skull!)
+        spawnExplosion(o.x, o.y, o.z, ["#ff4d1a", "#ffe84d", "#e8102c", "#7a0415"], 26, 56);
+        corpses.push({
+          type: "meltdown",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.2, vy: o.vy * 0.2 + 8,
+          sprite: SPRITES[prefix + "Rupture"],
+          timer: 0.78, maxTimer: 0.78, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 2.5
+        });
+      } else if (deathRoll === 8) {
+        // 9. SPINAL COLUMN EJECTION (Skull & 6-segment whipping bloody spine violently ripped straight out of shoulders!)
+        spawnExplosion(o.x, o.y - 6, o.z, ["#e8102c", "#ff2e4c", "#f2ebd9", "#9e061c"], 28, 60);
+        addVisorBloodSplatter(3, sx, false);
+        corpses.push({
+          type: "spine_rip",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.3 + (Math.random() - 0.5) * 20, vy: 16,
+          sprite: SPRITES[prefix + "Decap"],
+          timer: 0.88, maxTimer: 0.88, rot: 0, vrot: (Math.random() < 0.5 ? -1 : 1) * 7.5,
+          spineExt: 0, spinePhase: Math.random() * 6
+        });
+      } else {
+        // 10. INSIDE-OUT RIBCAGE BLOAT & DETONATION (Chest violently swells with jutting cracked white ribs -> 10-gib blast!)
+        spawnExplosion(o.x, o.y, o.z, ["#9e061c", "#e8102c", "#ff758f"], 18, 44);
+        corpses.push({
+          type: "rib_burst",
+          x: o.x, y: o.y, z: o.z,
+          vx: o.vx * 0.22, vy: o.vy * 0.22,
+          sprite: SPRITES[prefix + "Rupture"],
+          timer: 0.48, maxTimer: 0.48, burstDone: false, rot: 0, vrot: (Math.random() - 0.5) * 4.5,
+          sxHint: sx
         });
       }
     }
@@ -5333,7 +5512,10 @@
 
       // Capture exact muzzle tip screen position BEFORE recoil kick so projectiles leave directly from barrel/attachment!
       const muzzle = getGunMuzzleScreenPos();
-      const baseRec = w.id === "railpistol" ? 1.45 : (w.id === "deagle" ? 1.4 : (w.id === "breacher" || w.id === "magnum" ? 1.25 : 0.95));
+      const baseRec = (w.id === "annihilator" || w.id === "railpistol") ? 1.50 :
+        (w.id === "deagle" || w.id === "incinerator") ? 1.40 :
+        (w.id === "breacher" || w.id === "magnum") ? 1.25 :
+        (w.id === "burst" ? 1.05 : 0.92);
       player.recoilR = baseRec * mod.recoilMult;
       audio.playWeaponFire(w.id);
 
@@ -5342,7 +5524,13 @@
         x: muzzle.gx + 22 * muzzle.scale, y: muzzle.gy + 6 * muzzle.scale,
         vx: 48 + Math.random() * 34,
         vy: -72 - Math.random() * 42,
-        col: w.id === "railpistol" ? "#ffe84d" : (w.id === "deagle" ? "#d978ff" : (w.id === "breacher" ? "#ff4538" : "#d9b452")),
+        col: w.id === "annihilator" ? "#ff2e93" :
+             w.id === "incinerator" ? "#ff4d1a" :
+             w.id === "needle" ? "#70d6ff" :
+             w.id === "burst" ? "#00e5ff" :
+             w.id === "railpistol" ? "#ffe84d" :
+             w.id === "deagle" ? "#d978ff" :
+             w.id === "breacher" ? "#ff4538" : "#d9b452",
         life: 0.55
       });
 
@@ -5354,11 +5542,62 @@
       const aimWorldX = player.x + ((player.aimX - CX) / FOCAL) * targetZ;
       const aimWorldY = player.y + ((player.aimY - CY) / FOCAL) * targetZ;
 
-      if (w.id === "railpistol") {
+      if (w.id === "annihilator") {
+        // X-0 Singularity Cannon: instant piercing crimson-magenta grav-beam + AoE singularity detonation!
+        triggerShake(5.5 * mod.recoilMult, 0.18);
+        railBeams.push({
+          x1: muzzle.x, y1: muzzle.y,
+          x2: player.aimX, y2: player.aimY,
+          col: "#ff2e93",
+          coreCol: "#5efaff",
+          life: 0.30, maxLife: 0.30
+        });
+        spawnExplosion(aimWorldX, aimWorldY, targetZ, ["#ffffff", "#ff2e93", "#5efaff", "#d978ff"], 22, 68);
+        const biome = BIOMES[zoneIdx];
+        for (let j = obstacles.length - 1; j >= 0; j--) {
+          const o = obstacles[j];
+          if (!o.shootable) continue;
+          const sc = FOCAL / Math.max(o.z, 8);
+          const osx = CX + (o.x - player.x) * sc;
+          const osy = CY + (o.y - player.y) * sc;
+          const hitRad = Math.max(28, o.hitRx * sc * 1.25) * mod.assistMult;
+          if (Math.hypot(osx - player.aimX, osy - player.aimY) < hitRad) {
+            if (o.isEnemy) {
+              enemiesDestroyed++;
+              triggerEnemyDeath(o, "annihilator");
+              bumpCombo(o.points + 160, osx, osy, "GRAV ANNIHILATE!", "#ff2e93");
+            } else {
+              rocksSmashed++;
+              const isPlanet = (o.kind === "planet_chunk");
+              spawnExplosion(o.x, o.y, o.z, ["#ffffff", "#ff2e93", "#5efaff", biome.vein], 34, 82);
+              spawnLonsdaleiteDrop(o.x, o.y, o.z, isPlanet ? 16 : 8, isPlanet ? 4 : 2);
+              audio.playExplode(true);
+              bumpCombo(o.points + 160, osx, osy, "SINGULARITY SHATTER!", "#5efaff");
+            }
+            obstacles.splice(j, 1);
+          }
+        }
+        if (boss.active && boss.phase === "fight") {
+          const bsc = FOCAL / Math.max(boss.z, 8);
+          for (const wp of boss.weakPoints) {
+            if (wp.destroyed || (wp.isCore && !boss.coreExposed)) continue;
+            const pos = getBossWeakPointWorldPos(wp);
+            const wsx = CX + (pos.x - player.x) * bsc;
+            const wsy = CY + (pos.y - player.y) * bsc;
+            const hitRad = Math.max(26, wp.rx * bsc * 1.25) * mod.assistMult;
+            if (Math.hypot(wsx - player.aimX, wsy - player.aimY) < hitRad) {
+              damageBossWeakPoint(wp, 8 + mod.dmgBonus * 2, true);
+              break;
+            }
+          }
+        }
+      } else if (w.id === "railpistol") {
         triggerShake(4.5 * mod.recoilMult, 0.15);
         railBeams.push({
           x1: muzzle.x, y1: muzzle.y,
           x2: player.aimX, y2: player.aimY,
+          col: "#ffe44d",
+          coreCol: "#ffffff",
           life: 0.24, maxLife: 0.24
         });
         const biome = BIOMES[zoneIdx];
@@ -5399,6 +5638,63 @@
               break;
             }
           }
+        }
+      } else if (w.id === "incinerator") {
+        // F-9 Hellfire Pistol: 3-orb molten thermite explosive incendiary spread!
+        triggerShake(3.6 * mod.recoilMult, 0.14);
+        const vz = 415 * mod.velMult;
+        const travelTime = (targetZ - startZ) / vz;
+        const offsets = [[-10, 2], [0, -4], [10, 2]];
+        for (let k = 0; k < offsets.length; k++) {
+          const [ox, oy] = offsets[k];
+          playerBolts.push({
+            x: startX, y: startY, z: startZ, startZ,
+            vx: (aimWorldX + ox * mod.spreadMult - startX) / travelTime,
+            vy: (aimWorldY + oy * mod.spreadMult - startY) / travelTime,
+            vz,
+            dmg: 3 + mod.dmgBonus,
+            assistMult: mod.assistMult * 1.12,
+            cause: "incinerator",
+            explosive: true,
+            col: k === 1 ? "#ffe84d" : "#ff4d1a"
+          });
+        }
+      } else if (w.id === "needle") {
+        // N-8 Cryo Flechette: ultra-fast smart cryo-shards with high aim assist!
+        triggerShake(1.6 * mod.recoilMult, 0.08);
+        const vz = 540 * mod.velMult;
+        const travelTime = (targetZ - startZ) / vz;
+        const jitterX = (Math.random() - 0.5) * 6 * mod.spreadMult;
+        const jitterY = (Math.random() - 0.5) * 6 * mod.spreadMult;
+        playerBolts.push({
+          x: startX, y: startY, z: startZ, startZ,
+          vx: (aimWorldX + jitterX - startX) / travelTime,
+          vy: (aimWorldY + jitterY - startY) / travelTime,
+          vz,
+          dmg: 2 + mod.dmgBonus,
+          assistMult: mod.assistMult * 1.22,
+          cause: "needle",
+          explosive: mod.explosive,
+          col: overdrive ? "#ffffff" : "#70d6ff"
+        });
+      } else if (w.id === "burst") {
+        // V-33 Viper Burst: tight 3-round high-velocity tactical tri-burst!
+        triggerShake(2.2 * mod.recoilMult, 0.10);
+        const vz = 500 * mod.velMult;
+        const travelTime = (targetZ - startZ) / vz;
+        const burstOffsets = [[0, -3, 0], [-5.5, 3, -8], [5.5, 3, -16]];
+        for (let k = 0; k < burstOffsets.length; k++) {
+          const [ox, oy, oz] = burstOffsets[k];
+          playerBolts.push({
+            x: startX, y: startY, z: Math.max(12, startZ + oz * 0.4), startZ,
+            vx: (aimWorldX + ox * mod.spreadMult - startX) / travelTime,
+            vy: (aimWorldY + oy * mod.spreadMult - startY) / travelTime,
+            vz,
+            dmg: 1 + Math.ceil(mod.dmgBonus * 0.65),
+            assistMult: mod.assistMult * 1.06,
+            explosive: mod.explosive,
+            col: k === 0 ? "#fff275" : "#00e5ff"
+          });
         }
       } else if (w.id === "deagle") {
         // S-12 Plasma Deagle: heavy explosive hyper-velocity hand-cannon slug!
@@ -6908,6 +7204,80 @@
           }
           if (c.timer <= 0 || c.z <= 5) {
             spawnBloodAndGutsGibs(c.x, c.y, Math.max(14, c.z), 5, 0.85);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "meltdown") {
+          // Thermal Flesh Meltdown: drips steaming molten crimson slag & sparks before collapsing into charred bones & gore!
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          if (Math.random() < dt * 70) {
+            particles.push({
+              x: c.x + (Math.random() - 0.5) * 12, y: c.y + Math.random() * 14, z: c.z,
+              vx: (Math.random() - 0.5) * 26, vy: 36 + Math.random() * 48, vz: 10,
+              color: Math.random() < 0.45 ? "#e8102c" : (Math.random() < 0.72 ? "#ff4d1a" : "#ffe84d"),
+              size: 2.5, life: 0.44, maxLife: 0.44
+            });
+          }
+          if ((c.timer <= 0 || c.z <= 5) && !c.burstDone) {
+            c.burstDone = true;
+            audio.playGoreSplat(true);
+            spawnExplosion(c.x, c.y, Math.max(12, c.z), ["#ff4d1a", "#ffe84d", "#e8102c", "#7a0415"], 26, 64);
+            spawnBloodAndGutsGibs(c.x, c.y, Math.max(12, c.z), 6, 1.05);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "spine_rip") {
+          // Spinal Column Ejection: skull & 6-segment spine rip upward out of spinning headless shoulders spraying crimson!
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          c.spineExt = Math.min(1, (c.spineExt || 0) + dt * 2.4);
+          c.spinePhase = (c.spinePhase || 0) + dt * 20;
+          if (Math.random() < dt * 72) {
+            particles.push({
+              x: c.x + (Math.random() - 0.5) * 8, y: c.y - 10 - c.spineExt * 12, z: c.z,
+              vx: (Math.random() - 0.5) * 68, vy: -32 - Math.random() * 42, vz: 12,
+              color: Math.random() < 0.7 ? "#ff1f3d" : "#f2ebd9", size: 2, life: 0.40, maxLife: 0.40
+            });
+          }
+          if (c.timer <= 0 || c.z <= 5) {
+            audio.playBoneCrack();
+            gibs.push({
+              x: c.x, y: c.y - 14, z: Math.max(12, c.z),
+              vx: (Math.random() - 0.5) * 52, vy: -64, vz: 16, rot: 0, vrot: 20,
+              sprite: SPRITES.gibs.skull, bloodTrail: true, slimeTrail: false, life: 1.4
+            });
+            gibs.push({
+              x: c.x, y: c.y - 8, z: Math.max(12, c.z),
+              vx: (Math.random() - 0.5) * 44, vy: -36, vz: 12, rot: 0, vrot: -18,
+              sprite: SPRITES.gibs.spine, bloodTrail: true, slimeTrail: false, life: 1.4
+            });
+            spawnBloodAndGutsGibs(c.x, c.y, Math.max(12, c.z), 5, 0.95);
+            corpses.splice(i, 1);
+            continue;
+          }
+        } else if (c.type === "rib_burst") {
+          // Inside-Out Ribcage Bloat: torso violently inflates with protruding white ribs -> catastrophic 10-gib detonation!
+          c.x += c.vx * dt + (Math.random() - 0.5) * 28 * dt;
+          c.y += c.vy * dt + (Math.random() - 0.5) * 28 * dt;
+          c.rot += c.vrot * dt;
+          if (Math.random() < dt * 85) {
+            const ang = Math.random() * Math.PI * 2;
+            particles.push({
+              x: c.x + Math.cos(ang) * 7, y: c.y + Math.sin(ang) * 7, z: c.z,
+              vx: Math.cos(ang) * 76, vy: Math.sin(ang) * 76, vz: 16,
+              color: Math.random() < 0.65 ? "#e8102c" : "#ff8da3", size: 2.2, life: 0.38, maxLife: 0.38
+            });
+          }
+          if (c.timer <= 0 && !c.burstDone) {
+            c.burstDone = true;
+            audio.playGoreSplat(true);
+            audio.playBoneCrack();
+            spawnBloodAndGutsGibs(c.x, c.y, Math.max(12, c.z), 10, 1.4);
+            addVisorBloodSplatter(4, c.sxHint || CX, false);
+            triggerShake(5.5, 0.22);
             corpses.splice(i, 1);
             continue;
           }
@@ -9304,12 +9674,16 @@
     // 12. OVERHAULED HIGH-DETAIL FPS GUNS, ATTACHMENTS & BALLISTIC SHIELD
     // =========================================================================
     function getBaseGunTip(wId) {
-      return wId === "railpistol" ? { x: -42, y: -28 } :
-             wId === "deagle"     ? { x: -40, y: -27 } :
-             wId === "magnum"     ? { x: -39, y: -26 } :
-             wId === "breacher"   ? { x: -30, y: -22 } :
-             wId === "smg"        ? { x: -35, y: -24 } :
-                                    { x: -34, y: -25 };
+      return wId === "annihilator" ? { x: -44, y: -29 } :
+             wId === "railpistol"  ? { x: -42, y: -28 } :
+             wId === "deagle"      ? { x: -40, y: -27 } :
+             wId === "incinerator" ? { x: -39, y: -26 } :
+             wId === "magnum"      ? { x: -39, y: -26 } :
+             wId === "needle"      ? { x: -38, y: -26 } :
+             wId === "burst"       ? { x: -37, y: -25 } :
+             wId === "breacher"    ? { x: -30, y: -22 } :
+             wId === "smg"         ? { x: -35, y: -24 } :
+                                     { x: -34, y: -25 };
     }
 
     // Shared high-detail weapon model renderer (used in BOTH FPS Gameplay & Armory Gunsmith Preview!)
@@ -9344,7 +9718,86 @@
       }
 
       // --- 2. OVERHAULED BIG, HIGH-DETAIL FUTURISTIC FIREARM CHASSIS ---
-      if (w.id === "railpistol") {
+      if (w.id === "annihilator") {
+        // X-0 SINGULARITY CANNON: Matte-obsidian dual-prong containment rails + floating magenta-cyan gravity core!
+        fp([[-46, -34], [-28, -40], [64, 16], [52, 48], [14, 38], [-46, -14]], "#06070d");
+        // Upper & lower split obsidian containment prongs
+        fp([[-44, -32], [-28, -38], [38, 2], [28, 9]], "#1c2033");
+        fp([[-42, -31], [-29, -35], [32, 0], [25, 4]], "#4f5a80");
+        fp([[-42, -16], [-30, -22], [32, 14], [22, 22]], "#141826");
+        fp([[-38, -16], [-30, -20], [24, 12], [18, 16]], "#374263");
+        // Suspended glowing singularity orb between prongs!
+        const orbPulse = 1 + Math.sin(elapsed * 14) * 0.14;
+        g.fillStyle = "rgba(255, 46, 147, 0.45)";
+        g.beginPath(); g.arc(-14, -13, 9.5 * orbPulse, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ff2e93";
+        g.beginPath(); g.arc(-14, -13, 6 * orbPulse, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#5efaff";
+        g.beginPath(); g.arc(-14, -13, 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffffff";
+        g.fillRect(-15, -14, 2, 2);
+        // Heavy receiver & cyan grav-coil conduit
+        fp([[14, -4], [60, 18], [48, 46], [10, 26]], "#121524");
+        fp([[18, 1], [54, 18], [48, 29], [14, 12]], "#2c3452");
+        g.fillStyle = "#5efaff";
+        for (let k = 0; k < 4; k++) g.fillRect(16 + k * 7.5, 6 + k * 3.8, 4.5, 2.5);
+        g.fillStyle = glowCol; g.fillRect(22, 22, 20, 3.5);
+      } else if (w.id === "incinerator") {
+        // F-9 HELLFIRE PISTOL: Heavy vented bronze-charcoal heat-sink hand-cannon + pressurized orange thermite fuel tank!
+        fp([[-41, -30], [-20, -37], [60, 16], [52, 48], [14, 38], [-41, -8]], "#06080e");
+        fp([[-39, -28], [-21, -35], [46, 6], [36, 20], [-39, -15]], "#241d1c");
+        fp([[-37, -27], [-22, -33], [40, 4], [33, 12], [-37, -21]], "#5e463a");
+        fp([[-33, -26], [-22, -31], [28, -2], [23, 2]], "#a87e62");
+        // Glowing heat-sink vents along top slide
+        for (let k = 0; k < 4; k++) {
+          g.fillStyle = "#ff4d1a"; g.fillRect(-31 + k * 8.5, -24 + k * 4.6, 5, 3);
+          g.fillStyle = "#ffe84d"; g.fillRect(-30 + k * 8.5, -23.5 + k * 4.6, 2.5, 1.5);
+        }
+        // Under-barrel pressurized fiery thermite fuel canister!
+        fp([[-28, -11], [6, 8], [0, 19], [-34, 0]], "#140d0c");
+        fp([[-25, -9], [3, 7], [-1, 15], [-29, -1]], "#ff4d1a");
+        fp([[-21, -7], [-1, 5], [-3, 9], [-23, -3]], "#ffe84d");
+        fp([[10, -2], [58, 18], [48, 46], [8, 25]], "#171418");
+        fp([[14, 2], [52, 18], [46, 28], [11, 12]], "#3b3030");
+        g.fillStyle = glowCol; g.fillRect(24, 22, 18, 3.5);
+      } else if (w.id === "needle") {
+        // N-8 CRYO FLECHETTE: Stealth dark-navy chassis topped with glowing jagged cryo-crystal flechette spines!
+        fp([[-40, -30], [-22, -36], [60, 16], [52, 48], [16, 38], [-40, -12]], "#06080e");
+        // Jagged dorsal cryo-shard crystal needles protruding along upper spine!
+        for (let k = 0; k < 5; k++) {
+          const nx = -22 + k * 9.5;
+          const ny = -29 + k * 5.2;
+          fp([[nx, ny], [nx + 5, ny - 10], [nx + 7, ny + 3]], "#70d6ff");
+          fp([[nx + 2, ny - 1], [nx + 5, ny - 8], [nx + 5.5, ny + 1]], "#ffffff");
+        }
+        fp([[-38, -28], [-22, -33], [48, 9], [39, 24], [-38, -14]], "#162136");
+        fp([[-36, -27], [-22, -31], [42, 7], [35, 14], [-36, -20]], "#38527a");
+        fp([[-31, -26], [-21, -29], [30, 1], [25, 5]], "#8cb8eb");
+        // Frost cooling vent strip
+        g.fillStyle = "#70d6ff";
+        for (let k = 0; k < 5; k++) g.fillRect(-26 + k * 9.5, -18 + k * 5.2, 5.5, 2.5);
+        fp([[10, 0], [56, 18], [48, 46], [8, 25]], "#101829");
+        fp([[14, 4], [50, 18], [45, 28], [12, 13]], "#2a3c5c");
+        g.fillStyle = "#ffffff"; g.fillRect(24, 21, 16, 3);
+      } else if (w.id === "burst") {
+        // V-33 VIPER BURST: Sleek extended tactical compensator sidearm with triple-burst cyan LED array!
+        fp([[-39, -29], [-20, -35], [60, 16], [52, 48], [16, 38], [-39, -11]], "#06080e");
+        fp([[-37, -27], [-20, -33], [50, 10], [41, 25], [-37, -13]], "#1d2738");
+        fp([[-35, -26], [-20, -31], [45, 8], [38, 16], [-35, -20]], "#475c7a");
+        fp([[-31, -25], [-20, -29], [34, 2], [29, 6]], "#96b4d9");
+        // Tri-port muzzle compensator slots
+        g.fillStyle = "#080b14";
+        for (let k = 0; k < 3; k++) g.fillRect(-33 + k * 5.2, -25 + k * 2.9, 2.6, 5);
+        // Glowing 3-round burst indicator LEDs along upper slide
+        for (let k = 0; k < 3; k++) {
+          g.fillStyle = k === 0 ? "#fff275" : "#00e5ff";
+          g.fillRect(-10 + k * 10, -12 + k * 5.6, 6.5, 3);
+        }
+        fp([[10, 0], [56, 18], [48, 46], [8, 25]], "#131a29");
+        fp([[14, 4], [50, 18], [45, 28], [12, 13]], "#2a3852");
+        g.fillStyle = "#fff275"; g.fillRect(24, 20, 16, 2.5);
+        g.fillStyle = glowCol; g.fillRect(24, 24, 16, 2.5);
+      } else if (w.id === "railpistol") {
         fp([[-44, -32], [-28, -38], [62, 16], [52, 48], [16, 38], [-44, -15]], "#06080e");
         fp([[-42, -30], [-28, -36], [34, 2], [24, 9]], "#2f3a4d");
         fp([[-40, -30], [-29, -34], [30, 1], [23, 5]], "#6b7d9c");
@@ -10251,6 +10704,75 @@
             ctx.fillStyle = "rgba(180, 255, 50, 0.38)";
             ctx.fillRect(-(dw >> 2), -(dh >> 2), dw >> 1, dh >> 1);
             ctx.restore();
+          } else if (o.type === "meltdown") {
+            // Thermal Flesh Meltdown: vertically stretching molten crimson-orange slag + dripping meat strings + emerging skull!
+            const prog = 1 - Math.max(0, o.timer / (o.maxTimer || 0.78));
+            const dw = Math.max(5, Math.round(o.sprite.width * sc * 0.85 * (1 + prog * 0.22)));
+            const dh = Math.max(6, Math.round(o.sprite.height * sc * 0.85 * (1 + prog * 0.65)));
+            ctx.save();
+            ctx.translate(sx, sy + Math.round(prog * dh * 0.18));
+            ctx.rotate(o.rot * 0.35);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh);
+            // Bubbling crimson-orange melted meat overlay & dripping slag strands
+            ctx.fillStyle = "rgba(232, 16, 44, " + (0.45 + prog * 0.38).toFixed(2) + ")";
+            ctx.fillRect(-(dw >> 1), -(dh >> 2), dw, Math.round(dh * 0.75));
+            for (let k = -2; k <= 2; k++) {
+              const dripH = Math.round((4 + prog * 18 + Math.sin(elapsed * 24 + k * 2) * 3) * sc * 0.55);
+              ctx.fillStyle = k % 2 === 0 ? "#ff4d1a" : "#b80820";
+              ctx.fillRect(Math.round(k * dw * 0.18) - 1, (dh >> 1) - 2, Math.max(2, Math.round(3 * sc * 0.45)), dripH);
+            }
+            // Emerging scorched white skull & ribs near the top as flesh melts away!
+            if (prog > 0.25) {
+              const skS = Math.max(4, Math.round(10 * sc * 0.62));
+              ctx.drawImage(SPRITES.gibs.skull, -(skS >> 1), -(dh >> 1) - 2, skS, skS);
+            }
+            ctx.restore();
+          } else if (o.type === "spine_rip") {
+            // Spinal Column Ejection: spinning hollow torso with bloody 6-segment whipping vertebral column & skull ripped upward!
+            const dw = Math.max(5, Math.round(o.sprite.width * sc * 0.85));
+            const dh = Math.max(5, Math.round(o.sprite.height * sc * 0.85));
+            const ext = o.spineExt || 0.5;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(o.rot);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh);
+            ctx.restore();
+            // Animated whipping white-and-crimson vertebral spine + skull erupting straight upward!
+            let tipX = sx, tipY = sy - Math.round(dh * 0.35);
+            for (let k = 1; k <= 6; k++) {
+              const vx = sx + Math.round(Math.sin((o.spinePhase || 0) - k * 0.7) * (2.5 + k * 1.1) * sc * 0.55);
+              const vy = sy - Math.round((dh * 0.25) + k * (3.6 + ext * 3.8) * sc * 0.65);
+              const vsz = Math.max(2, Math.round((4.2 - k * 0.2) * sc * 0.55));
+              ctx.fillStyle = "#d90f2b";
+              ctx.fillRect(vx - (vsz >> 1) - 1, vy - (vsz >> 1), vsz + 2, vsz);
+              ctx.fillStyle = "#f5efdc";
+              ctx.fillRect(vx - (vsz >> 1), vy - (vsz >> 1), vsz, Math.max(1, vsz - 1));
+              tipX = vx; tipY = vy;
+            }
+            const skSz = Math.max(5, Math.round(12 * sc * 0.68));
+            ctx.drawImage(SPRITES.gibs.skull, tipX - (skSz >> 1), tipY - skSz + 2, skSz, skSz);
+          } else if (o.type === "rib_burst") {
+            // Inside-Out Ribcage Bloat: rapidly swelling dark-crimson chest with jagged white fractured ribs bursting outward!
+            const prog = 1 - Math.max(0, o.timer / (o.maxTimer || 0.48));
+            const bloat = 1.0 + prog * 0.78 + Math.sin(elapsed * 52) * 0.09;
+            const dw = Math.max(6, Math.round(o.sprite.width * sc * 0.85 * bloat));
+            const dh = Math.max(6, Math.round(o.sprite.height * sc * 0.85 * (1 + prog * 0.42)));
+            ctx.save();
+            ctx.translate(sx + Math.round((Math.random() - 0.5) * 3), sy + Math.round((Math.random() - 0.5) * 3));
+            ctx.rotate(o.rot);
+            ctx.drawImage(o.sprite, -(dw >> 1), -(dh >> 1), dw, dh);
+            // Pulsing pressurized crimson chest sac
+            ctx.fillStyle = "rgba(232, 16, 44, " + (0.45 + prog * 0.45).toFixed(2) + ")";
+            ctx.beginPath(); ctx.ellipse(0, 0, dw * 0.44, dh * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+            // Jagged broken white rib spikes violently thrusting out left & right sides!
+            const ribLen = Math.max(3, Math.round((4 + prog * 14) * sc * 0.65));
+            ctx.fillStyle = "#f5efdc";
+            for (let r = -1; r <= 1; r++) {
+              const ry = Math.round(r * dh * 0.16);
+              ctx.fillRect(-(dw >> 1) - ribLen + 3, ry - 1, ribLen, Math.max(2, Math.round(2.4 * sc * 0.5)));
+              ctx.fillRect((dw >> 1) - 3, ry - 1, ribLen, Math.max(2, Math.round(2.4 * sc * 0.5)));
+            }
+            ctx.restore();
           } else if (o.type === "skeleton") {
             // Rattling bloody skeleton flashes bone-white & crimson before shattering!
             const dw = Math.max(5, Math.round(o.sprite.width * sc * 0.88));
@@ -10395,15 +10917,15 @@
         }
       }
 
-      // Piercing Railgun energy beams
+      // Piercing Railgun & Singularity energy beams
       for (const rb of railBeams) {
         const a = rb.life / rb.maxLife;
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.strokeStyle = "#ffe44d";
+        ctx.strokeStyle = rb.col || "#ffe44d";
         ctx.lineWidth = Math.max(2, Math.round(10 * a));
         ctx.beginPath(); ctx.moveTo(rb.x1, rb.y1); ctx.lineTo(rb.x2, rb.y2); ctx.stroke();
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = rb.coreCol || "#ffffff";
         ctx.lineWidth = Math.max(1, Math.round(4 * a));
         ctx.beginPath(); ctx.moveTo(rb.x1, rb.y1); ctx.lineTo(rb.x2, rb.y2); ctx.stroke();
         ctx.restore();
