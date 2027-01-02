@@ -4957,15 +4957,16 @@
     }
 
     function resetStageClusterSchedule(targetZone) {
-      // Schedule 1 to 3 large floating Lonsdaleite crystal clusters at random altitudes in each stage!
+      // Schedule large floating Lonsdaleite crystal clusters (-60% spawn rate vs original 1-3/stage)
       const seg = START_ALTITUDE / BIOMES.length;
       const stageTop = START_ALTITUDE - targetZone * seg;
       const stageBot = targetZone >= BIOMES.length - 1 ? 1720 : Math.max(0, stageTop - seg);
       const span = Math.max(240, (stageTop - 160) - (stageBot + 140));
-      const count = 1 + Math.floor(Math.random() * 3); // 1, 2, or 3 clusters per stage
+      const count = 1 + Math.floor(Math.random() * 3); // 1, 2, or 3 candidate slots per stage
       const slice = span / count;
       stageClusterTriggers = [];
       for (let i = 0; i < count; i++) {
+        if (Math.random() >= 0.40) continue; // -60% crystal cluster spawn rate
         const hi = (stageTop - 160) - i * slice;
         const lo = hi - slice;
         stageClusterTriggers.push(lo + Math.random() * slice * 0.85);
@@ -5005,8 +5006,9 @@
       const sc = FOCAL / Math.max(o.z, 8);
       const sx = CX + (o.x - player.x) * sc;
       const sy = CY + (o.y - player.y) * sc;
-      const bonusLsd = byShield ? 65 : 45;
-      const crystalCount = byShield ? 9 : 7;
+      // +140% LSD payout (x2.40): 45 -> 108 shot, 65 -> 156 shield-smashed
+      const bonusLsd = byShield ? 156 : 108;
+      const crystalCount = byShield ? 12 : 10;
       spawnExplosion(o.x, o.y, Math.max(20, o.z), ["#ffffff", "#5efaff", "#8cf8ff", "#d978ff", "#ffe84d"], byShield ? 48 : 38, byShield ? 102 : 84);
       spawnLonsdaleiteDrop(o.x, o.y, Math.max(22, o.z), bonusLsd, crystalCount);
       if (byShield) audio.playShieldSmash(true);
@@ -5016,12 +5018,12 @@
       triggerFlash("#5efaff", byShield ? 0.22 : 0.14);
       if (byShield) hitstopTimer = 0.048;
       bumpCombo(byShield ? 1100 : 900, byShield ? CX : sx, byShield ? CY - 28 : sy, byShield ? "LSD MEGA SMASH!!" : "LSD CLUSTER BONUS!", "#5efaff");
-      pushVisorMsg(byShield ? "SHIELD JACKPOT: BONUS LSD!!" : "CLUSTER SHATTERED: BONUS LSD!", "#8cf8ff");
+      pushVisorMsg(byShield ? "SHIELD JACKPOT: +140% LSD!!" : "CLUSTER SHATTERED: +140% LSD!", "#8cf8ff");
     }
 
     function spawnWave() {
       waveStep++;
-      // +6% enemy density & difficulty ramp per level (tuned -12% overall difficulty from +25% -> +10% net)
+      // +6% enemy density & difficulty ramp per level (overall enemy spawn rate reduced -10%)
       const enemyLevelScale = Math.pow(1.06, zoneIdx);
       // +1% asteroid spawn scaling per level!
       const asteroidLevelScale = Math.pow(1.01, zoneIdx);
@@ -5042,8 +5044,8 @@
         return;
       }
 
-      // ~3% RARE GROSS ALIEN CREATURE SPAWN (multi-shot armored bio-beast that takes gorey wound holes!)
-      const alienChance = Math.min(0.06, 0.025 * enemyLevelScale);
+      // RARE GROSS ALIEN CREATURE SPAWN (-10% overall enemy spawn rate)
+      const alienChance = Math.min(0.054, 0.0225 * enemyLevelScale);
       if (roll < alienChance) {
         audio.playAlienShriek();
         addFloatText("XENO ANOMALY!", CX, 54, "#a8ff33");
@@ -5074,8 +5076,8 @@
         return;
       }
 
-      // STAGE 10+ (zoneIdx >= 9): GROSS ALIEN/HUMAN HYBRID — EXACT 6% SPAWN RATE!
-      const hybridChance = zoneIdx >= 9 ? 0.06 : 0;
+      // STAGE 10+ (zoneIdx >= 9): GROSS ALIEN/HUMAN HYBRID (-10% overall enemy spawn rate)
+      const hybridChance = zoneIdx >= 9 ? 0.054 : 0;
       if (hybridChance > 0 && roll < alienChance + hybridChance) {
         audio.playHybridScreech();
         addFloatText("BIO-HYBRID!!", CX, 54, "#c8ff38");
@@ -5106,8 +5108,8 @@
         return;
       }
 
-      // -12% reduced enemy & asteroid spawn shares (compounding +6%/level enemies, +1%/level asteroids)
-      const enemyChance = Math.min(0.62, 0.33 * enemyLevelScale);
+      // -10% overall enemy spawn share (compounding +6%/level enemies, +1%/level asteroids)
+      const enemyChance = Math.min(0.558, 0.297 * enemyLevelScale);
       const asteroidChance = Math.min(0.25, 0.21 * asteroidLevelScale);
       const nonEnemyRoll = 1.0 - enemyChance;
       const planetCutoff = Math.max(alienChance + hybridChance + 0.04, nonEnemyRoll - asteroidChance);
@@ -5160,7 +5162,7 @@
           });
         }
       } else {
-        // Human enemy troopers (-12% reduced squad pressure & slower fire cadence)
+        // Human enemy troopers (-10% reduced overall spawn rate)
         // Stage 5+ (zoneIdx >= 4) unlocks the Jetpack Rocket Launcher Trooper!
         const enemyRoll = Math.random();
         const rocketCutoff = zoneIdx >= 4 ? 0.76 : 1.01;
@@ -5196,7 +5198,7 @@
             points: 520
           });
         } else if (enemyRoll < gliderCutoff) {
-          const pairChance = Math.min(0.78, 0.21 * enemyLevelScale);
+          const pairChance = Math.min(0.70, 0.189 * enemyLevelScale);
           const pair = Math.random() < pairChance ? (zoneIdx >= 5 && Math.random() < 0.20 ? 3 : 2) : 1;
           const baseX = (Math.random() - 0.5) * 160;
           const baseY = (Math.random() - 0.5) * 86;
@@ -5568,7 +5570,7 @@
         if (activeEnemies < 4) {
           spawnBossTrooperWave();
         }
-        boss.trooperTimer = (boss.coreExposed ? 2.8 : 3.4) + Math.random() * 1.2;
+        boss.trooperTimer = (boss.coreExposed ? 3.1 : 3.8) + Math.random() * 1.3;
       }
 
       // 3. Missile Salvos from warship pods!
@@ -5674,8 +5676,8 @@
       const scale = 1.06;
       const swayX = Math.round(-player.roll * 10);
       const swayY = Math.round(-player.pitch * 6);
-      const rec = Math.round(player.recoilR * 10);
-      const kickY = Math.round(player.recoilR * 5);
+      const rec = Math.round(player.recoilR * 5);
+      const kickY = Math.round(player.recoilR * 2.5);
       const gx = W - 102 + swayX + (rec >> 1);
       const gy = H - 78 + swayY + kickY;
       const baseTip = getBaseGunTip(player.weaponId);
@@ -5728,7 +5730,7 @@
 
       if (w.id === "annihilator") {
         // X-0 Singularity Cannon: instant piercing crimson-magenta grav-beam + AoE singularity detonation!
-        triggerShake(5.5 * mod.recoilMult, 0.18);
+        triggerShake(2.75 * mod.recoilMult, 0.14);
         railBeams.push({
           x1: muzzle.x, y1: muzzle.y,
           x2: player.aimX, y2: player.aimY,
@@ -5788,7 +5790,7 @@
           }
         }
       } else if (w.id === "railpistol") {
-        triggerShake(4.5 * mod.recoilMult, 0.15);
+        triggerShake(2.25 * mod.recoilMult, 0.12);
         railBeams.push({
           x1: muzzle.x, y1: muzzle.y,
           x2: player.aimX, y2: player.aimY,
@@ -5849,7 +5851,7 @@
         }
       } else if (w.id === "incinerator") {
         // F-9 Hellfire Pistol: 3-orb molten thermite explosive incendiary spread!
-        triggerShake(3.6 * mod.recoilMult, 0.14);
+        triggerShake(1.8 * mod.recoilMult, 0.11);
         const vz = 415 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         const offsets = [[-10, 2], [0, -4], [10, 2]];
@@ -5869,7 +5871,7 @@
         }
       } else if (w.id === "needle") {
         // N-8 Cryo Flechette: ultra-fast smart cryo-shards with high aim assist!
-        triggerShake(1.6 * mod.recoilMult, 0.08);
+        triggerShake(0.8 * mod.recoilMult, 0.06);
         const vz = 540 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         const jitterX = (Math.random() - 0.5) * 6 * mod.spreadMult;
@@ -5887,7 +5889,7 @@
         });
       } else if (w.id === "burst") {
         // V-33 Viper Burst: tight 3-round high-velocity tactical tri-burst!
-        triggerShake(2.2 * mod.recoilMult, 0.10);
+        triggerShake(1.1 * mod.recoilMult, 0.08);
         const vz = 500 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         const burstOffsets = [[0, -3, 0], [-5.5, 3, -8], [5.5, 3, -16]];
@@ -5906,7 +5908,7 @@
         }
       } else if (w.id === "deagle") {
         // S-12 Plasma Deagle: heavy explosive hyper-velocity hand-cannon slug!
-        triggerShake(3.8 * mod.recoilMult, 0.13);
+        triggerShake(1.9 * mod.recoilMult, 0.10);
         const vz = 480 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         playerBolts.push({
@@ -5922,7 +5924,7 @@
         });
       } else if (w.id === "breacher") {
         // M3 Breacher Pistol: compact 5-pellet one-handed scatter blast!
-        triggerShake(3.0 * mod.recoilMult, 0.12);
+        triggerShake(1.5 * mod.recoilMult, 0.09);
         const vz = 390 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         for (let k = 0; k < 5; k++) {
@@ -5941,7 +5943,7 @@
         }
       } else if (w.id === "magnum") {
         // R-44 Revolver: heavy .50-cal smart magnum slug!
-        triggerShake(2.6 * mod.recoilMult, 0.10);
+        triggerShake(1.3 * mod.recoilMult, 0.08);
         const vz = 470 * mod.velMult;
         const travelTime = (targetZ - startZ) / vz;
         playerBolts.push({
@@ -11687,7 +11689,7 @@
         const wCol = WEAPONS[player.weaponId].color;
         const rCol = player.shieldUp ? "#42fff0" : (player.overdriveTimer > 0 ? "#ffe84d" : wCol);
         const mods = getWeaponMods(player.weaponId);
-        const spread = Math.round(player.recoilR * 3.5);
+        const spread = Math.round(player.recoilR * 1.75);
         // Check live enemy target lock under crosshair for reactive Sight optics & visor lock indicator!
         let targetLocked = false;
         for (let j = 0; j < obstacles.length; j++) {
