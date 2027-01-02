@@ -3232,6 +3232,7 @@
     let corpses = [];
     let gibs = [];
     let visorSplatters = [];
+    let shieldFaces = [];
     let playerBolts = [];
     let railBeams = [];
     let shellCasings = [];
@@ -3739,6 +3740,7 @@
       corpses = [];
       gibs = [];
       visorSplatters = [];
+      shieldFaces = [];
       playerBolts = [];
       railBeams = [];
       shellCasings = [];
@@ -4579,6 +4581,48 @@
       }
     }
 
+    const SHIELD_FACE_VARIANTS = ["flat_smear", "jaw_scrape", "skull_mash"];
+    let lastShieldFaceVar = -1;
+    function triggerShieldFaceSplat(enemy, forcedVariant = -1) {
+      let vIdx = forcedVariant >= 0 ? forcedVariant % SHIELD_FACE_VARIANTS.length : Math.floor(Math.random() * SHIELD_FACE_VARIANTS.length);
+      if (forcedVariant < 0 && vIdx === lastShieldFaceVar) {
+        vIdx = (vIdx + 1) % SHIELD_FACE_VARIANTS.length;
+      }
+      lastShieldFaceVar = vIdx;
+      const variant = SHIELD_FACE_VARIANTS[vIdx];
+      // Offset left or right on the panoramic shield glass so the bashed face is clearly visible without blocking dead-center aim!
+      const side = shieldFaces.length > 0 ? (shieldFaces[0].x > 0 ? -1 : 1) : (Math.random() < 0.5 ? -1 : 1);
+      const sx = side * (34 + Math.random() * 28);
+      const sy = -24 + Math.random() * 14;
+      const isHeavy = enemy && (enemy.kind === "enemy_heavy" || enemy.kind === "enemy_rocket");
+      const isGlider = enemy && enemy.kind === "enemy_glider";
+      shieldFaces.push({
+        variant,
+        x: sx,
+        y0: sy,
+        y: sy,
+        rot: (Math.random() - 0.5) * 0.24,
+        slideRot: side * (0.14 + Math.random() * 0.22),
+        age: 0,
+        stickDur: 1.25 + Math.random() * 0.35, // sticks quivering for ~1.25-1.6s, then slides off over ~1.4s (~2.7s total)
+        maxAge: 2.95,
+        helmetCol: isHeavy ? "#4a5368" : (isGlider ? "#7d2c96" : "#a81c34"),
+        helmetDk: isHeavy ? "#1f2430" : (isGlider ? "#381247" : "#4a0a16"),
+        visorCol: isHeavy ? "#ff9d2e" : "#42f8ff",
+        eyeSide: Math.random() < 0.5 ? -1 : 1,
+        streaks: [
+          { dx: -14 + Math.random() * 5, w: 5 + Math.random() * 3, lenMul: 0.92 },
+          { dx: -2 + Math.random() * 4,  w: 7 + Math.random() * 4, lenMul: 1.05 },
+          { dx: 10 + Math.random() * 5,  w: 4 + Math.random() * 3, lenMul: 0.85 }
+        ]
+      });
+      if (shieldFaces.length > 2) shieldFaces.shift();
+      // Wet glass-slap squelch + visor comms callout!
+      audio.tone(185, 0.16, "sawtooth", 0.08, 72);
+      audio.noise(0.18, 0.10, 920);
+      pushVisorMsg("SHIELD GLASS: FACE SPLATTERED!", "#ff4f6e");
+    }
+
     function triggerEnemyDeath(o, cause = "plasma") {
       const sc = FOCAL / Math.max(o.z, 8);
       const sx = CX + (o.x - player.x) * sc;
@@ -4648,6 +4692,10 @@
         audio.playBoneCrack();
         spawnBloodAndGutsGibs(o.x, o.y, Math.max(18, o.z), 13, 1.55);
         addVisorBloodSplatter(6, sx, false);
+        // 4% chance: trooper's bashed face slaps flat onto the shield glass window and slides off after a couple seconds!
+        if (Math.random() < 0.04) {
+          triggerShieldFaceSplat(o);
+        }
         triggerShake(7.5, 0.28);
         hitstopTimer = 0.048;
         return;
@@ -7365,6 +7413,24 @@
         visorSplatters[i].life -= dt;
         visorSplatters[i].dripY += 8 * dt;
         if (visorSplatters[i].life <= 0) visorSplatters.splice(i, 1);
+      }
+
+      // Bashed enemy trooper faces stuck to the shield glass window -> quiver then slide off!
+      for (let i = shieldFaces.length - 1; i >= 0; i--) {
+        const sf = shieldFaces[i];
+        sf.age += dt;
+        if (sf.age <= sf.stickDur) {
+          // Pressed flat against glass with tiny gravity creep
+          sf.y = sf.y0 + (sf.age / sf.stickDur) * 6;
+        } else {
+          // Loses grip and slides down off the bottom edge of the shield glass!
+          const st = sf.age - sf.stickDur;
+          sf.y = sf.y0 + 6 + st * 22 + st * st * 68;
+          sf.rot += sf.slideRot * dt * 0.85;
+        }
+        if (sf.age >= sf.maxAge || sf.y > 118) {
+          shieldFaces.splice(i, 1);
+        }
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -10150,6 +10216,166 @@
         ctx.fillStyle = "rgba(48, 225, 255, 0.09)";
       }
       ctx.fillRect(vx, vy, vw, vh);
+
+      // --- 4% TROOPER SHIELD-SMASH: BASHED ENEMY FACE STUCK TO THE SHIELD WINDOW & SLIDING OFF! ---
+      if (shieldFaces.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(vx + 1, vy + 1, vw - 2, vh - 2);
+        ctx.clip();
+
+        for (const sf of shieldFaces) {
+          const fadeOut = sf.age > sf.maxAge - 0.55 ? Math.max(0, (sf.maxAge - sf.age) / 0.55) : 1;
+          // Impact squish bounce during first 0.18s as face slaps flat into the glass!
+          const impP = Math.min(1, sf.age / 0.18);
+          const sqX = 1.28 - 0.22 * impP;
+          const sqY = 0.78 + 0.22 * impP;
+          const twitch = sf.age < sf.stickDur ? Math.sin(sf.age * 38) * (1 - sf.age / sf.stickDur) * 1.4 : 0;
+          const fx = Math.round(sf.x + twitch);
+          const fy = Math.round(sf.y);
+
+          ctx.save();
+          ctx.globalAlpha = fadeOut;
+
+          // 1. Thick crimson blood-smear trails smeared down the glass from the original impact point!
+          const smearLen = Math.max(8, (fy - sf.y0) + 10);
+          for (const st of sf.streaks) {
+            const sx = Math.round(sf.x + st.dx);
+            const sy0 = Math.round(sf.y0 - 8);
+            const sl = Math.round(smearLen * st.lenMul);
+            ctx.fillStyle = "rgba(130, 6, 22, 0.56)";
+            ctx.fillRect(sx - (st.w >> 1), sy0, st.w, sl);
+            ctx.fillStyle = "rgba(225, 16, 44, 0.48)";
+            ctx.fillRect(sx - Math.max(1, (st.w >> 2)), sy0 + 2, Math.max(2, st.w >> 1), Math.max(4, sl - 4));
+          }
+          // Radial blood splat halo pressed flat against the glass around the impact spot
+          ctx.fillStyle = "rgba(165, 8, 28, 0.52)";
+          ctx.beginPath(); ctx.ellipse(sf.x, sf.y0, 26, 21, 0, 0, Math.PI * 2); ctx.fill();
+
+          // 2. Render the bashed face flattened against the glass pane!
+          ctx.translate(fx, fy);
+          ctx.rotate(sf.rot);
+          ctx.scale(sqX, sqY);
+
+          // Outer crushed blood ring pressed flat against the glass
+          ctx.fillStyle = "rgba(155, 6, 24, 0.78)";
+          ctx.beginPath(); ctx.ellipse(0, 1, 25, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+          if (sf.variant === "flat_smear") {
+            // ANIMATION 1: SMASHED FLAT FACE — cracked helmet rim, squashed swollen face, sideways bleeding nose, popped eye & bloody teeth!
+            fillPoly([[-23, -18], [-8, -24], [10, -23], [23, -15], [21, 2], [14, -9], [-14, -10], [-22, 3]], sf.helmetDk);
+            fillPoly([[-20, -16], [-7, -21], [9, -20], [20, -14], [15, -8], [-15, -8]], sf.helmetCol);
+            // Cracked brow fracture line
+            ctx.fillStyle = "#e8102c"; ctx.fillRect(-3, -21, 4, 13);
+
+            // Squashed flattened face pressed against glass
+            ctx.fillStyle = "#e09d86";
+            ctx.beginPath(); ctx.ellipse(0, 2, 18, 17, 0, 0, Math.PI * 2); ctx.fill();
+            // Flattened pale cheeks pressed hard against window pane
+            ctx.fillStyle = "#f2bca8";
+            ctx.beginPath(); ctx.ellipse(-8, 4, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(8, 4, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+            // Bruised crimson-purple forehead & cheek welts
+            ctx.fillStyle = "rgba(140, 14, 48, 0.55)";
+            ctx.beginPath(); ctx.ellipse(-9, -4, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Left eye: swollen shut bruised slit; Right eye: wide popped bloodshot eye staring through glass!
+            ctx.fillStyle = "#4d0b22";
+            ctx.fillRect(-13, -5, 9, 3);
+            ctx.fillStyle = "#ff2e4c";
+            ctx.fillRect(-11, -3, 6, 4);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(8, -4, 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#e8102c"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(8, -4, 5.2, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#180a10";
+            ctx.beginPath(); ctx.arc(8 + Math.sin(sf.age * 16) * 0.8, -4, 2, 0, Math.PI * 2); ctx.fill();
+
+            // Smashed nose bent sideways streaming bright red blood across the glass
+            fillPoly([[-2, -2], [6, 2], [2, 6], [-4, 4]], "#c97461");
+            ctx.fillStyle = "#e8102c";
+            ctx.fillRect(-2, 4, 7, 6);
+            ctx.fillRect(3, 2, 6, 3);
+
+            // Clenched grimacing mouth with broken bloody teeth pressed flat
+            ctx.fillStyle = "#3d040e";
+            ctx.fillRect(-10, 9, 20, 8);
+            ctx.fillStyle = "#f5efdc";
+            ctx.fillRect(-8, 10, 3, 3); ctx.fillRect(-3, 10, 3, 3); ctx.fillRect(3, 10, 3, 3); ctx.fillRect(7, 11, 2, 2);
+            ctx.fillRect(-7, 14, 3, 2); ctx.fillRect(0, 14, 4, 2); ctx.fillRect(6, 14, 3, 2);
+            ctx.fillStyle = "#ff1f3d";
+            ctx.fillRect(-5, 13, 12, 5);
+          } else if (sf.variant === "jaw_scrape") {
+            // ANIMATION 2: SHATTERED VISOR & DISLOCATED JAW + DANGLING EYEBALL SLIDE!
+            // Half-intact shattered trooper helmet & embedded jagged cyan visor glass shards
+            fillPoly([[-22, -20], [18, -22], [24, -4], [18, 12], [-18, 10], [-24, -6]], sf.helmetDk);
+            fillPoly([[-19, -18], [15, -19], [20, -6], [-18, -7]], sf.helmetCol);
+            // Cracked visor cavity filled with mangled crimson flesh
+            ctx.fillStyle = "#8a081c";
+            ctx.fillRect(-16, -9, 32, 16);
+            ctx.fillStyle = "#d98c75";
+            ctx.beginPath(); ctx.ellipse(-4, 0, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
+            // Jagged broken glowing visor shards wedged into the smashed face!
+            fillPoly([[-16, -9], [-4, -9], [-9, 1]], sf.visorCol);
+            fillPoly([[8, -9], [17, -9], [16, 2], [5, -2]], sf.visorCol);
+            // Popped dangling bloodshot eyeball hanging off to the side on a crimson optic nerve!
+            const ex = sf.eyeSide * 13;
+            const ey = 6 + Math.min(8, sf.age * 4);
+            ctx.strokeStyle = "#e8102c"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(sf.eyeSide * 6, -3); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(ex, ey, 4.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#e8102c";
+            ctx.fillRect(ex - 3, ey - 1, 2, 1.5);
+            ctx.fillStyle = "#120912";
+            ctx.beginPath(); ctx.arc(ex + 1, ey, 1.7, 0, Math.PI * 2); ctx.fill();
+            // Hanging dislocated jaw & dangling tongue dripping blood!
+            fillPoly([[-11, 7], [11, 7], [14, 20], [-8, 22]], "#b56a58");
+            ctx.fillStyle = "#2b030a";
+            ctx.fillRect(-8, 8, 17, 11);
+            ctx.fillStyle = "#f5efdc";
+            for (let tx = -7; tx <= 6; tx += 4) ctx.fillRect(tx, 8, 2.5, 3);
+            ctx.fillStyle = "#ff4f70";
+            ctx.beginPath(); ctx.ellipse(2, 15, 5, 4, 0.25, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#e8102c";
+            ctx.fillRect(-10, 12, 20, 4);
+          } else {
+            // ANIMATION 3: CAVED-IN BROW & EXPOSED BLOODY SKULL-FACE SKID!
+            // Split helmet halves sheared open at the forehead
+            fillPoly([[-24, -14], [-6, -22], [-4, -8], [-22, 4]], sf.helmetCol);
+            fillPoly([[5, -22], [24, -14], [22, 4], [4, -8]], sf.helmetCol);
+            // Exposed crushed half-flesh / half-bloody-skull face slammed onto glass!
+            ctx.fillStyle = "#d98f79";
+            ctx.beginPath(); ctx.ellipse(-5, 2, 15, 16, 0, 0, Math.PI * 2); ctx.fill();
+            // Right half stripped to grinning bloody white bone!
+            ctx.fillStyle = "#f2ebd9";
+            ctx.beginPath(); ctx.ellipse(6, 0, 12, 15, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#a8081e";
+            ctx.fillRect(-3, -15, 5, 30);
+            // Hollow dark skull eye socket + wide terrified fleshy eye
+            ctx.fillStyle = "#1a0408";
+            ctx.beginPath(); ctx.ellipse(8, -4, 4.8, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ff2e4c";
+            ctx.fillRect(6, -5, 3, 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(-8, -3, 4.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#120912";
+            ctx.beginPath(); ctx.arc(-8, -3, 1.8, 0, Math.PI * 2); ctx.fill();
+            // Exposed crimson nasal cavity & bare grinning bone teeth
+            fillPoly([[0, 1], [4, 7], [-2, 7]], "#24040a");
+            ctx.fillStyle = "#f5efdc";
+            ctx.fillRect(-8, 10, 19, 7);
+            ctx.fillStyle = "#6e0414";
+            for (let tx = -6; tx <= 9; tx += 3.5) ctx.fillRect(tx, 10, 1.2, 7);
+            ctx.fillStyle = "#e8102c";
+            ctx.fillRect(-10, 13, 22, 2.5);
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
 
       // Angled glass reflections
       fillPoly([[vx + 22, vy], [vx + 46, vy], [vx + 10, vy + vh], [vx, vy + vh]], "rgba(220, 248, 255, 0.11)");
